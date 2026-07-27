@@ -275,3 +275,261 @@ notice:
 
 Point 4 is the one almost nobody does. It is also the cheapest to add and the only one
 that turns this into a paper.
+
+
+# SPEC ADDENDUM — Mathematics
+
+Append to SPEC.md as section 11. Supersedes anything in the base spec that conflicts.
+
+---
+
+## 11.1 Why maths needs its own path
+
+Science questions are *"explain this"* — one concept, one analogy, one diagram, one
+check question. The base response contract handles them.
+
+Maths questions are *"help me solve this"* — ordered working, and the tutor has to
+locate the error in the student's own attempt. A single `display` string can't carry
+either. Three additional problems:
+
+| Problem | Consequence if ignored |
+|---|---|
+| Haiku makes arithmetic slips | A confidently wrong answer to a child with no way to catch it |
+| Notation needs rendering | Fractions and exponents as plain text are unreadable |
+| RTL Urdu + LTR equations | Digits and operators reorder on screen; painful to debug |
+
+All three are solvable. None solve themselves.
+
+---
+
+## 11.2 The core decision: verify, don't trust
+
+**The model proposes the working. Code checks it before the student sees it.**
+
+Every maths response carries a machine-checkable claim. Verify it in JavaScript. On
+mismatch, retry once at a higher model; on second failure, return a fallback that
+teaches the method without asserting a number.
+
+This is cheaper than escalating every maths turn to a frontier model, and stronger —
+a verified Haiku answer beats an unverified Opus answer, because "usually right" is
+not a property you can ship to an unsupervised twelve-year-old.
+
+```js
+// lib/verify.ts
+const verifiers = {
+  compare_fractions: ({ a, b, expect }) => {
+    const cmp = a[0] * b[1] - b[0] * a[1];          // cross-multiply
+    const got = cmp > 0 ? "a_greater" : cmp < 0 ? "b_greater" : "equal";
+    return got === expect;
+  },
+  add_fractions: ({ a, b, result }) => {
+    const num = a[0] * b[1] + b[0] * a[1];
+    const den = a[1] * b[1];
+    const g = gcd(num, den);
+    return result[0] === num / g && result[1] === den / g;
+  },
+  rect_area:      ({ w, h, result }) => w * h === result,
+  rect_perimeter: ({ w, h, result }) => 2 * (w + h) === result,
+  percentage:     ({ part, whole, result }) => Math.abs(part / whole * 100 - result) < 0.01,
+  // ...
+};
+```
+
+**Verifier types to implement (15 covers grades 6–8):**
+`arithmetic_eval` · `compare_fractions` · `add_fractions` · `simplify_fraction` ·
+`percentage` · `ratio_scale` · `unit_convert` · `rect_area` · `rect_perimeter` ·
+`triangle_area` · `circle_circumference` · `linear_solve` · `mean` ·
+`prime_factors` · `integer_ops`
+
+Use `mathjs` for `arithmetic_eval` and `linear_solve`. Everything else is a few lines
+of plain JS — do not pull in a library for cross-multiplication.
+
+**Log every verification failure.** The failure rate by verifier type is real data
+about where small models break on maths, and it belongs in the Horizon paper.
+
+
+---
+
+## 11.3 Model routing
+
+Route	Model	Thinking	Why
+Science explanation	Sonnet 5	off	Register adherence over long sessions
+Maths concept	Sonnet 5	off	No computation involved
+Maths problem	Sonnet 5	on, low budget	Reasoning first roughly halves arithmetic slips
+Verification retry	Sonnet 5	on, higher budget	Second chance before fallback
+Classify the route with a cheap Haiku call that returns one token, or with a regex for
+digits and operators. Do not pay for Sonnet on "photosynthesis kya hai."
+
+Model is a single exported constant. Downshift the science route to Haiku 4.5 when
+the monthly API bill passes ~$100, or around 2,000 active students, whichever comes
+first. The verifier layer exists so that downshift can be made on evidence.
+---
+
+## 11.4 Maths response contract
+
+Extends the base contract. `math` is present only on computation turns.
+
+```json
+{
+  "display": "دیکھو، دونوں میں پورے سے ایک ٹکڑا کم ہے۔",
+  "speech": "دیکھو، دونوں میں پورے سے ایک ٹکڑا کم ہے۔",
+  "math": {
+    "problem_normalized": "compare(3/4, 2/3)",
+    "steps": [
+      { "expr": "3/4", "note_ur": "ایک چوتھائی غائب ہے" },
+      { "expr": "2/3", "note_ur": "ایک تہائی غائب ہے" },
+      { "expr": "1/4 < 1/3", "note_ur": "چوتھائی چھوٹی ہے" }
+    ],
+    "answer": "3/4",
+    "verify": { "type": "compare_fractions", "a": [3,4], "b": [2,3], "expect": "a_greater" }
+  },
+  "reveal_upto": 1,
+  "check_question": "تو کون سا بڑا ہوا؟",
+  "concept_tag": "math.fractions.compare",
+  "difficulty_step": 2
+}
+```
+
+**`reveal_upto` is the pedagogy.** The client renders only steps `0..reveal_upto` and
+hides the rest behind the student's next input. The tutor never dumps full working.
+Most students solve it at step 1 and never see step 3 — which is the point, and also
+saves you tokens.
+
+**`problem_normalized` is the cache key.** See 11.7.
+
+---
+
+## 11.5 Notation without KaTeX
+
+KaTeX is 100KB+ and blows the 200KB bundle budget on its own. You don't need it:
+grade 6–8 has no integrals, matrices, or limits.
+
+| Need | Solution |
+|---|---|
+| Fractions | Unicode ½ ⅓ ¼ ⅔ ¾ where they exist; otherwise a 40-line inline SVG fraction component |
+| Exponents | Unicode superscripts ² ³ |
+| Roots | √ |
+| Operators | × ÷ − (real minus, not hyphen) |
+| Multi-line working | Your existing SVG pipeline — same renderer as the diagrams |
+
+The SVG fraction component is worth building properly since fractions dominate this
+age range. Numerator, bar, denominator, three `<text>` elements.
+
+---
+
+## 11.6 RTL and LTR on the same line
+
+Urdu runs right-to-left, `3/4 + 2/3 = ?` runs left-to-right. Mixed in one paragraph,
+the browser's bidi algorithm reorders operators and digits in ways that look like
+random corruption.
+
+**One rule fixes it.** Every maths expression gets wrapped:
+
+```html
+<span class="math" dir="ltr">3/4 + 2/3</span>
+```
+```css
+.math { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+```
+
+`isolate` is doing the work — it stops the expression participating in the
+surrounding paragraph's bidi resolution. Without it, `dir="ltr"` alone is not enough.
+
+**Test case for the suite:** an Urdu sentence with two separate expressions and a
+question mark at the end. If the question mark lands on the wrong side, isolation is
+broken somewhere.
+
+---
+
+## 11.7 Caching — matters much more for maths
+
+Students work from the same textbook exercises, so the same problems recur constantly
+across the whole cohort. Cache on `problem_normalized`, not on raw input text.
+
+`"3/4 aur 2/3 mein bara kon"` and `"kon sa bara hai 2/3 ya 3/4"` both normalize to
+`compare(3/4, 2/3)` and should hit the same cache entry. Expect a high hit rate once
+a class is a week in — one student's question serves the rest.
+
+Also enable **prompt caching** on the Anthropic API. Your system prompt plus twelve
+few-shot examples runs past 3,000 tokens on every single call.
+
+---
+
+## 11.8 Revised cost
+
+| Route | Per session |
+|---|---|
+| Science only | ~PKR 5 |
+| Maths, cache miss, Sonnet + thinking | ~PKR 18 |
+| Maths, cache hit | ~PKR 2 |
+
+Blended, assuming a 60% cache hit rate once a cohort is established: **~PKR 8–10 per
+session.** Roughly double the original budget. Acceptable at pilot scale; revisit
+before 2,000 students.
+
+Set a hard monthly spend cap on the API key before launch.
+
+---
+
+## 11.9 Build order additions
+
+Insert after phase 6 of the base spec.
+
+| Phase | Deliverable | Hours |
+|---|---|---|
+| 6a | `lib/verify.ts` with all 15 verifier types + unit tests | 4 |
+| 6b | Route classifier (maths vs science vs concept) | 2 |
+| 6c | SVG fraction component + Unicode notation helpers | 3 |
+| 6d | Bidi isolation CSS + a deliberate mixed-direction test page | 2 |
+| 6e | Step reveal UI (`reveal_upto`) | 3 |
+| 6f | Normalized-problem cache layer | 3 |
+| | **Added total** | **~17** |
+
+Maths roughly doubles the MVP. Budget four weeks part-time rather than two.
+
+---
+
+## 11.10 Still out of scope for v0
+
+- Photo input of a homework problem (natural v2, needs vision + OCR of handwriting)
+- Handwriting or equation input — text only
+- Marking a student's full written solution
+- Anything above grade 8
+- Geometry proofs
+
+---
+
+## 11.11 Prompts for this section
+
+**Phase 6a — model: Sonnet 5**
+```
+Read SPEC.md sections 2 and 11 first.
+
+Create lib/verify.ts implementing all 15 verifier types listed in section 11.2.
+Each takes the verify object from the maths response contract and returns
+{ ok: boolean, detail?: string }.
+
+Use mathjs only for arithmetic_eval and linear_solve. Everything else is plain
+JS — do not add dependencies for cross-multiplication.
+
+Then create lib/verify.test.ts with at least 3 cases per verifier including one
+that must fail. Use node's built-in test runner, not Jest.
+
+Do not touch any other file.
+```
+
+**Phase 6d — model: Fable 5**
+```
+Read SPEC.md section 11.6.
+
+Build a test page at /debug/bidi rendering 10 mixed-direction cases: Urdu
+sentences containing LTR maths expressions, including cases with two expressions
+in one sentence, a trailing Urdu question mark, a negative number, and a fraction
+followed by Urdu text.
+
+Apply the isolation CSS from the spec. Screenshot-test it if you can. Tell me
+which cases still render wrong — do not silently work around them.
+```
+
+Bidi is the one place worth spending Fable. It fails in non-obvious ways and the
+debugging is genuinely hard.

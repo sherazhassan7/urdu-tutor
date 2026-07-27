@@ -1,0 +1,142 @@
+[
+  {
+    "concept_tag": "sci.phys.pressure",
+    "analogy_en": "A tube well pushing water up through a pipe",
+    "analogy_ur": "ٹیوب ویل کا پانی پائپ میں اوپر دھکیلنا",
+    "grade": 7,
+    "notes": "Every rural student has seen one. Use for pressure and pumps."
+  },
+  {
+    "concept_tag": "math.fractions.basic",
+    "analogy_en": "Tearing one roti into equal pieces for four people",
+    "analogy_ur": "ایک روٹی کو چار برابر حصوں میں توڑنا",
+    "grade": 6,
+    "notes": "Denominator = how many people. Numerator = how many pieces you take."
+  },
+  {
+    "concept_tag": "sci.phys.circuit.series",
+    "analogy_en": "A canal — block it at one point and water stops everywhere downstream",
+    "analogy_ur": "نہر — ایک جگہ بند کرو تو آگے سارا پانی رک جاتا ہے",
+    "grade": 8,
+    "notes": "Explains why one broken bulb kills a whole series circuit."
+  },
+  {
+    "concept_tag": "sci.bio.photosynthesis",
+    "analogy_en": "The leaf is the plant's kitchen — sunlight is the fuel, air and water are the ingredients",
+    "analogy_ur": "پتہ پودے کا باورچی خانہ ہے — دھوپ ایندھن، ہوا اور پانی اجزاء",
+    "grade": 6,
+    "notes": "Keeps the inputs and outputs straight without naming chlorophyll on the first pass."
+  },
+  {
+    "concept_tag": "sci.chem.states_of_matter",
+    "analogy_en": "Making chai — you see ice, water and steam in the same ten minutes",
+    "analogy_ur": "چائے بناتے وقت برف، پانی اور بھاپ، تینوں ایک ساتھ نظر آ جاتے ہیں",
+    "grade": 6,
+    "notes": "Same substance, three states. Strongest when the student has actually made chai."
+  },
+  {
+    "concept_tag": "sci.phys.gravity",
+    "analogy_en": "A kite string you cannot see — the earth holds everything the same way",
+    "analogy_ur": "پتنگ کی ڈور جو نظر نہیں آتی — زمین ہر چیز کو ایسے ہی پکڑے رکھتی ہے",
+    "grade": 6,
+    "notes": "Carries the idea of an invisible force acting at a distance."
+  },
+  {
+    "concept_tag": "math.area_vs_perimeter",
+    "analogy_en": "Fencing wire around a field versus wheat sown inside it",
+    "analogy_ur": "کھیت کے گرد باڑ کی تار بمقابلہ اندر بوئی ہوئی گندم",
+    "grade": 6,
+    "notes": "Two things you buy separately at different prices. Very hard to re-confuse afterwards."
+  },
+  {
+    "concept_tag": "sci.bio.digestion",
+    "analogy_en": "A flour mill — wheat goes in whole, comes out as something the body can use",
+    "analogy_ur": "چکی — گندم پوری جاتی ہے، آٹا بن کر نکلتی ہے",
+    "grade": 7,
+    "notes": "Grinding then absorbing. Use the chakki, not a factory."
+  },
+  {
+    "concept_tag": "sci.phys.friction",
+    "analogy_en": "Cycling on a dirt track versus a paved road",
+    "analogy_ur": "کچی سڑک پر سائیکل چلانا بمقابلہ پکی سڑک پر",
+    "grade": 7,
+    "notes": "Same effort, different distance. Also explains why brakes work at all."
+  },
+  {
+    "concept_tag": "sci.chem.atom_structure",
+    "analogy_en": "A single brick, versus a wall built from many bricks joined together",
+    "analogy_ur": "ایک اکیلی اینٹ، اور کئی اینٹوں سے بنی دیوار",
+    "grade": 8,
+    "notes": "Atom vs molecule. Avoid the solar-system model — it creates misconceptions to unlearn later."
+  },
+  {
+    "concept_tag": "math.ratio",
+    "analogy_en": "Milk to water in chai — double the cups and you must double both",
+    "analogy_ur": "چائے میں دودھ اور پانی کا تناسب — کپ دگنے کرو تو دونوں دگنے کرنے پڑیں گے",
+    "grade": 7,
+    "notes": "Students already know the taste goes wrong if you scale only one. That intuition is the lesson."
+  },
+  {
+    "concept_tag": "sci.bio.food_chain",
+    "analogy_en": "Grass, then the goat that eats it, then the jackal that hunts the goat",
+    "analogy_ur": "گھاس، پھر بکری جو اسے کھاتی ہے، پھر گیدڑ جو بکری کا شکار کرتا ہے",
+    "grade": 6,
+    "notes": "Rural students have seen all three. Extend backwards to the sun feeding the grass."
+  },
+  {
+    "concept_tag": "sci.phys.circuit.parallel",
+    "analogy_en": "Separate hand pumps in a street — one breaking doesn't stop the others",
+    "analogy_ur": "گلی میں الگ الگ نلکے — ایک خراب ہو تو باقی چلتے رہتے ہیں",
+    "grade": 8,
+    "notes": "Deliberately pairs against the canal analogy used for series circuits."
+  },
+  {
+    "concept_tag": "math.percentage",
+    "analogy_en": "Out of every hundred rupees, how many are yours",
+    "analogy_ur": "ہر سو روپے میں سے کتنے تمہارے ہیں",
+    "grade": 7,
+    "notes": "Anchor everything to 100 rupees before introducing the % sign."
+  },
+  {
+    "concept_tag": "sci.chem.acids_bases",
+    "analogy_en": "Lemon is sour, soap feels slippery — your tongue and fingers already know the difference",
+    "analogy_ur": "لیموں کھٹا، صابن پھسلن والا — زبان اور انگلیاں پہلے سے فرق جانتی ہیں",
+    "grade": 8,
+    "notes": "Two senses, two categories, no equipment needed."
+  },
+  {
+    "concept_tag": "sci.bio.circulation",
+    "analogy_en": "Canal irrigation — the heart is the tube well, arteries are the main canals, capillaries the small channels reaching each field",
+    "analogy_ur": "نہری نظام — دل ٹیوب ویل، شریانیں بڑی نہریں، باریک نالیاں ہر کھیت تک",
+    "grade": 7,
+    "notes": "Best analogy in the bank for rural students. Covers pump, distribution and delivery in one image."
+  },
+  {
+    "concept_tag": "sci.phys.reflection",
+    "analogy_en": "Your face in still canal water — move the water and the face breaks up",
+    "analogy_ur": "ٹھہرے ہوئے نہری پانی میں اپنا چہرہ — پانی ہلے تو چہرہ بکھر جاتا ہے",
+    "grade": 7,
+    "notes": "Smooth surface gives a clear image, rough surface scatters. That is the whole concept."
+  },
+  {
+    "concept_tag": "math.negative_numbers",
+    "analogy_en": "Owing the shopkeeper fifty rupees — your pocket is empty but you are worse off than empty",
+    "analogy_ur": "دکاندار کے پچاس روپے دینے ہیں — جیب خالی ہے، لیکن خالی سے بھی برا حال ہے",
+    "grade": 7,
+    "notes": "Udhaar is the cleanest entry to negatives. Zero is not the bottom."
+  },
+  {
+    "concept_tag": "sci.phys.lever",
+    "analogy_en": "Shifting a heavy stone with an iron rod and a smaller stone underneath",
+    "analogy_ur": "لوہے کی سلاخ اور نیچے چھوٹا پتھر رکھ کر بھاری پتھر ہٹانا",
+    "grade": 8,
+    "notes": "Move the small stone closer or further and the effort visibly changes. Fulcrum position becomes obvious."
+  },
+  {
+    "concept_tag": "sci.chem.evaporation",
+    "analogy_en": "Washing dried on the line — the water didn't vanish, it left as vapour",
+    "analogy_ur": "دھوپ میں سوکھتے کپڑے — پانی غائب نہیں ہوا، بھاپ بن کر اڑ گیا",
+    "grade": 6,
+    "notes": "Ask why clothes dry faster in June than January to bring in temperature."
+  }
+]
