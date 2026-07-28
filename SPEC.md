@@ -193,19 +193,37 @@ Start with 20, mapped to the 10 chapter-one concepts. Grow to 100+ over time.
 
 Without this you have a project. With it you have a study.
 
-`interactions` table:
+`interactions` table (as actually implemented — `supabase/migrations/`):
 ```
 session_id, timestamp, student_input, concept_tag, difficulty_step,
-diagram_shown, audio_played (bool), check_question_correct (bool),
-turns_to_understanding, register_variant (A|B)
+diagram_shown, audio_played (bool), verification_passed (bool, null if no
+math claim), math_present (bool), prev_answer_correct
+("correct"|"incorrect"|"partial"|null — whether the student's current
+message correctly answered the previous turn's check_question; null if
+there was no previous check_question to answer), register_variant (A|B)
 ```
 
+`check_question_correct` (bool) from earlier drafts of this spec is
+superseded by `prev_answer_correct`, a three-way judgment the model itself
+emits on every turn (part of the response contract, section 2) — partial
+credit (right answer, wrong reasoning) has no boolean equivalent.
+`turns_to_understanding` is **not** a stored column: it's derived at
+analysis time from the sequence of `prev_answer_correct` values per
+`(session_id, concept_tag)` — see the migration file's comment for the
+exact derivation. Storing a metric computed wrong is worse than not
+storing it, and its intended computation was never pinned down here.
+
 `register_variant` is your A/B toggle: **A** = code-switched Urdu-English,
-**B** = monolingual Urdu. Assign randomly per session. This single field turns the tool
-into a testable hypothesis.
+**B** = monolingual Urdu. Assign randomly per session, persisted client-side.
+This single field turns the tool into a testable hypothesis. Variant B's
+system prompt lives at `prompts/system-ur.md`, mirrored example-for-example
+against variant A's `prompts/system.md` so the two differ only in register,
+not in structure or pedagogy.
 
 Also build a **5-question pre/post quiz** per chapter into the flow. Ten minutes of work
 now; retrofitting it later means you have no baseline and no result.
+(Implemented for one chapter — fraction comparison, `app/Quiz.tsx` — since
+this section doesn't name which chapter.)
 
 ---
 

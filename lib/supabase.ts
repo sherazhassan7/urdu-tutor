@@ -1,0 +1,124 @@
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+
+// Server-only. SUPABASE_SERVICE_ROLE_KEY must never reach the client bundle
+// — same pattern as ANTHROPIC_API_KEY / AZURE_SPEECH_KEY.
+//
+// Unlike instrumentation.ts's fail-loud check on ANTHROPIC_API_KEY, a
+// missing Supabase config does NOT fail startup. Logging is telemetry, not
+// the product — a student must still get tutored if Supabase is
+// unconfigured, misconfigured, or down. Every call here is best-effort:
+// catch, log to console, return null/void, never throw into the caller.
+let _client: SupabaseClient | null = null;
+
+function client(): SupabaseClient | null {
+  if (_client) return _client;
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return null;
+  _client = createClient(url, key, { auth: { persistSession: false } });
+  return _client;
+}
+
+export type LogInteractionInput = {
+  sessionId: string;
+  studentInput: string;
+  conceptTag: string;
+  difficultyStep: number;
+  diagramShown: boolean;
+  verificationPassed: boolean | null;
+  mathPresent: boolean;
+  // "correct" | "incorrect" | "partial" | null — whether the student's
+  // *current* message correctly answered the *previous* turn's
+  // check_question; null when there was nothing to answer. Logged raw;
+  // turns_to_understanding is derived from this at analysis time, not
+  // stored (see the migration file).
+  prevAnswerCorrect: "correct" | "incorrect" | "partial" | null;
+  registerVariant: "A" | "B";
+};
+
+// Returns the new row's id (for the audio_played follow-up update) or null
+// if Supabase isn't configured or the insert failed.
+export async function logInteraction(
+  input: LogInteractionInput,
+): Promise<string | null> {
+  const db = client();
+  if (!db) return null;
+  try {
+    const { data, error } = await db
+      .from("interactions")
+      .insert({
+        session_id: input.sessionId,
+        student_input: input.studentInput,
+        concept_tag: input.conceptTag,
+        difficulty_step: input.difficultyStep,
+        diagram_shown: input.diagramShown,
+        audio_played: false,
+        verification_passed: input.verificationPassed,
+        math_present: input.mathPresent,
+        prev_answer_correct: input.prevAnswerCorrect,
+        register_variant: input.registerVariant,
+      })
+      .select("id")
+      .single();
+    if (error) {
+      console.error("SUPABASE_LOG_ERROR", error.message);
+      return null;
+    }
+    return (data as { id: string }).id;
+  } catch (err) {
+    console.error(
+      "SUPABASE_LOG_ERROR",
+      err instanceof Error ? err.message : String(err),
+    );
+    return null;
+  }
+}
+
+export async function markAudioPlayed(interactionId: string): Promise<void> {
+  const db = client();
+  if (!db) return;
+  try {
+    const { error } = await db
+      .from("interactions")
+      .update({ audio_played: true })
+      .eq("id", interactionId);
+    if (error) console.error("SUPABASE_LOG_ERROR", error.message);
+  } catch (err) {
+    console.error(
+      "SUPABASE_LOG_ERROR",
+      err instanceof Error ? err.message : String(err),
+    );
+  }
+}
+
+export type LogQuizAttemptInput = {
+  sessionId: string;
+  chapter: string;
+  phase: "pre" | "post";
+  score: number;
+  answers: unknown;
+  registerVariant: "A" | "B";
+};
+
+export async function logQuizAttempt(
+  input: LogQuizAttemptInput,
+): Promise<void> {
+  const db = client();
+  if (!db) return;
+  try {
+    const { error } = await db.from("quiz_attempts").insert({
+      session_id: input.sessionId,
+      chapter: input.chapter,
+      phase: input.phase,
+      score: input.score,
+      answers: input.answers,
+      register_variant: input.registerVariant,
+    });
+    if (error) console.error("SUPABASE_LOG_ERROR", error.message);
+  } catch (err) {
+    console.error(
+      "SUPABASE_LOG_ERROR",
+      err instanceof Error ? err.message : String(err),
+    );
+  }
+}

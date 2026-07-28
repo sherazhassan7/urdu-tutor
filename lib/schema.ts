@@ -9,6 +9,11 @@ export const TutorResponseSchema = z.object({
   check_question: z.string(),
   concept_tag: z.string(),
   difficulty_step: z.number().int(),
+  // Whether the student's current message correctly answered the *previous*
+  // turn's check_question. Null when there was no previous check_question
+  // to answer (first turn of a session) or the student asked something new
+  // instead of answering it.
+  prev_answer_correct: z.enum(["correct", "incorrect", "partial"]).nullable(),
 });
 
 export type TutorResponse = z.infer<typeof TutorResponseSchema>;

@@ -49,3 +49,17 @@ body {
   font-family: "Noto Nastaliq Urdu", ui-sans-serif, system-ui, -apple-system,
     sans-serif;
 }
+
+/*
+ * SPEC 11.6 — bidi isolation for inline maths expressions. `isolate` is
+ * doing the work: it stops the expression participating in the surrounding
+ * paragraph's bidi resolution. Without it, dir="ltr" alone is not enough
+ * (per spec; modern browsers do isolate dir="ltr" spans by default, this
+ * makes it explicit). inline-block also prevents the expression breaking
+ * across lines mid-fraction.
+ */
+.math {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+}
