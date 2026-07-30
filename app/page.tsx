@@ -106,7 +106,13 @@ export default function Home() {
     if (!localStorage.getItem(PRE_QUIZ_KEY)) setQuizPhase("pre");
   }, []);
 
-  function handleQuizComplete() {
+  // Completing OR dismissing the pre-quiz writes the flag, so it doesn't
+  // reappear on the next load. (Diagnosed: the gate + persistence were
+  // always correct — the pre-quiz kept returning only because completing
+  // all 5 questions was the ONLY way to set the flag, and a student who
+  // reloaded to escape never set it. Dismissal is the missing path.)
+  // The post-quiz isn't gated, so its close/dismiss just hides it.
+  function dismissQuiz() {
     if (quizPhase === "pre") localStorage.setItem(PRE_QUIZ_KEY, "1");
     setQuizPhase(null);
   }
@@ -220,7 +226,8 @@ export default function Home() {
         phase={quizPhase}
         sessionId={getSessionId()}
         registerVariant={getRegisterVariant()}
-        onComplete={handleQuizComplete}
+        onComplete={dismissQuiz}
+        onDismiss={dismissQuiz}
       />
     );
   }

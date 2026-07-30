@@ -98,8 +98,10 @@ export type LogQuizAttemptInput = {
   sessionId: string;
   chapter: string;
   phase: "pre" | "post";
-  score: number;
-  answers: unknown;
+  // true = opt-out (score/answers null); false = completion (both set).
+  dismissed: boolean;
+  score: number | null;
+  answers: unknown | null;
   registerVariant: "A" | "B";
 };
 
@@ -113,6 +115,7 @@ export async function logQuizAttempt(
       session_id: input.sessionId,
       chapter: input.chapter,
       phase: input.phase,
+      dismissed: input.dismissed,
       score: input.score,
       answers: input.answers,
       register_variant: input.registerVariant,

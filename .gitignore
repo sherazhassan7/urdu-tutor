@@ -6,3 +6,4 @@ node_modules
 .audio-cache*
 .diagram-glyphs.txt
 tsconfig.tsbuildinfo
+.vercel

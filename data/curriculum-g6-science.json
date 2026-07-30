@@ -1,0 +1,143 @@
+{
+  "_source": "PCTB General Science Grade 6, SNC experimental edition, February 2023. Chapter titles, learning outcomes and key vocabulary extracted for curriculum alignment. No textbook text is reproduced in the product.",
+  "_medium": "English. Every vocabulary term in the book is English with an English definition. There is no Urdu terminology anywhere in the key-term boxes. This confirms SNC English-medium policy for science and validates the code-switched register: the English terms the tutor uses are the exact terms printed in the student's book.",
+  "_book_pedagogy_note": "Each chapter opens with 2-3 student-facing 'Think about' questions before any content, then lists learning outcomes, then a vocabulary box where each term gets a one-line plain-English definition. The tutor's check_question and first-use gloss mirror this structure — worth citing as curriculum-aligned rather than invented.",
+
+  "chapters": [
+    {
+      "n": 1,
+      "title": "Cellular Organization",
+      "page": 1,
+      "vocabulary": ["Cell", "Tissue", "Organ", "Organ system", "Organism", "Epidermis", "Mitochondria", "Chloroplast", "Xylem", "Phloem", "Cytoplasm", "Nucleus", "Cell wall", "Cell membrane", "Vacuole", "Mesophyll", "Neuron", "Epithelial tissue", "Muscle tissue"],
+      "outcomes": "Cells as the basic unit of life; hierarchy from cell to organism; structures of nerve, muscle, epithelium and blood cells; animal vs plant cell under a microscope; onion peel and cheek cell slides.",
+      "diagrams_needed": ["plant_cell", "animal_cell", "cell_to_organism_hierarchy", "tissue_types", "xylem_phloem"]
+    },
+    {
+      "n": 2,
+      "title": "Reproduction in Plants",
+      "page": 19,
+      "vocabulary": ["Species", "Gametes", "Pollination", "Stamen", "Carpel", "Zygote", "Grafting", "Tuber", "Budding", "Bulbs", "Runners", "Cutting", "Layering", "Anther", "Stigma"],
+      "outcomes": "Sexual vs asexual reproduction in plants; artificial vs natural asexual propagation; how artificial propagation improves agricultural yield.",
+      "diagrams_needed": ["flower_parts", "pollination", "asexual_propagation_methods"],
+      "coverage_gap": "No analogy bank entry. Strong rural relevance — grafting and cuttings are ordinary farm practice in Punjab."
+    },
+    {
+      "n": 3,
+      "title": "Balanced Diet",
+      "page": 30,
+      "vocabulary": ["Nutrients", "Carbohydrates", "Proteins", "Fats", "Vitamins", "Minerals", "Calcium", "Iron", "Vitamin D", "Deficiency disorders"],
+      "outcomes": "Constituents of a balanced diet; nutrient functions and food sources; deficiency disorders; diet and fitness.",
+      "diagrams_needed": ["food_groups", "nutrient_sources"],
+      "coverage_gap": "No analogy bank entry."
+    },
+    {
+      "n": 4,
+      "title": "Human Digestive System",
+      "page": 42,
+      "vocabulary": ["Alimentary canal", "Enzyme", "Physical digestion", "Chemical digestion", "Egestion", "Defecation", "Digestive disorders"],
+      "outcomes": "Importance of digestion; physical vs chemical; sequence of the alimentary canal and associated organs; role of enzymes; blood transports products of digestion.",
+      "diagrams_needed": ["digestive_system", "enzyme_action"]
+    },
+    {
+      "n": 5,
+      "title": "Matter as Particles",
+      "page": 52,
+      "vocabulary": ["Particle theory of matter", "Solid", "Liquid", "Gas", "Diffusion", "Melting", "Freezing", "Evaporation", "Condensation", "Sublimation"],
+      "outcomes": "Particle theory; movement and arrangement of particles in the three states; why liquids and gases flow; diffusion; changes of state.",
+      "diagrams_needed": ["particle_model_three_states", "changes_of_state", "diffusion"]
+    },
+    {
+      "n": 6,
+      "title": "Elements and Compounds",
+      "page": 65,
+      "vocabulary": ["Atom", "Molecule", "Symbol", "Formula", "Element", "Compound", "Periodic table", "Metals", "Non-metals"],
+      "outcomes": "Structure of matter as atoms and molecules; first 10 elements of the periodic table and their symbols; compounds formed by chemical combination; word equations; metals vs non-metals.",
+      "diagrams_needed": ["atom_structure", "element_vs_compound", "periodic_table_first_10"],
+      "note": "Register Example 7 (atom vs molecule, brick and wall) is directly on-curriculum. The book's own definitions — atom as 'smallest particle which takes part in chemical reaction', molecule as 'atoms which can exist independently' — align with the brick analogy."
+    },
+    {
+      "n": 7,
+      "title": "Mixtures",
+      "page": 79,
+      "vocabulary": ["Mixture", "Homogeneous mixture", "Heterogeneous mixture", "Filtration", "Distillation", "Chromatography", "Alloy", "Solution", "Solvent", "Pure substance"],
+      "outcomes": "Mixtures form without a new substance; types of mixtures; elements vs compounds vs mixtures; alloys; air as a mixture of gases; separation methods; solution formation with water as universal solvent.",
+      "diagrams_needed": ["filtration", "distillation", "chromatography", "mixture_vs_compound"],
+      "coverage_gap": "No analogy bank entry. Filtration maps directly to chai straining — already on the approved sourcing list."
+    },
+    {
+      "n": 8,
+      "title": "Energy",
+      "page": 96,
+      "vocabulary": ["Energy", "Kinetic energy", "Potential energy", "Gravitational potential energy", "Elastic potential energy", "Energy converter", "Solar panel", "Law of Conservation of Energy", "Renewable", "Non-renewable"],
+      "outcomes": "Energy as the ability to do work; energy transfer diagrams (bouncing ball); conservation of energy; renewable vs non-renewable sources; build a solar panel fan and a solar water heater.",
+      "diagrams_needed": ["energy_transfer_bouncing_ball", "renewable_vs_nonrenewable", "solar_panel"]
+    },
+    {
+      "n": 9,
+      "title": "Electricity",
+      "page": 109,
+      "vocabulary": ["Electric current", "Electric circuit", "Switch", "Battery", "Static electricity", "Charge", "Series circuit", "Parallel circuit", "Open circuit", "Closed circuit"],
+      "outcomes": "Electric current as flow of charge; simple circuits; open vs closed; circuit diagrams with symbols; series vs parallel; factors affecting bulb brightness; build a trip-wire alarm.",
+      "diagrams_needed": ["simple_circuit", "series_circuit", "parallel_circuit", "circuit_symbols"],
+      "note": "Both existing circuit analogies (canal for series, separate hand pumps for parallel) are on-curriculum and directly usable."
+    },
+    {
+      "n": 10,
+      "title": "Magnetism",
+      "page": 118,
+      "vocabulary": ["Magnet", "Magnetic field", "Electromagnet", "Pole", "Attractive force", "Repulsive force", "Permanent magnet", "Temporary magnet"],
+      "outcomes": "Magnetic field via compass; freely moving magnet points north-south; magnetizing and de-magnetizing; building an electromagnet; field lines with iron filings; Earth's magnetic field.",
+      "diagrams_needed": ["magnetic_field_bar_magnet", "electromagnet", "earth_magnetic_field"]
+    },
+    {
+      "n": 11,
+      "title": "Technology in Everyday Life",
+      "page": 126,
+      "vocabulary": ["Agriculture", "Fertilizers", "Solar energy", "Solar oven", "Electromagnets"],
+      "outcomes": "Grow seasonal plants in earthen pots and observe fertilizer effect; make yoghurt and cheese to demonstrate beneficial microorganisms; design a solar oven; assemble an electric bell.",
+      "diagrams_needed": ["solar_oven", "electric_bell"],
+      "coverage_gap": "No analogy bank entry. Entirely practical and rural-relevant — the strongest chapter for the tool's audience and currently unserved."
+    },
+    {
+      "n": 12,
+      "title": "Solar System",
+      "page": 134,
+      "vocabulary": ["Solar system", "Mercury", "Pluto", "Asteroids", "Comets", "Meteorites", "GPS", "Geostationary satellite", "Dwarf planet", "Artificial satellite"],
+      "outcomes": "Characteristics of the planets; asteroids, meteorites and comets; uses of satellites including weather, communication and GPS; planets vs dwarf planets; Halley's Comet.",
+      "diagrams_needed": ["solar_system", "planet_comparison", "satellite_types"]
+    }
+  ],
+
+  "register_example_audit": {
+    "on_curriculum": [
+      "Example 7 (atom vs molecule) — Chapter 6, directly taught",
+      "Example 9 (haemoglobin) — Chapter 1 covers blood cells; an exercise question literally asks students to name the red pigment in red blood cells"
+    ],
+    "off_curriculum_for_grade_6": [
+      "Examples 1 and 2 (photosynthesis) — not a chapter. Chloroplast appears once in Ch1 vocabulary as a cell organelle, and mesophyll is named as photosynthetic tissue, but the process is not taught. Likely Grade 7.",
+      "Examples 5, 6 and 10 (gravity, falling objects) — no forces or motion chapter exists in Grade 6. Ch8 covers gravitational potential energy but not gravity as a force.",
+      "Example 8 (acids) — no acids, bases or pH chapter in Grade 6."
+    ],
+    "unverified": [
+      "Examples 3 and 4 (fractions, area and perimeter) — maths, separate textbook, not yet checked"
+    ]
+  },
+
+  "diagram_list_revision": {
+    "keep_from_original": ["plant_cell", "animal_cell", "digestive_system", "particle_model_three_states", "changes_of_state", "atom_structure", "series_circuit", "parallel_circuit", "magnetic_field_bar_magnet", "solar_system"],
+    "drop_not_in_grade_6": ["water_cycle", "photosynthesis_basic", "food_chain", "reflection_of_light", "ph_scale", "blood_circulation", "levers_simple_machines", "respiratory_system"],
+    "add_curriculum_required": ["flower_parts", "pollination", "asexual_propagation_methods", "food_groups", "tissue_types", "xylem_phloem", "filtration", "distillation", "chromatography", "element_vs_compound", "energy_transfer_bouncing_ball", "circuit_symbols", "electromagnet", "enzyme_action", "diffusion"]
+  },
+
+  "exercise_formats": {
+    "note": "End-of-chapter exercises follow five fixed formats. Useful both as quiz content and as a signal of how students phrase questions.",
+    "formats": [
+      "Encircle the correct option — 10 four-option MCQs",
+      "Give short answers — 4 recall questions",
+      "Differentiate between — 5 paired-concept comparisons",
+      "Constructed Response Questions — relate structures to functions",
+      "Investigate — open-ended extension tasks"
+    ],
+    "implication": "The 'Differentiate between' format maps exactly onto the tool's strongest pattern (area vs perimeter, atom vs molecule, xylem vs phloem). Build register examples around paired concepts — it is what the book already drills."
+  }
+}

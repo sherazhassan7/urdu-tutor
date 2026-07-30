@@ -1,0 +1,102 @@
+{
+  "_source": "PCTB Mathematics Grade 6, SNC 2022 experimental edition. Structure and learning outcomes extracted for curriculum alignment. No textbook text reproduced in the product.",
+  "_headline": "Fractions are NOT in Grade 6 — they are Grade 5. Every maths test run during development used the 3/4 vs 2/3 comparison, which is off-syllabus. Area vs perimeter IS in Grade 6 and is on target.",
+
+  "sub_domains": [
+    {
+      "n": 1, "domain": "Numbers and Operations", "title": "Factors and Multiples", "page": 1,
+      "outcomes": "Factors of numbers up to 3 digits; multiples of numbers up to 2 digits; HCF and LCM.",
+      "coverage": "NONE — this is chapter one and has no analogy, no example, no verifier.",
+      "verifier_needed": "hcf, lcm, is_factor, list_factors",
+      "note": "The book opens with a bus/train LCM word problem — two vehicles arriving at different intervals, when do they coincide. That word-problem shape is worth copying."
+    },
+    {
+      "n": 2, "domain": "Numbers and Operations", "title": "Integers", "page": 15,
+      "outcomes": "Negative numbers, number line, ordering and comparison.",
+      "coverage": "Analogy exists (owing the shopkeeper). No register example.",
+      "verifier_needed": "integer_ops (exists)"
+    },
+    {
+      "n": 3, "domain": "Numbers and Operations", "title": "Laws of Integers", "page": 27,
+      "outcomes": "Operations on integers and their laws.",
+      "coverage": "NONE",
+      "verifier_needed": "integer_ops (exists)"
+    },
+    {
+      "n": 4, "domain": "Numbers and Operations", "title": "Rate, Ratio and Percentage", "page": 49,
+      "outcomes": "Rate, ratio, proportion, percentage.",
+      "coverage": "Analogies exist (chai milk:water for ratio, 100 rupees for percentage). No register example.",
+      "verifier_needed": "ratio_scale, percentage (both exist)"
+    },
+    {
+      "n": 5, "domain": "Numbers and Operations", "title": "Sets", "page": 69,
+      "outcomes": "Set notation, membership, basic set operations.",
+      "coverage": "NONE",
+      "verifier_needed": "set_union, set_intersection, set_membership"
+    },
+    {
+      "n": 6, "domain": "Algebra", "title": "Algebraic Expressions", "page": 80,
+      "outcomes": "Forming, simplifying and evaluating algebraic expressions.",
+      "coverage": "NONE",
+      "verifier_needed": "evaluate_expression, simplify_expression"
+    },
+    {
+      "n": 7, "domain": "Algebra", "title": "Linear Expressions and Equations", "page": 94,
+      "outcomes": "Linear equations in one variable.",
+      "coverage": "NONE",
+      "verifier_needed": "linear_solve (exists)"
+    },
+    {
+      "n": 8, "domain": "Measurement", "title": "Surface Area and Volume", "page": 105,
+      "outcomes": "State and differentiate between area and perimeter and their units; formulae for area, perimeter, surface area and volume of 2D and 3D shapes.",
+      "coverage": "ON TARGET — register Example 4 (area vs perimeter, the field) matches the book's own wording. Analogy exists.",
+      "verifier_needed": "rect_area, rect_perimeter, triangle_area (exist); ADD cube_volume, cuboid_volume, cuboid_surface_area",
+      "note": "Broader than Example 4 covers — the chapter runs through to 3D volume, so the field analogy needs a companion for volume."
+    },
+    {
+      "n": 9, "domain": "Geometry", "title": "Symmetry", "page": 126,
+      "outcomes": "2D and 3D shapes and their characteristics; parallel vs intersecting lines; transversal angles; rotational symmetry.",
+      "coverage": "NONE",
+      "verifier_needed": "lines_of_symmetry, angle_classify"
+    },
+    {
+      "n": 10, "domain": "Geometry", "title": "Geometrical Constructions", "page": 139,
+      "outcomes": "Construct angles of given measures; angle bisectors; perpendicular bisectors of line segments.",
+      "coverage": "NONE",
+      "verifier_needed": "none — this is a compass-and-ruler skill, not a computation. Diagrams matter more than verification here."
+    },
+    {
+      "n": 11, "domain": "Statistics and Probability", "title": "Data Management", "page": 159,
+      "outcomes": "Collecting, organising and representing data.",
+      "coverage": "NONE",
+      "verifier_needed": "mean (exists); ADD median, mode, range"
+    },
+    {
+      "n": 12, "domain": "Statistics and Probability", "title": "Probability", "page": 176,
+      "outcomes": "Basic probability.",
+      "coverage": "NONE",
+      "verifier_needed": "simple_probability"
+    }
+  ],
+
+  "verifier_audit": {
+    "off_curriculum_for_grade_6": ["compare_fractions", "add_fractions", "simplify_fraction"],
+    "note": "These three are Grade 5 content. Keep them — students will still ask, and fractions underpin ratio and percentage — but they should not be the only worked maths examples.",
+    "on_curriculum_existing": ["arithmetic_eval", "percentage", "ratio_scale", "rect_area", "rect_perimeter", "triangle_area", "linear_solve", "mean", "prime_factors", "integer_ops", "unit_convert", "circle_circumference"],
+    "missing_and_needed": ["hcf", "lcm", "cube_volume", "cuboid_volume", "cuboid_surface_area", "median", "mode", "range", "simple_probability", "evaluate_expression", "set_operations"]
+  },
+
+  "priority_order": [
+    "Sub-domain 1 (Factors, Multiples, HCF, LCM) — chapter one, taught first, zero coverage. Highest priority.",
+    "Sub-domain 8 (Area, Perimeter, Volume) — already partly covered, extend Example 4 to volume.",
+    "Sub-domain 4 (Rate, Ratio, Percentage) — analogies exist, just needs register examples.",
+    "Sub-domain 2 and 3 (Integers) — analogy exists, needs examples.",
+    "The rest in book order."
+  ],
+
+  "diagrams_needed": [
+    "factor_tree", "hcf_lcm_venn", "number_line_integers", "ratio_bars", "percentage_grid",
+    "area_perimeter_rectangle (exists)", "cuboid_volume", "surface_area_net",
+    "lines_of_symmetry", "angle_types", "parallel_transversal", "bar_chart", "probability_spinner"
+  ]
+}
