@@ -110,14 +110,25 @@ body {
 
 /* Bilingual label pattern from SPEC 4. Inter isn't loaded here, so the
  * English line uses the system sans stack rather than pulling a third
- * webfont onto a 3G budget. */
+ * webfont onto a 3G budget.
+ *
+ * The whole SVG inherits dir="rtl" from <html>, and SVG <text> honours it —
+ * so an English label like "Water" was being laid out in an RTL context and
+ * its letters reordered/detached (the "W" separating from "ater"). Same fix
+ * as inline maths expressions in the chat (.math): force direction: ltr and
+ * isolate the run from the surrounding bidi resolution. The Urdu gloss gets
+ * the mirror treatment — direction: rtl, also isolated, since it now sits
+ * inside an ltr-forced parent. */
 .diagram-card .label {
   font: 600 14px ui-sans-serif, system-ui, -apple-system, sans-serif;
   fill: var(--dg-ink);
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 .diagram-card .ur {
   font: 400 15px "Noto Nastaliq Diagram", "Noto Nastaliq Urdu", serif;
   direction: rtl;
+  unicode-bidi: isolate;
   fill: var(--dg-ink);
 }
 
