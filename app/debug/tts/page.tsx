@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { requireDebugRoutes } from "@/lib/debugGate";
 import TtsVariantPlayer, { type TtsVariant } from "./TtsVariantPlayer";
 
 const VOICE = "ur-PK-UzmaNeural";
@@ -88,6 +89,7 @@ function buildVariants(baseSpeech: string): TtsVariant[] {
 }
 
 export default function TtsDebugPage() {
+  requireDebugRoutes();
   const baseSpeech = extractExample4Speech();
   const variants = buildVariants(baseSpeech);
 

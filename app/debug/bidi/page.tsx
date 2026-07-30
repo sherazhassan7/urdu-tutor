@@ -1,3 +1,4 @@
+import { requireDebugRoutes } from "@/lib/debugGate";
 import BidiText, { detectExpressions } from "../../BidiText";
 
 // SPEC.md 11.6 — deliberate mixed-direction test page. Each case renders
@@ -130,6 +131,7 @@ function Bubble({
 }
 
 export default function BidiDebugPage() {
+  requireDebugRoutes();
   return (
     <div className="mx-auto max-w-5xl p-6">
       <h1 className="mb-2 text-xl font-bold text-neutral-900 dark:text-neutral-100">

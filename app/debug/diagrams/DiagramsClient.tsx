@@ -1,0 +1,64 @@
+"use client";
+
+import { useState } from "react";
+import Diagram from "@/components/Diagram";
+
+// Renders all three diagrams through the production Diagram component, with
+// toggleable highlights, so Nastaliq shaping and the highlight/palette
+// system can be eyeballed (and screenshotted) in a real browser.
+const DIAGRAMS: { id: string; highlights: string[] }[] = [
+  { id: "photosynthesis_basic", highlights: ["sunlight", "leaf", "water", "air", "food"] },
+  { id: "fraction_bars", highlights: ["three_quarters", "two_thirds"] },
+  { id: "area_perimeter_rectangle", highlights: ["boundary", "interior"] },
+];
+
+export default function DiagramsClient() {
+  const [active, setActive] = useState<Record<string, string[]>>({});
+
+  return (
+    <div className="mx-auto max-w-md p-4">
+      <h1 className="mb-4 text-xl font-bold text-neutral-900 dark:text-neutral-100">
+        /debug/diagrams
+      </h1>
+      <div className="flex flex-col gap-8">
+        {DIAGRAMS.map((d) => (
+          <section key={d.id}>
+            <h2 className="mb-1 font-mono text-sm text-neutral-600 dark:text-neutral-400">
+              {d.id}
+            </h2>
+            <Diagram diagramId={d.id} highlight={active[d.id] ?? []} />
+            <div className="mt-2 flex flex-wrap gap-2">
+              {d.highlights.map((h) => {
+                const on = (active[d.id] ?? []).includes(h);
+                return (
+                  <button
+                    key={h}
+                    type="button"
+                    onClick={() =>
+                      setActive((prev) => {
+                        const cur = prev[d.id] ?? [];
+                        return {
+                          ...prev,
+                          [d.id]: on
+                            ? cur.filter((x) => x !== h)
+                            : [...cur, h],
+                        };
+                      })
+                    }
+                    className={`rounded-full border px-3 py-1 text-xs ${
+                      on
+                        ? "border-rose-500 bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300"
+                        : "border-neutral-300 text-neutral-700 dark:border-neutral-700 dark:text-neutral-300"
+                    }`}
+                  >
+                    {h}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}

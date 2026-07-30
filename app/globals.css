@@ -63,3 +63,97 @@ body {
   unicode-bidi: isolate;
   display: inline-block;
 }
+
+/* ------------------------------------------------------------------ */
+/* SPEC 4 — diagram system.                                            */
+/* ------------------------------------------------------------------ */
+
+/*
+ * The subsetted Nastaliq for diagram labels ONLY — a small fixed
+ * vocabulary (the Urdu glosses in the three SVGs). Deliberately a distinct
+ * family name from the chat's "Noto Nastaliq Urdu": the chat font is the
+ * ~155KB arabic subset needed for open-ended replies, this one is glyph-
+ * subset to just the label words, so the two never share a download. If
+ * this family fails to load, .ur falls back to the chat font (still
+ * correct, just heavier) and then the system serif.
+ */
+@font-face {
+  font-family: "Noto Nastaliq Diagram";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/noto-nastaliq-diagram.woff2") format("woff2");
+}
+
+/*
+ * ONE shared colour system for every diagram (SPEC 4). Swap a value here
+ * and all three SVGs re-colour. Diagrams render on a fixed light card in
+ * both themes (see .diagram-card), so these are tuned for a light ground
+ * and need no dark-mode variants.
+ */
+:root {
+  --dg-ink: #1f2937;
+  --dg-stroke: #334155;
+  --dg-ground: #d9c8a5;
+  --dg-sun: #f6c453;
+  --dg-leaf: #5aa469;
+  --dg-leaf-dark: #3d7a4e;
+  --dg-water: #5aa9e6;
+  --dg-air: #9db8b0;
+  --dg-food: #e8985e;
+  --dg-fill: #5aa469; /* fraction: filled piece */
+  --dg-empty: #e5e7eb; /* fraction: missing piece */
+  --dg-boundary: #e8985e; /* perimeter edge */
+  --dg-interior: #bfe3c6; /* area fill */
+  --dg-highlight: #e11d48; /* pulse stroke on highlighted elements */
+}
+
+/* Bilingual label pattern from SPEC 4. Inter isn't loaded here, so the
+ * English line uses the system sans stack rather than pulling a third
+ * webfont onto a 3G budget. */
+.diagram-card .label {
+  font: 600 14px ui-sans-serif, system-ui, -apple-system, sans-serif;
+  fill: var(--dg-ink);
+}
+.diagram-card .ur {
+  font: 400 15px "Noto Nastaliq Diagram", "Noto Nastaliq Urdu", serif;
+  direction: rtl;
+  fill: var(--dg-ink);
+}
+
+/* Fixed light card so the palette stays legible in dark mode too. */
+.diagram-card {
+  background: #ffffff;
+  border-radius: 0.75rem;
+}
+.diagram-card svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/*
+ * highlight from the response contract: Diagram.tsx adds .dg-active to
+ * every element whose id is in the highlight array. A pulsing coloured
+ * stroke, applied directly to the shape (not a group) so it inherits
+ * nowhere unexpected.
+ */
+.diagram-card .dg-active {
+  stroke: var(--dg-highlight);
+  stroke-width: 4;
+  animation: dg-pulse 1.3s ease-in-out infinite;
+}
+@keyframes dg-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .diagram-card .dg-active {
+    animation: none;
+  }
+}

@@ -68,6 +68,16 @@ function mp3Response(data: Uint8Array<ArrayBuffer>): NextResponse {
 }
 
 export async function POST(request: Request) {
+  // Not linked from student-facing UI — Azure won the provider decision,
+  // this route is kept for the record only. Gated the same way as /debug/*
+  // so it can't be discovered and hit repeatedly against the ElevenLabs
+  // free-tier character quota in a real production deployment.
+  const isVercelProduction = process.env.VERCEL_ENV === "production";
+  const override = process.env.ENABLE_DEBUG_ROUTES === "1";
+  if (isVercelProduction && !override) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
   let body: unknown;
   try {
     body = await request.json();

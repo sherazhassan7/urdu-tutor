@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 280" role="img"
+     aria-label="Photosynthesis" data-title-en="Photosynthesis" data-title-ur="ضیائی تالیف">
+  <title>Photosynthesis</title>
+  <defs>
+    <marker id="ph-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" style="fill:var(--dg-stroke)"/>
+    </marker>
+  </defs>
+
+  <!-- ground -->
+  <rect x="0" y="244" width="360" height="36" style="fill:var(--dg-ground)"/>
+
+  <!-- === sun (top-left) === -->
+  <circle id="sunlight" data-hl cx="54" cy="46" r="26"
+          style="fill:var(--dg-sun);stroke:var(--dg-stroke);stroke-width:2"/>
+  <text class="label" x="54" y="90" text-anchor="middle">
+    <tspan x="54" dy="0">Sunlight</tspan>
+    <tspan class="ur" x="54" dy="22">دھوپ</tspan>
+  </text>
+  <line x1="78" y1="58" x2="150" y2="108" style="stroke:var(--dg-sun);stroke-width:4" marker-end="url(#ph-arrow)"/>
+
+  <!-- === leaf + stem (centre) === -->
+  <rect x="181" y="150" width="8" height="94" rx="3" style="fill:var(--dg-leaf-dark)"/>
+  <path id="leaf" data-hl d="M185 150 C138 128 138 92 185 100 C232 92 232 128 185 150 Z"
+        style="fill:var(--dg-leaf);stroke:var(--dg-stroke);stroke-width:2"/>
+  <line x1="185" y1="148" x2="185" y2="104" style="stroke:var(--dg-leaf-dark);stroke-width:2"/>
+
+  <!-- === food out (top-right) === -->
+  <line id="food" data-hl x1="228" y1="108" x2="292" y2="70" style="stroke:var(--dg-food);stroke-width:4" marker-end="url(#ph-arrow)"/>
+  <text class="label" x="312" y="60" text-anchor="middle">
+    <tspan x="312" dy="0">Food</tspan>
+    <tspan class="ur" x="312" dy="22">خوراک</tspan>
+  </text>
+
+  <!-- === air in (mid-right) === -->
+  <line id="air" data-hl x1="300" y1="150" x2="232" y2="128" style="stroke:var(--dg-air);stroke-width:4" marker-end="url(#ph-arrow)"/>
+  <text class="label" x="322" y="146" text-anchor="middle">
+    <tspan x="322" dy="0">Air</tspan>
+    <tspan class="ur" x="322" dy="22">ہوا</tspan>
+  </text>
+
+  <!-- === leaf label (lower-left, clear of arrows) === -->
+  <text class="label" x="96" y="150" text-anchor="middle">
+    <tspan x="96" dy="0">Leaf</tspan>
+    <tspan class="ur" x="96" dy="22">پتہ</tspan>
+  </text>
+
+  <!-- === water up from roots (lower-centre) === -->
+  <line id="water" data-hl x1="185" y1="242" x2="185" y2="210" style="stroke:var(--dg-water);stroke-width:4" marker-end="url(#ph-arrow)"/>
+  <text class="label" x="270" y="214" text-anchor="middle">
+    <tspan x="270" dy="0">Water</tspan>
+    <tspan class="ur" x="270" dy="22">پانی</tspan>
+  </text>
+</svg>

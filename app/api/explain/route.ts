@@ -30,6 +30,39 @@ function systemPromptFor(variant: "A" | "B"): string {
   return variant === "B" ? SYSTEM_PROMPT_B : SYSTEM_PROMPT_A;
 }
 
+// SPEC 4 (diagram manifest). Built at module scope from what's actually in
+// public/diagrams/ (via scripts/generate-diagram-manifest.mjs). Sent as a
+// SEPARATE, uncached system block AFTER the cached prompt — so it's the
+// dynamic authority on valid diagram_id / highlight values, and adding a
+// diagram changes only this block, never the ~8k-token cached prefix. This
+// is the fix for the model previously guessing diagram_ids. Language-
+// neutral (ids + both titles), so it's identical for variants A and B.
+type DiagramManifestEntry = {
+  id: string;
+  title_en: string;
+  title_ur: string;
+  highlights: string[];
+};
+const DIAGRAM_MANIFEST_BLOCK = (() => {
+  const raw = readFileSync(
+    path.join(process.cwd(), "lib", "diagram-manifest.json"),
+    "utf8",
+  );
+  const entries = JSON.parse(raw) as DiagramManifestEntry[];
+  const lines = entries.map((d) => {
+    const title = d.title_en.replace(/&amp;/g, "&");
+    return `- ${d.id} (${title}) — highlight ids: ${d.highlights.join(", ")}`;
+  });
+  return (
+    "AVAILABLE DIAGRAMS. These are the ONLY valid `diagram_id` values. " +
+    "Set `diagram_id` to one of these exact ids, or to \"\" if none fits the " +
+    "concept. When you set a `diagram_id`, `highlight` may contain only the " +
+    "element ids listed for that diagram (or be empty). Never invent an id " +
+    "that is not in this list.\n\n" +
+    lines.join("\n")
+  );
+})();
+
 // Lazy so that `next build` (which imports route modules with no secrets
 // present) doesn't construct a client; instrumentation.ts already fails
 // server startup when the key is missing.
@@ -85,7 +118,15 @@ async function callClaude(
         // 1-hour TTL, not the 5-minute default: a whole class works through
         // the same session window, and a 5-minute cache expires between
         // students. The 2x write premium pays for itself on the second read.
+        // cache_control marks the breakpoint: everything up to here is cached.
         cache_control: { type: "ephemeral", ttl: "1h" },
+      },
+      {
+        // Dynamic — AFTER the cache breakpoint, so editing the diagram
+        // manifest never invalidates the cached prompt above. No
+        // cache_control of its own.
+        type: "text",
+        text: DIAGRAM_MANIFEST_BLOCK,
       },
     ],
     messages,

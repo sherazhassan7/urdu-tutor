@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 210" role="img"
+     aria-label="Fraction bars" data-title-en="Fraction bars" data-title-ur="کسر کی پٹیاں">
+  <title>Fraction bars</title>
+
+  <!-- Bar 1: 3/4  (3 of 4 pieces filled). Labels centred in the left margin
+       (text-anchor middle is direction-independent, so RTL glosses stay in
+       view instead of running off the left edge). Bars start at x=132. -->
+  <text class="label" x="66" y="34" text-anchor="middle">
+    <tspan x="66" dy="0">3/4</tspan>
+    <tspan class="ur" x="66" dy="22">تین چوتھائی</tspan>
+  </text>
+  <g id="three_quarters" data-hl>
+    <rect x="132" y="16" width="50" height="44" style="fill:var(--dg-fill);stroke:var(--dg-stroke);stroke-width:2"/>
+    <rect x="182" y="16" width="50" height="44" style="fill:var(--dg-fill);stroke:var(--dg-stroke);stroke-width:2"/>
+    <rect x="232" y="16" width="50" height="44" style="fill:var(--dg-fill);stroke:var(--dg-stroke);stroke-width:2"/>
+    <rect x="282" y="16" width="50" height="44" style="fill:var(--dg-empty);stroke:var(--dg-stroke);stroke-width:2"/>
+    <!-- outline over the whole bar so the highlight stroke frames all four pieces -->
+    <rect x="132" y="16" width="200" height="44" style="fill:none;stroke:var(--dg-stroke);stroke-width:2"/>
+  </g>
+
+  <!-- Bar 2: 2/3  (2 of 3 pieces filled) -->
+  <text class="label" x="66" y="112" text-anchor="middle">
+    <tspan x="66" dy="0">2/3</tspan>
+    <tspan class="ur" x="66" dy="22">دو تہائی</tspan>
+  </text>
+  <g id="two_thirds" data-hl>
+    <rect x="132" y="94" width="67" height="44" style="fill:var(--dg-fill);stroke:var(--dg-stroke);stroke-width:2"/>
+    <rect x="199" y="94" width="67" height="44" style="fill:var(--dg-fill);stroke:var(--dg-stroke);stroke-width:2"/>
+    <rect x="266" y="94" width="66" height="44" style="fill:var(--dg-empty);stroke:var(--dg-stroke);stroke-width:2"/>
+    <rect x="132" y="94" width="200" height="44" style="fill:none;stroke:var(--dg-stroke);stroke-width:2"/>
+  </g>
+
+  <!-- shared right edge = "whole" reference -->
+  <line x1="332" y1="10" x2="332" y2="150" style="stroke:var(--dg-stroke);stroke-width:1;stroke-dasharray:3 3"/>
+  <!-- "Whole" not "1 whole": a number+word Latin label reorders to
+       "whole 1" under bidi resolution inside SVG text. The gloss ایک پورا
+       already carries the "one". -->
+  <text class="label" x="232" y="176" text-anchor="middle">
+    <tspan x="232" dy="0">Whole</tspan>
+    <tspan class="ur" x="232" dy="22">ایک پورا</tspan>
+  </text>
+</svg>

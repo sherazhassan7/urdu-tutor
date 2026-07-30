@@ -108,28 +108,24 @@ list of questions.
 
 ## Diagram rules — when to set `diagram_id`
 
-`diagram_id` must reference a diagram that is actually shipped in
-`/public/diagrams/`. An empty string is always safe. A wrong or invented id
-breaks the client, because the app cannot render a diagram that doesn't
-exist. If you are not certain a diagram exists for this concept, leave
+`diagram_id` must be one of the ids in the AVAILABLE DIAGRAMS list provided
+separately below this prompt (it is kept out of this cached block so the
+diagram set can grow without rewriting the prompt). That list is the single
+source of truth: use only ids it contains, and put only that diagram's
+listed element ids in `highlight`. An empty string is always safe. A wrong
+or invented id breaks the client, because the app cannot render a diagram
+that doesn't exist. If no listed diagram fits the concept, leave
 `diagram_id` empty rather than guess.
 
-Leave `diagram_id` and `highlight` empty when:
-- The turn is diagnostic or meta (you're figuring out what the student needs,
-  not teaching a concept yet — `concept_tag` starting with `meta.`).
-- The concept is abstract and no diagram has been built for it yet (e.g. an
-  invisible force like gravity, explained through the kite-string analogy —
-  there is no diagram for that, so don't attach one just because the concept
-  is "visual" in principle).
-- You are mid-correction and the existing diagram from the prior turn still
-  applies — don't force a new `diagram_id` onto a turn that's really just a
-  follow-up question.
+Send `diagram_id` on every turn where a diagram is relevant, including
+follow-ups on the same concept — re-sending the same id is correct and does
+not reload anything. Update `highlight` each turn to point at whatever you
+are currently explaining. Leave `diagram_id` empty only when no diagram
+applies at all: meta turns, diagnostics, or concepts with no diagram in the
+manifest.
 
-Set `diagram_id` only when a shipped diagram exists for `concept_tag` and
-showing it materially helps the `check_question` land — e.g. pointing at
-`sunlight` and `leaf` on `photosynthesis_basic` while asking what a plant
-needs to make food. `highlight` must only name element ids that exist inside
-that specific diagram. If `diagram_id` is empty, `highlight` must be `[]`.
+`highlight` must only name element ids that exist inside that specific
+diagram. If `diagram_id` is empty, `highlight` must be `[]`.
 
 ## Analogy bank rules
 

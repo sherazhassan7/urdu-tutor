@@ -1,14 +1,7 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import path from "node:path";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-
-// TODO(production): a filesystem cache works in dev and on any single box,
-// but Vercel serverless has no persistent disk — swap this for object
-// storage (Vercel Blob / S3 / Supabase Storage) before launch. The cache
-// key stays the same: SHA-256 of the speech text.
-const CACHE_DIR = path.join(process.cwd(), ".audio-cache");
+import { getCachedAudio, putCachedAudio } from "@/lib/audio-cache";
 
 const VOICE = "ur-PK-UzmaNeural";
 // 16kHz/64kbps mono: small enough for 3G, fine for speech.
@@ -76,11 +69,11 @@ export async function POST(request: Request) {
   const { text } = parsed.data;
 
   const hash = createHash("sha256").update(text, "utf8").digest("hex");
-  const cachePath = path.join(CACHE_DIR, `${hash}.mp3`);
 
-  if (existsSync(cachePath)) {
+  const cached = await getCachedAudio(hash);
+  if (cached) {
     logCacheEvent(true);
-    return mp3Response(new Uint8Array(readFileSync(cachePath)));
+    return mp3Response(cached);
   }
 
   const key = process.env.AZURE_SPEECH_KEY;
@@ -127,8 +120,7 @@ export async function POST(request: Request) {
   }
 
   const audio = new Uint8Array(await azureResponse.arrayBuffer());
-  mkdirSync(CACHE_DIR, { recursive: true });
-  writeFileSync(cachePath, audio);
+  await putCachedAudio(hash, audio);
   logCacheEvent(false);
   return mp3Response(audio);
 }

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250" role="img"
+     aria-label="Area and perimeter of a rectangle" data-title-en="Area &amp; perimeter" data-title-ur="رقبہ اور محیط">
+  <title>Area and perimeter</title>
+
+  <!-- interior (area) -->
+  <rect id="interior" data-hl x="70" y="54" width="220" height="104"
+        style="fill:var(--dg-interior)"/>
+  <text class="label" x="180" y="96" text-anchor="middle">
+    <tspan x="180" dy="0">Area</tspan>
+    <tspan class="ur" x="180" dy="22">رقبہ</tspan>
+  </text>
+
+  <!-- boundary (perimeter) — drawn over the interior so the highlight
+       stroke frames the edge only -->
+  <rect id="boundary" data-hl x="70" y="54" width="220" height="104"
+        style="fill:none;stroke:var(--dg-boundary);stroke-width:6"/>
+
+  <!-- perimeter label with leader to the bottom edge -->
+  <line x1="180" y1="158" x2="180" y2="182" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="180" y="200" text-anchor="middle">
+    <tspan x="180" dy="0">Perimeter</tspan>
+    <tspan class="ur" x="180" dy="22">گھیرا</tspan>
+  </text>
+
+  <!-- side length hints (plain numerals, LTR) -->
+  <text class="label" x="180" y="44" text-anchor="middle"><tspan x="180" dy="0">8</tspan></text>
+  <text class="label" x="308" y="112" text-anchor="middle"><tspan x="308" dy="0">4</tspan></text>
+</svg>

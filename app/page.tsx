@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 // `import type` is erased at build time — zod stays out of the client bundle.
 import type { TutorResponse } from "@/lib/schema";
 import BidiText from "./BidiText";
+import Diagram from "@/components/Diagram";
 import Quiz, { QUIZ_CHAPTER } from "./Quiz";
 
 type Message = {
@@ -79,6 +80,15 @@ export default function Home() {
   // detecting "chapter finished" automatically is unscoped, so this is a
   // manual trigger rather than an inferred one.
   const [quizPhase, setQuizPhase] = useState<"pre" | "post" | null>(null);
+  // Pinned diagram (SPEC 4 / task 6): the most recent turn that named a
+  // non-empty diagram_id. Pinned above the scroll area so it stays visible
+  // when the explaining turn scrolls off — the model leaves diagram_id
+  // empty on follow-ups precisely because it assumes the diagram is still
+  // on screen, which is only true because of this panel.
+  const [pinnedDiagram, setPinnedDiagram] = useState<{
+    id: string;
+    highlight: string[];
+  } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   // concept_tag of the last tutor turn — the server uses it to classify
   // digit-free answers mid-maths-thread as maths turns.
@@ -145,6 +155,14 @@ export default function Home() {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data: TutorResponse = await res.json();
       lastConceptTag.current = data.concept_tag;
+      // Update the pinned panel only when this turn names a diagram. On a
+      // follow-up with an empty diagram_id the previous diagram stays pinned
+      // with its previous highlights — so highlights change per turn only
+      // when the model actually sends a diagram_id (see the note to the user
+      // about follow-up highlight updates).
+      if (data.diagram_id) {
+        setPinnedDiagram({ id: data.diagram_id, highlight: data.highlight });
+      }
       setMessages((prev) => [
         ...prev,
         {
@@ -221,6 +239,15 @@ export default function Home() {
           کوئز
         </button>
       </header>
+
+      {pinnedDiagram && (
+        <div className="shrink-0 border-b border-neutral-200 bg-neutral-50 p-2 dark:border-neutral-800 dark:bg-neutral-900">
+          <Diagram
+            diagramId={pinnedDiagram.id}
+            highlight={pinnedDiagram.highlight}
+          />
+        </div>
+      )}
 
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-4">
         <div className="flex flex-col gap-3">

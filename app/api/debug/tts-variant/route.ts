@@ -7,7 +7,14 @@ import { z } from "zod";
 // Dev-only companion to /debug/tts. Unlike /api/speak (fixed voice, fixed
 // SSML, text-only input — the production contract), this route accepts a
 // complete SSML document so the debug page can A/B arbitrary prosody/break/
-// emphasis combinations. Not linked from student-facing UI.
+// emphasis combinations. Not linked from student-facing UI, and gated
+// below the same way as the /debug/* pages — this accepts raw SSML, a much
+// less constrained shape than production /api/speak, and must not be
+// directly reachable even if someone guesses the URL. That gate also means
+// the filesystem cache below never runs in real Vercel production, so its
+// process.cwd()-based path (read-only there, same bug /api/speak had) is
+// not fixed here — it's simply unreachable. Not worth a second cache
+// backend for a dev-only tool.
 const CACHE_DIR = path.join(process.cwd(), ".audio-cache-debug");
 const OUTPUT_FORMAT = "audio-16khz-64kbitrate-mono-mp3";
 
@@ -22,6 +29,15 @@ function mp3Response(data: Uint8Array<ArrayBuffer>): NextResponse {
 }
 
 export async function POST(request: Request) {
+  // notFound() (used by the /debug/* pages) is a rendering-pipeline
+  // mechanism and doesn't apply cleanly inside a Route Handler — same
+  // VERCEL_ENV check, plain 404 response instead.
+  const isVercelProduction = process.env.VERCEL_ENV === "production";
+  const override = process.env.ENABLE_DEBUG_ROUTES === "1";
+  if (isVercelProduction && !override) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
   let body: unknown;
   try {
     body = await request.json();

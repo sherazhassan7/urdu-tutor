@@ -1,0 +1,32 @@
+[
+  {
+    "id": "area_perimeter_rectangle",
+    "title_en": "Area &amp; perimeter",
+    "title_ur": "رقبہ اور محیط",
+    "highlights": [
+      "boundary",
+      "interior"
+    ]
+  },
+  {
+    "id": "fraction_bars",
+    "title_en": "Fraction bars",
+    "title_ur": "کسر کی پٹیاں",
+    "highlights": [
+      "three_quarters",
+      "two_thirds"
+    ]
+  },
+  {
+    "id": "photosynthesis_basic",
+    "title_en": "Photosynthesis",
+    "title_ur": "ضیائی تالیف",
+    "highlights": [
+      "air",
+      "food",
+      "leaf",
+      "sunlight",
+      "water"
+    ]
+  }
+]

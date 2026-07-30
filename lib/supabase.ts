@@ -10,7 +10,10 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 // catch, log to console, return null/void, never throw into the caller.
 let _client: SupabaseClient | null = null;
 
-function client(): SupabaseClient | null {
+// Exported so lib/audio-cache.ts shares the same connection/credential
+// resolution instead of duplicating it — one "is Supabase configured?"
+// check for the whole app.
+export function client(): SupabaseClient | null {
   if (_client) return _client;
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
