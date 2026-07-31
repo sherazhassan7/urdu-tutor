@@ -1,109 +1,87 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { requireDebugRoutes } from "@/lib/debugGate";
+import { VOICE, escapeXml, buildStudentSsml } from "@/lib/tts-ssml";
 import TtsVariantPlayer, { type TtsVariant } from "./TtsVariantPlayer";
 
-const VOICE = "ur-PK-UzmaNeural";
-
-function extractExample4Speech(): string {
+// A CURRENT full-length staged response — Example 1 (plant vs animal cell),
+// six stages, extracted live from the served prompt. The old debug text
+// (Example 4 from register-examples.md) predates the definition-plus-worked-
+// example rewrite and is no longer representative of what the voice reads.
+function extractStagedSpeech(): string {
   const source = readFileSync(
-    path.join(process.cwd(), "prompts/register-examples.md"),
+    path.join(process.cwd(), "prompts/system.md"),
     "utf8",
   );
-  const match = source.match(/## Example 4 —[\s\S]*?```json\n([\s\S]*?)\n```/);
+  const match = source.match(/### Example 1 —[\s\S]*?```json\n([\s\S]*?)\n```/);
   if (!match) {
-    throw new Error("Example 4 not found in prompts/register-examples.md");
+    throw new Error("Example 1 not found in prompts/system.md");
   }
   const example = JSON.parse(match[1]) as { speech: string };
   return example.speech;
 }
 
-function wrapSsml(innerXml: string): string {
+// Old production for A/B reference only: +8% and NO breaks, exactly what the
+// voice sounded like before this change.
+function oldProductionSsml(text: string): string {
   return (
-    `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="ur-PK">\n` +
-    `  <voice name="${VOICE}">\n` +
-    `    ${innerXml}\n` +
-    `  </voice>\n` +
-    `</speak>`
+    `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='ur-PK'>` +
+    `<voice name='${VOICE}'>` +
+    `<prosody rate='+8.00%'>${escapeXml(text)}</prosody>` +
+    `</voice></speak>`
   );
 }
 
 function buildVariants(baseSpeech: string): TtsVariant[] {
-  // SPEC 11.6-adjacent housekeeping: only the internal ، commas are being
-  // targeted below — the sentence-final ۔ marks stay untouched in every
-  // variant, since those are genuine sentence ends.
-  const withBreaks = baseSpeech.replaceAll(
-    "، ",
-    '<break time="200ms"/> ',
-  );
-  const withEmphasis = baseSpeech
-    .replace("پیریمیٹر", '<emphasis level="moderate">پیریمیٹر</emphasis>')
-    .replace("ایریا", '<emphasis level="moderate">ایریا</emphasis>');
+  // The rate sweep the review asked for: -10 / -5 / +0 / +5, every one
+  // carrying the same production break scheme (400ms between stages, 150ms
+  // at commas) so what you hear is the real thing at each rate.
+  const rates = ["-10%", "-5%", "+0%", "+5%"];
+  const sweep: TtsVariant[] = rates.map((rate) => ({
+    id: `rate${rate}`,
+    label:
+      rate === "+0%"
+        ? "rate +0% (new production default)"
+        : `rate ${rate}`,
+    description:
+      `Current staged response at prosody rate ${rate}, with the production ` +
+      `break scheme (400ms between stages, 150ms at ،/,). ` +
+      (rate === "+0%" ? "This is what /api/speak now sends." : ""),
+    ssml: buildStudentSsml(baseSpeech, rate),
+  }));
 
   return [
+    ...sweep,
     {
-      id: "1-rate-0",
-      label: "1. rate +0%",
+      id: "old-prod",
+      label: "old production (+8%, no breaks) — reference",
       description:
-        "No rate adjustment — Azure's default speaking rate for this voice. Reference point for the rate sweep (1/2/3).",
-      ssml: wrapSsml(`<prosody rate="+0%">${baseSpeech}</prosody>`),
-    },
-    {
-      id: "2-rate-8",
-      label: "2. rate +8% (current production)",
-      description:
-        "What app/api/speak/route.ts sends today. Middle of the rate sweep.",
-      ssml: wrapSsml(`<prosody rate="+8.00%">${baseSpeech}</prosody>`),
-    },
-    {
-      id: "3-rate-15",
-      label: "3. rate +15%",
-      description:
-        "Faster still — top of the rate sweep. Compare against 1 and 2 for where it starts to sound rushed.",
-      ssml: wrapSsml(`<prosody rate="+15.00%">${baseSpeech}</prosody>`),
-    },
-    {
-      id: "4-pitch",
-      label: "4. rate +8% + pitch +5% (slightly raised)",
-      description:
-        "Adds a modest pitch lift on top of the production rate. Compare against 2 — pitch is documented as voice-universal, same as rate, so this should audibly differ.",
-      ssml: wrapSsml(
-        `<prosody rate="+8.00%" pitch="+5%">${baseSpeech}</prosody>`,
-      ),
-    },
-    {
-      id: "5-breaks",
-      label: "5. rate +8% + explicit <break> at commas",
-      description:
-        "Replaces every internal ، with an explicit <break time=\"200ms\"/> instead of relying on the comma character's implicit pause. Compare against 2 for consistency of the mid-sentence pause.",
-      ssml: wrapSsml(`<prosody rate="+8.00%">${withBreaks}</prosody>`),
-    },
-    {
-      id: "6-emphasis",
-      label: "6. rate +8% + <emphasis> on technical terms",
-      description:
-        "Wraps پیریمیٹر and ایریا in <emphasis level=\"moderate\">. Per Azure's own docs, word-level emphasis is only implemented for en-US-GuyNeural, en-US-DavisNeural, and en-US-JaneNeural — ur-PK-UzmaNeural is not on that list, so this is expected to sound identical to variant 2. Listen to confirm.",
-      ssml: wrapSsml(`<prosody rate="+8.00%">${withEmphasis}</prosody>`),
+        "What the voice sounded like before this change: +8% rate and no " +
+        "explicit breaks, on the same current text. A/B against +0% to hear " +
+        "why long staged replies were tiring.",
+      ssml: oldProductionSsml(baseSpeech),
     },
   ];
 }
 
 export default function TtsDebugPage() {
   requireDebugRoutes();
-  const baseSpeech = extractExample4Speech();
+  const baseSpeech = extractStagedSpeech();
   const variants = buildVariants(baseSpeech);
 
   return (
     <div className="mx-auto max-w-4xl p-6">
       <h1 className="mb-2 text-xl font-bold text-neutral-900 dark:text-neutral-100">
-        /debug/tts — SSML comparison
+        /debug/tts — rate sweep
       </h1>
       <p className="mb-1 text-sm text-neutral-600 dark:text-neutral-400">
-        Voice: <code>{VOICE}</code>. Source text: Example 4&apos;s{" "}
-        <code>speech</code> field, extracted live from{" "}
-        <code>prompts/register-examples.md</code> (not retyped).
+        Voice: <code>{VOICE}</code>. Source text: Example 1&apos;s{" "}
+        <code>speech</code> field (plant vs animal cell — a current
+        full-length staged response), extracted live from{" "}
+        <code>prompts/system.md</code>. Every variant uses the production
+        break scheme; only the rate changes.
       </p>
-      <p dir="rtl" className="mb-6 text-sm text-neutral-500 dark:text-neutral-500">
+      <p dir="rtl" className="mb-6 whitespace-pre-line text-sm text-neutral-500 dark:text-neutral-500">
         {baseSpeech}
       </p>
       <TtsVariantPlayer variants={variants} />
