@@ -10,6 +10,14 @@ const DIAGRAMS: { id: string; highlights: string[] }[] = [
   { id: "photosynthesis_basic", highlights: ["sunlight", "leaf", "water", "air", "food"] },
   { id: "fraction_bars", highlights: ["three_quarters", "two_thirds"] },
   { id: "area_perimeter_rectangle", highlights: ["boundary", "interior"] },
+  {
+    id: "plant_cell",
+    highlights: ["cell_wall", "cell_membrane", "chloroplast", "vacuole", "nucleus", "cytoplasm"],
+  },
+  {
+    id: "animal_cell",
+    highlights: ["cell_wall", "cell_membrane", "chloroplast", "vacuole", "nucleus", "cytoplasm"],
+  },
 ];
 
 export default function DiagramsClient() {

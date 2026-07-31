@@ -1,5 +1,18 @@
 [
   {
+    "id": "animal_cell",
+    "title_en": "Animal cell",
+    "title_ur": "",
+    "highlights": [
+      "cell_membrane",
+      "cell_wall",
+      "chloroplast",
+      "cytoplasm",
+      "nucleus",
+      "vacuole"
+    ]
+  },
+  {
     "id": "area_perimeter_rectangle",
     "title_en": "Area &amp; perimeter",
     "title_ur": "رقبہ اور محیط",
@@ -27,6 +40,19 @@
       "leaf",
       "sunlight",
       "water"
+    ]
+  },
+  {
+    "id": "plant_cell",
+    "title_en": "Plant cell",
+    "title_ur": "",
+    "highlights": [
+      "cell_membrane",
+      "cell_wall",
+      "chloroplast",
+      "cytoplasm",
+      "nucleus",
+      "vacuole"
     ]
   }
 ]

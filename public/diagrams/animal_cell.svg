@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 320" role="img"
+     aria-label="Animal cell" data-title-en="Animal cell">
+  <title>Animal cell</title>
+  <!-- English-only labels — see plant_cell.svg note. Same ids and label
+       text as the plant cell so a side-by-side comparison lines up; the two
+       structures a plant cell has and an animal cell lacks (cell_wall,
+       chloroplast) are drawn here as faded/dashed "ghost" markers, so
+       highlighting those ids on this diagram points at the absence. -->
+
+  <!-- cytoplasm fill (rounded — no rigid wall) -->
+  <ellipse id="cytoplasm" data-hl cx="180" cy="164" rx="94" ry="96"
+           style="fill:var(--dg-interior)"/>
+  <!-- cell membrane: the only outer layer (no wall) -->
+  <ellipse id="cell_membrane" data-hl cx="180" cy="164" rx="94" ry="96"
+           style="fill:none;stroke:var(--dg-stroke);stroke-width:3"/>
+  <!-- nucleus -->
+  <circle id="nucleus" data-hl cx="154" cy="146" r="26"
+          style="fill:var(--dg-nucleus);stroke:var(--dg-stroke);stroke-width:1.5"/>
+  <!-- small scattered vacuoles (not one big one) -->
+  <g id="vacuole" data-hl>
+    <circle cx="214" cy="140" r="12" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="198" cy="208" r="10" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+  </g>
+  <!-- cell_wall: ABSENT — dashed ghost where a wall would be. class="dg-absent"
+       gives it the "this is missing" highlight treatment (see globals.css),
+       distinct from the "here it is" pulse a present structure gets. Resting
+       opacity is owned by CSS (.dg-absent), not inline, so highlight can lift it. -->
+  <rect id="cell_wall" data-hl class="dg-absent" x="70" y="56" width="220" height="216" rx="20"
+        style="fill:none;stroke:var(--dg-stroke);stroke-width:2;stroke-dasharray:4 6"/>
+  <!-- chloroplast: ABSENT — struck-through ghost, same dg-absent treatment -->
+  <g id="chloroplast" data-hl class="dg-absent">
+    <ellipse cx="150" cy="236" rx="15" ry="8" style="fill:none;stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <line x1="137" y1="244" x2="163" y2="228" style="stroke:var(--dg-highlight);stroke-width:2"/>
+  </g>
+
+  <!-- labels -->
+  <line x1="180" y1="56" x2="180" y2="42" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="180" y="30" text-anchor="middle">Cell wall (none)</text>
+
+  <line x1="128" y1="146" x2="74" y2="132" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="70" y="128" text-anchor="end">Nucleus</text>
+
+  <line x1="264" y1="140" x2="284" y2="120" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="288" y="116" text-anchor="start">Membrane</text>
+
+  <line x1="226" y1="140" x2="284" y2="176" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="288" y="180" text-anchor="start">Vacuole</text>
+
+  <line x1="98" y1="192" x2="76" y2="204" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="72" y="208" text-anchor="end">Cytoplasm</text>
+
+  <line x1="150" y1="244" x2="176" y2="282" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="180" y="300" text-anchor="middle">Chloroplast (none)</text>
+</svg>

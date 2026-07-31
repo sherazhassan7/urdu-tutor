@@ -15,14 +15,18 @@ import { logInteraction } from "@/lib/supabase";
 // Read once per server instance, not per request — this block plus the
 // 1-hour prompt cache below is what keeps per-session cost inside the
 // SPEC section 9 budget. Two variants: A (code-switched, system.md) and B
-// (monolingual Urdu, system-ur.md) — SPEC section 6's A/B toggle. Each gets
-// its own cache entry, since Anthropic prompt caching keys on exact bytes.
+// (monolingual ENGLISH, system-en.md) — SPEC section 6's A/B toggle. English
+// is the clean one-variable counterfactual (holds terminology fixed, varies
+// only the explanation language) and matches the student's English-medium
+// textbook. `prompts/system-ur.md` (monolingual Urdu) is retained as a
+// documented third arm but is NOT wired to a variant. Each served prompt
+// gets its own cache entry, since Anthropic prompt caching keys on exact bytes.
 const SYSTEM_PROMPT_A = readFileSync(
   path.join(process.cwd(), "prompts", "system.md"),
   "utf8",
 );
 const SYSTEM_PROMPT_B = readFileSync(
-  path.join(process.cwd(), "prompts", "system-ur.md"),
+  path.join(process.cwd(), "prompts", "system-en.md"),
   "utf8",
 );
 
@@ -91,7 +95,7 @@ const RequestSchema = z.object({
   // choti hoti hai" carries no digits, but mid-maths-thread it's still a
   // maths turn.
   prevConceptTag: z.string().optional(),
-  // SPEC 6: A = code-switched, B = monolingual Urdu. Assigned client-side,
+  // SPEC 6: A = code-switched, B = monolingual English. Assigned client-side,
   // persisted in localStorage. Default A so any caller that omits it (an
   // old client, a test script) gets today's existing behavior.
   registerVariant: z.enum(["A", "B"]).default("A"),
@@ -178,8 +182,15 @@ function fallbackResponse(conceptTag: string): TutorResponse {
   };
 }
 
+// `verify` is now one claim or an array of them (multi-claim). For the
+// failure log, join the types so a multi-claim failure records what was
+// being checked (e.g. "rect_perimeter+rect_area").
 function getVerifierType(math: MathResponse["math"]): string {
-  return math?.verify.type ?? "unknown";
+  const verify = math?.verify;
+  if (Array.isArray(verify)) {
+    return verify.map((c) => c?.type ?? "unknown").join("+") || "unknown";
+  }
+  return verify?.type ?? "unknown";
 }
 
 // One line per turn the regex classified as maths, whether or not the model

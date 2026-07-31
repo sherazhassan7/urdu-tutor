@@ -127,6 +127,53 @@ describe("integer_ops", () => {
     fail("integer_ops", { a: 5, b: 0, op: "/", result: 0 }));
 });
 
+describe("list_factors", () => {
+  test("passing (order-independent)", () =>
+    pass("list_factors", { n: 20, result: [20, 1, 10, 2, 5, 4] }));
+  test("passing perfect square (no dup of sqrt)", () =>
+    pass("list_factors", { n: 16, result: [1, 2, 4, 8, 16] }));
+  test("wrong — missing a factor", () =>
+    fail("list_factors", { n: 20, result: [1, 2, 4, 5, 20] }));
+  test("wrong — includes a non-factor", () =>
+    fail("list_factors", { n: 20, result: [1, 2, 3, 4, 5, 10, 20] }));
+  test("malformed — negative n", () =>
+    fail("list_factors", { n: -20, result: [1] }));
+});
+
+describe("is_factor", () => {
+  test("passing — true claim", () =>
+    pass("is_factor", { factor: 6, number: 24, result: true }));
+  test("passing — false claim (misconception check)", () =>
+    pass("is_factor", { factor: 5, number: 24, result: false }));
+  test("wrong — claims non-factor is a factor", () =>
+    fail("is_factor", { factor: 5, number: 24, result: true }));
+  test("malformed — result not boolean", () =>
+    fail("is_factor", { factor: 6, number: 24, result: 1 }));
+});
+
+describe("hcf", () => {
+  test("passing — two numbers", () =>
+    pass("hcf", { numbers: [36, 48], result: 12 }));
+  test("passing — three numbers", () =>
+    pass("hcf", { numbers: [24, 36, 60], result: 12 }));
+  test("wrong answer", () => fail("hcf", { numbers: [36, 48], result: 6 }));
+  test("malformed — single number", () =>
+    fail("hcf", { numbers: [36], result: 36 }));
+  test("malformed — non-integer member", () =>
+    fail("hcf", { numbers: [36, 4.5], result: 1 }));
+});
+
+describe("lcm", () => {
+  test("passing — two numbers", () =>
+    pass("lcm", { numbers: [12, 18], result: 36 }));
+  test("passing — three numbers", () =>
+    pass("lcm", { numbers: [4, 6, 8], result: 24 }));
+  test("wrong answer (product, not LCM)", () =>
+    fail("lcm", { numbers: [12, 18], result: 216 }));
+  test("malformed — empty/short array", () =>
+    fail("lcm", { numbers: [12], result: 12 }));
+});
+
 describe("verifyResponse dispatch", () => {
   test("dispatches on math.verify.type", () => {
     const result = verifyResponse({
@@ -145,5 +192,30 @@ describe("verifyResponse dispatch", () => {
     assert.doesNotThrow(() => verifyResponse("not an object"));
     assert.doesNotThrow(() => verifyResponse({ verify: "not an object either" }));
     assert.equal(verifyResponse(null).ok, false);
+  });
+
+  test("multi-claim array — all pass", () => {
+    const result = verifyResponse({
+      verify: [
+        { type: "rect_perimeter", w: 8, h: 4, result: 24 },
+        { type: "rect_area", w: 8, h: 4, result: 32 },
+      ],
+    });
+    assert.equal(result.ok, true);
+  });
+
+  test("multi-claim array — one wrong fails the whole turn", () => {
+    const result = verifyResponse({
+      verify: [
+        { type: "rect_perimeter", w: 8, h: 4, result: 24 },
+        { type: "rect_area", w: 8, h: 4, result: 30 }, // wrong (should be 32)
+      ],
+    });
+    assert.equal(result.ok, false);
+  });
+
+  test("empty verify array returns ok:false, never throws", () => {
+    assert.doesNotThrow(() => verifyResponse({ verify: [] }));
+    assert.equal(verifyResponse({ verify: [] }).ok, false);
   });
 });

@@ -7,6 +7,7 @@
     "build": "next build --turbopack",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --test --experimental-strip-types \"lib/*.test.ts\"",
     "diagrams:font": "node scripts/subset-diagram-font.mjs",
     "diagrams:manifest": "node scripts/generate-diagram-manifest.mjs",
     "verify:diagrams": "node scripts/verify-diagrams.mjs",

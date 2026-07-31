@@ -136,6 +136,17 @@ Load Noto Nastaliq Urdu as a subsetted webfont (only the glyphs your label set n
 this keeps it under ~40KB instead of 400KB). Render client-side so the browser handles
 shaping. Do not rasterize server-side.
 
+**When to label bilingually vs English-only:**
+Bilingual labels where an everyday Urdu word exists for the concept (دھوپ, پانی, رقبہ,
+محیط). English-only where the Urdu would be a transliteration students never encounter
+(chloroplast, cytoplasm). Test: would a Grade 6 student say this word out loud in Urdu?
+If not, English only. The tutor's prose still explains the term in Urdu — the label is a
+reference, not the teaching.
+
+An English-only diagram must not carry Urdu metadata either (e.g. a `data-title-ur`
+attribute): the font subsetter scrapes every Arabic-range codepoint in the SVG, so a
+stray Urdu title pulls dead glyphs into the diagram webfont.
+
 **Each SVG exposes:**
 - Stable `id` on every labelled element, so `highlight` from the response contract can
   pulse or outline it
@@ -214,11 +225,21 @@ exact derivation. Storing a metric computed wrong is worse than not
 storing it, and its intended computation was never pinned down here.
 
 `register_variant` is your A/B toggle: **A** = code-switched Urdu-English,
-**B** = monolingual Urdu. Assign randomly per session, persisted client-side.
-This single field turns the tool into a testable hypothesis. Variant B's
-system prompt lives at `prompts/system-ur.md`, mirrored example-for-example
-against variant A's `prompts/system.md` so the two differ only in register,
-not in structure or pedagogy.
+**B** = monolingual **English**. Assign randomly per session, persisted
+client-side. This single field turns the tool into a testable hypothesis.
+Variant B's system prompt lives at `prompts/system-en.md`, mirrored
+example-for-example against variant A's `prompts/system.md` so the two differ
+only in register, not in structure or pedagogy.
+
+**Why English, not Urdu, for variant B.** A vs monolingual-Urdu would change
+two things at once — the explanation language *and* the terminology (Grade 6
+science is English-medium and has no settled Urdu words for chloroplast,
+cytoplasm, etc., so a monolingual-Urdu arm must invent vocabulary the student
+never meets). A vs monolingual-English holds terminology fixed and varies
+only the language the explanation is carried in — a one-variable experiment —
+and English is what the student's textbook actually uses. A monolingual-Urdu
+arm is kept at `prompts/system-ur.md` as a documented **third arm**, unused on
+the serving path, in case that condition is ever wanted.
 
 Also build a **5-question pre/post quiz** per chapter into the flow. Ten minutes of work
 now; retrofitting it later means you have no baseline and no result.
@@ -413,6 +434,15 @@ hides the rest behind the student's next input. The tutor never dumps full worki
 Most students solve it at step 1 and never see step 3 — which is the point, and also
 saves you tokens.
 
+> **Resolution (register rewrite):** `reveal_upto` gates ONLY the answer to the
+> student's own problem. A *worked example* the tutor introduces to teach a method is
+> shown in full in `display` — the student must see it. Its `math.steps` then exist
+> purely so a verifier can check the working, and may duplicate the display. Because the
+> teaching example always lives in `display`, the separate step-reveal UI (phase 6e) is
+> **likely unnecessary** — `math.steps` can render nothing student-facing and act only as
+> a verification payload. Keep `reveal_upto` in the contract for the solve-my-problem
+> path; treat 6e as deferred/optional until that path is actually built.
+
 **`problem_normalized` is the cache key.** See 11.7.
 
 ---
@@ -499,7 +529,7 @@ Insert after phase 6 of the base spec.
 | 6b | Route classifier (maths vs science vs concept) | 2 |
 | 6c | SVG fraction component + Unicode notation helpers | 3 |
 | 6d | Bidi isolation CSS + a deliberate mixed-direction test page | 2 |
-| 6e | Step reveal UI (`reveal_upto`) | 3 |
+| 6e | Step reveal UI (`reveal_upto`) — *likely unnecessary; see 11.4 resolution. Worked examples now live in `display`; `math.steps` is verification-only. Defer until the solve-my-problem path exists.* | 3 |
 | 6f | Normalized-problem cache layer | 3 |
 | | **Added total** | **~17** |
 

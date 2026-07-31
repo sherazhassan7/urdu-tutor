@@ -105,6 +105,7 @@ body {
   --dg-empty: #e5e7eb; /* fraction: missing piece */
   --dg-boundary: #e8985e; /* perimeter edge */
   --dg-interior: #bfe3c6; /* area fill */
+  --dg-nucleus: #9b6dc7; /* cell nucleus */
   --dg-highlight: #e11d48; /* pulse stroke on highlighted elements */
 }
 
@@ -167,4 +168,34 @@ body {
   .diagram-card .dg-active {
     animation: none;
   }
+}
+
+/*
+ * Absence markers — a structure the diagram deliberately LACKS (the animal
+ * cell has no cell wall and no chloroplast). They rest as a faint dashed /
+ * struck-through ghost. When the model highlights one, the cue must read as
+ * "this is MISSING" — the OPPOSITE of the plain pulse that says "here it is"
+ * on a real structure. So an active absence marker brightens, its outline
+ * turns dashed rose, and any strike-through becomes a bold rose cross-out.
+ * The inherited dg-pulse still animates opacity 1<->0.5 to draw the eye
+ * (steady 1 under reduced-motion). !important is only here to beat the
+ * inline stroke the ghost carries for its resting look.
+ */
+.diagram-card .dg-absent {
+  opacity: 0.35;
+}
+.diagram-card .dg-absent.dg-active {
+  opacity: 1;
+}
+.diagram-card .dg-absent.dg-active,
+.diagram-card .dg-absent.dg-active ellipse {
+  stroke: var(--dg-highlight) !important;
+  stroke-dasharray: 5 5 !important; /* dashed = not actually present */
+  stroke-width: 2.5 !important;
+}
+.diagram-card .dg-absent.dg-active line {
+  /* the cross-out mark: solid + bold, not dashed */
+  stroke: var(--dg-highlight) !important;
+  stroke-width: 3.5 !important;
+  stroke-dasharray: none !important;
 }

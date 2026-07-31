@@ -60,6 +60,14 @@ function isInteger(x: unknown): x is number {
   return typeof x === "number" && Number.isInteger(x);
 }
 
+function isBoolean(x: unknown): x is boolean {
+  return typeof x === "boolean";
+}
+
+function isIntArray(x: unknown): x is number[] {
+  return Array.isArray(x) && x.length > 0 && x.every(isInteger);
+}
+
 function isFractionTuple(x: unknown): x is [number, number] {
   return (
     Array.isArray(x) &&
@@ -98,6 +106,14 @@ function gcd(a: number, b: number): number {
     [a, b] = [b, a % b];
   }
   return a;
+}
+
+// a/gcd*b, not a*b/gcd — divide before multiply so the intermediate product
+// stays smaller and overflow past Number.MAX_SAFE_INTEGER is less likely.
+function lcm2(a: number, b: number): number {
+  const g = gcd(a, b);
+  if (g === 0) return 0;
+  return (a / g) * b;
 }
 
 // Grade 6-8 students (and the model) write negative fractions either as
@@ -390,6 +406,108 @@ function primeFactors(args: VerifyArgs): VerifyResult {
   };
 }
 
+// Grade 6 sub-domain 1 — Factors, Multiples, HCF, LCM.
+// data/curriculum-g6-maths.json. Bound n so the O(sqrt n) factor scan and
+// the HCF/LCM arithmetic stay well inside safe-integer range for the
+// small numbers this age uses.
+const MAX_FACTOR_N = 10_000_000;
+
+// { n, result: [all factors, any order] } — ALL factors, not just primes
+// (that is prime_factors). Collects divisors up to sqrt(n) with their
+// co-divisors, so 20 -> 1,2,4,5,10,20.
+function listFactors(args: VerifyArgs): VerifyResult {
+  const { n, result } = args;
+  if (!isInteger(n) || n < 1) {
+    return { ok: false, detail: "n must be a positive integer" };
+  }
+  if (n > MAX_FACTOR_N) {
+    return { ok: false, detail: `n exceeds supported range (${MAX_FACTOR_N})` };
+  }
+  if (!Array.isArray(result) || !result.every((v) => isInteger(v) && v >= 1)) {
+    return { ok: false, detail: "result must be an array of positive integers" };
+  }
+  const actual: number[] = [];
+  for (let d = 1; d * d <= n; d++) {
+    if (n % d === 0) {
+      actual.push(d);
+      if (d !== n / d) actual.push(n / d);
+    }
+  }
+  const sortedActual = [...actual].sort((p, q) => p - q);
+  // Dedupe the model's list before comparing — [1,2,2,4] shouldn't pass as
+  // the factors of a number, but a duplicate shouldn't crash the compare.
+  const sortedResult = [...new Set(result as number[])].sort((p, q) => p - q);
+  const matches =
+    sortedActual.length === sortedResult.length &&
+    sortedActual.every((v, i) => v === sortedResult[i]);
+  if (matches) return { ok: true };
+  return {
+    ok: false,
+    detail: `expected [${sortedActual.join(",")}], model said [${[...(result as number[])].join(",")}]`,
+  };
+}
+
+// { factor, number, result: boolean } — is `factor` a factor of `number`?
+// result true asserts yes, false asserts no. Supports the misconception
+// check "is 5 a factor of 24?" (false) as well as "is 6?" (true).
+function isFactor(args: VerifyArgs): VerifyResult {
+  const { factor, number, result } = args;
+  if (!isInteger(factor) || factor < 1) {
+    return { ok: false, detail: "factor must be a positive integer" };
+  }
+  if (!isInteger(number) || number < 1) {
+    return { ok: false, detail: "number must be a positive integer" };
+  }
+  if (!isBoolean(result)) {
+    return { ok: false, detail: "result must be a boolean" };
+  }
+  const actual = number % factor === 0;
+  if (actual === result) return { ok: true };
+  return {
+    ok: false,
+    detail: `${factor} ${actual ? "is" : "is not"} a factor of ${number}, model said ${result}`,
+  };
+}
+
+// { numbers: [a, b, ...], result } — HCF of two OR MORE numbers (the book
+// poses HCF of three), reduced via gcd.
+function hcf(args: VerifyArgs): VerifyResult {
+  const { numbers, result } = args;
+  if (!isIntArray(numbers) || numbers.length < 2) {
+    return { ok: false, detail: "numbers must be an array of >= 2 integers" };
+  }
+  if (numbers.some((v) => v < 1)) {
+    return { ok: false, detail: "numbers must be positive" };
+  }
+  if (!isInteger(result)) {
+    return { ok: false, detail: "result must be an integer" };
+  }
+  const expected = numbers.reduce((acc, v) => gcd(acc, v));
+  if (expected === result) return { ok: true };
+  return { ok: false, detail: `expected HCF ${expected}, model said ${result}` };
+}
+
+// { numbers: [a, b, ...], result } — LCM of two OR MORE numbers, reduced via
+// lcm2. Rejects a result that overflowed safe-integer range.
+function lcm(args: VerifyArgs): VerifyResult {
+  const { numbers, result } = args;
+  if (!isIntArray(numbers) || numbers.length < 2) {
+    return { ok: false, detail: "numbers must be an array of >= 2 integers" };
+  }
+  if (numbers.some((v) => v < 1)) {
+    return { ok: false, detail: "numbers must be positive" };
+  }
+  if (!isInteger(result)) {
+    return { ok: false, detail: "result must be an integer" };
+  }
+  const expected = numbers.reduce((acc, v) => lcm2(acc, v));
+  if (!Number.isSafeInteger(expected)) {
+    return { ok: false, detail: "LCM exceeds safe integer range" };
+  }
+  if (expected === result) return { ok: true };
+  return { ok: false, detail: `expected LCM ${expected}, model said ${result}` };
+}
+
 function integerOps(args: VerifyArgs): VerifyResult {
   const { a, b, op, result } = args;
   if (!isInteger(a) || !isInteger(b)) {
@@ -430,10 +548,29 @@ export const verifiers: Record<string, (args: VerifyArgs) => VerifyResult> = {
   linear_solve: linearSolve,
   mean,
   prime_factors: primeFactors,
+  list_factors: listFactors,
+  is_factor: isFactor,
+  hcf,
+  lcm,
   integer_ops: integerOps,
 };
 
-// Dispatches on math.verify.type. Never throws — an unknown type, or any
+// Runs one claim. Unknown type -> ok:false (with no detail, matching the
+// prior contract that the route treats as "unrecognized").
+function runClaim(verify: unknown): VerifyResult {
+  if (typeof verify !== "object" || verify === null) {
+    return { ok: false, detail: "verify claim is not an object" };
+  }
+  const type = (verify as { type?: unknown }).type;
+  if (typeof type !== "string" || !(type in verifiers)) {
+    return { ok: false };
+  }
+  return verifiers[type](verify as VerifyArgs);
+}
+
+// Dispatches on math.verify, which is either a single claim object or an
+// array of them. Every claim must pass; the FIRST failure is returned (so
+// the route logs a specific reason). Never throws — an unknown type, or any
 // unexpected shape of `math` itself, returns { ok: false }.
 export function verifyResponse(math: unknown): VerifyResult {
   try {
@@ -441,14 +578,15 @@ export function verifyResponse(math: unknown): VerifyResult {
       return { ok: false, detail: "math is not an object" };
     }
     const verify = (math as { verify?: unknown }).verify;
-    if (typeof verify !== "object" || verify === null) {
-      return { ok: false, detail: "verify is not an object" };
+    const claims = Array.isArray(verify) ? verify : [verify];
+    if (claims.length === 0) {
+      return { ok: false, detail: "no verify claims" };
     }
-    const type = (verify as { type?: unknown }).type;
-    if (typeof type !== "string" || !(type in verifiers)) {
-      return { ok: false };
+    for (const claim of claims) {
+      const result = runClaim(claim);
+      if (!result.ok) return result;
     }
-    return verifiers[type](verify as VerifyArgs);
+    return { ok: true };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     return { ok: false, detail: `verifier threw: ${message}` };

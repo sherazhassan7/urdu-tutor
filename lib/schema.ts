@@ -38,6 +38,10 @@ const VerifierTypeSchema = z.enum([
   "linear_solve",
   "mean",
   "prime_factors",
+  "list_factors",
+  "is_factor",
+  "hcf",
+  "lcm",
   "integer_ops",
 ]);
 
@@ -46,15 +50,23 @@ const MathStepSchema = z.object({
   note_ur: z.string(),
 });
 
+// A single machine-checkable claim. Only `type` is pinned; the rest passes
+// through for the matching verifier in lib/verify.ts to re-validate.
+const SingleVerifySchema = z
+  .object({
+    type: VerifierTypeSchema,
+  })
+  .passthrough();
+
 const MathSchema = z.object({
   problem_normalized: z.string(),
   steps: z.array(MathStepSchema),
   answer: z.string(),
-  verify: z
-    .object({
-      type: VerifierTypeSchema,
-    })
-    .passthrough(),
+  // One claim, or several. A worked example that asserts more than one
+  // numeric fact (e.g. both the perimeter AND the area of a rectangle)
+  // carries an array; each claim is verified and ALL must pass. A single
+  // claim may still be a bare object.
+  verify: z.union([SingleVerifySchema, z.array(SingleVerifySchema).min(1)]),
 });
 
 // Maths response contract — SPEC.md section 11.4. Extends the base contract
