@@ -36,7 +36,6 @@ export type LogInteractionInput = {
   // turns_to_understanding is derived from this at analysis time, not
   // stored (see the migration file).
   prevAnswerCorrect: "correct" | "incorrect" | "partial" | null;
-  registerVariant: "A" | "B";
 };
 
 // Returns the new row's id (for the audio_played follow-up update) or null
@@ -59,7 +58,9 @@ export async function logInteraction(
         verification_passed: input.verificationPassed,
         math_present: input.mathPresent,
         prev_answer_correct: input.prevAnswerCorrect,
-        register_variant: input.registerVariant,
+        // Single register now; column kept and always "A" so existing rows
+        // stay valid and no migration is needed. See SPEC section 6.
+        register_variant: "A",
       })
       .select("id")
       .single();
@@ -102,7 +103,6 @@ export type LogQuizAttemptInput = {
   dismissed: boolean;
   score: number | null;
   answers: unknown | null;
-  registerVariant: "A" | "B";
 };
 
 export async function logQuizAttempt(
@@ -118,7 +118,8 @@ export async function logQuizAttempt(
       dismissed: input.dismissed,
       score: input.score,
       answers: input.answers,
-      register_variant: input.registerVariant,
+      // Single register now; kept as "A" for schema compatibility (SPEC 6).
+      register_variant: "A",
     });
     if (error) console.error("SUPABASE_LOG_ERROR", error.message);
   } catch (err) {

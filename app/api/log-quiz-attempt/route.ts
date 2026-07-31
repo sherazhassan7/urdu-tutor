@@ -19,14 +19,12 @@ const CompletionSchema = z.object({
   // normalized to ASCII (string) — more informative for analysis than a
   // bare index, and the jsonb column holds either.
   answers: z.array(z.union([z.number().int(), z.string()])),
-  registerVariant: z.enum(["A", "B"]),
 });
 const DismissalSchema = z.object({
   dismissed: z.literal(true),
   sessionId: z.string().min(1),
   chapter: z.string().min(1),
   phase: z.enum(["pre", "post"]),
-  registerVariant: z.enum(["A", "B"]),
 });
 const RequestSchema = z.discriminatedUnion("dismissed", [
   CompletionSchema,
@@ -58,7 +56,6 @@ export async function POST(request: Request) {
           dismissed: true,
           score: null,
           answers: null,
-          registerVariant: d.registerVariant,
         }
       : {
           sessionId: d.sessionId,
@@ -67,7 +64,6 @@ export async function POST(request: Request) {
           dismissed: false,
           score: d.score,
           answers: d.answers,
-          registerVariant: d.registerVariant,
         },
   );
   return NextResponse.json({ ok: true });

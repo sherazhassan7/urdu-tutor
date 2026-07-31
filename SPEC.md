@@ -211,7 +211,8 @@ diagram_shown, audio_played (bool), verification_passed (bool, null if no
 math claim), math_present (bool), prev_answer_correct
 ("correct"|"incorrect"|"partial"|null — whether the student's current
 message correctly answered the previous turn's check_question; null if
-there was no previous check_question to answer), register_variant (A|B)
+there was no previous check_question to answer), register_variant
+(always "A" — see below)
 ```
 
 `check_question_correct` (bool) from earlier drafts of this spec is
@@ -224,27 +225,23 @@ analysis time from the sequence of `prev_answer_correct` values per
 exact derivation. Storing a metric computed wrong is worse than not
 storing it, and its intended computation was never pinned down here.
 
-`register_variant` is your A/B toggle: **A** = code-switched Urdu-English,
-**B** = monolingual **English**. Assign randomly per session, persisted
-client-side. This single field turns the tool into a testable hypothesis.
-Variant B's system prompt lives at `prompts/system-en.md`, mirrored
-example-for-example against variant A's `prompts/system.md` so the two differ
-only in register, not in structure or pedagogy.
+**No A/B register arm.** An earlier version of this spec ran an A/B toggle
+(code-switched vs a monolingual arm) as `register_variant`. That was removed:
+the project ships **one** register — Urdu explanation with English technical
+terms (`prompts/system.md`) — done well and measured against a quiz baseline,
+rather than two registers at once. The per-session branching, the second
+cached system prompt, and the English-TTS question it created were not worth a
+comparison the project didn't need yet. The `register_variant` column is kept
+and always written `"A"`, so existing rows stay valid and no migration is
+required. The control prompts that would have been arm B live, unused, in
+`prompts/unused/` (see the README there).
 
-**Why English, not Urdu, for variant B.** A vs monolingual-Urdu would change
-two things at once — the explanation language *and* the terminology (Grade 6
-science is English-medium and has no settled Urdu words for chloroplast,
-cytoplasm, etc., so a monolingual-Urdu arm must invent vocabulary the student
-never meets). A vs monolingual-English holds terminology fixed and varies
-only the language the explanation is carried in — a one-variable experiment —
-and English is what the student's textbook actually uses. A monolingual-Urdu
-arm is kept at `prompts/system-ur.md` as a documented **third arm**, unused on
-the serving path, in case that condition is ever wanted.
-
-Also build a **5-question pre/post quiz** per chapter into the flow. Ten minutes of work
-now; retrofitting it later means you have no baseline and no result.
-(Implemented for one chapter — fraction comparison, `app/Quiz.tsx` — since
-this section doesn't name which chapter.)
+The measurement that remains is the **5-question pre/post quiz** per chapter,
+built into the flow. Ten minutes of work now; retrofitting it later means you
+have no baseline and no result. (Implemented for one chapter — fraction
+comparison, `app/Quiz.tsx` — since this section doesn't name which chapter.)
+Pre-quiz score is the baseline; post-quiz score after tutoring is the result;
+opt-out (dismissal) rows measure attrition.
 
 ---
 

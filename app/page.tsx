@@ -43,18 +43,6 @@ function getSessionId(): string {
   return id;
 }
 
-// SPEC section 6: A = code-switched, B = monolingual Urdu. Assigned once
-// per session and persisted, so a student stays in the same arm for the
-// whole session rather than flipping between explanations turn to turn.
-function getRegisterVariant(): "A" | "B" {
-  const KEY = "register_variant";
-  const stored = localStorage.getItem(KEY);
-  if (stored === "A" || stored === "B") return stored;
-  const variant = Math.random() < 0.5 ? "A" : "B";
-  localStorage.setItem(KEY, variant);
-  return variant;
-}
-
 // Best-effort — a dropped beacon must never surface to the student or
 // block playback.
 function logAudioPlayed(interactionId: string) {
@@ -155,7 +143,6 @@ export default function Home() {
           sessionId: getSessionId(),
           history,
           prevConceptTag: lastConceptTag.current,
-          registerVariant: getRegisterVariant(),
         }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -225,7 +212,6 @@ export default function Home() {
       <Quiz
         phase={quizPhase}
         sessionId={getSessionId()}
-        registerVariant={getRegisterVariant()}
         onComplete={dismissQuiz}
         onDismiss={dismissQuiz}
       />

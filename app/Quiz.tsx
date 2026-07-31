@@ -130,13 +130,11 @@ function isCorrect(q: Question, a: Answer): boolean {
 export default function Quiz({
   phase,
   sessionId,
-  registerVariant,
   onComplete,
   onDismiss,
 }: {
   phase: "pre" | "post";
   sessionId: string;
-  registerVariant: "A" | "B";
   onComplete: (score: number) => void;
   onDismiss: () => void;
 }) {
@@ -169,7 +167,6 @@ export default function Quiz({
           phase,
           score,
           answers: loggedAnswers,
-          registerVariant,
         }),
       });
     } catch {
@@ -179,12 +176,10 @@ export default function Quiz({
   }
 
   // Opt-out. Logged as a dismissal row (dismissed=true, null score/answers)
-  // so the study can measure the opt-out rate and check whether it differs
-  // by register_variant — differential attrition would otherwise be
-  // invisible. Fire-and-forget so closing is instant; the fetch survives
-  // this component unmounting. Both phases are logged; the pre-quiz opt-out
-  // (phase="pre") is the one that matters for baseline attrition, and
-  // analysis can filter on phase.
+  // so the study can measure the opt-out rate. Fire-and-forget so closing is
+  // instant; the fetch survives this component unmounting. Both phases are
+  // logged; the pre-quiz opt-out (phase="pre") is the one that matters for
+  // baseline attrition, and analysis can filter on phase.
   function handleDismiss() {
     fetch("/api/log-quiz-attempt", {
       method: "POST",
@@ -194,7 +189,6 @@ export default function Quiz({
         sessionId,
         chapter: QUIZ_CHAPTER,
         phase,
-        registerVariant,
       }),
     }).catch(() => {});
     onDismiss();

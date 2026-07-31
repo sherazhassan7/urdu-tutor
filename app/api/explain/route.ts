@@ -14,25 +14,13 @@ import { logInteraction } from "@/lib/supabase";
 
 // Read once per server instance, not per request — this block plus the
 // 1-hour prompt cache below is what keeps per-session cost inside the
-// SPEC section 9 budget. Two variants: A (code-switched, system.md) and B
-// (monolingual ENGLISH, system-en.md) — SPEC section 6's A/B toggle. English
-// is the clean one-variable counterfactual (holds terminology fixed, varies
-// only the explanation language) and matches the student's English-medium
-// textbook. `prompts/system-ur.md` (monolingual Urdu) is retained as a
-// documented third arm but is NOT wired to a variant. Each served prompt
-// gets its own cache entry, since Anthropic prompt caching keys on exact bytes.
-const SYSTEM_PROMPT_A = readFileSync(
+// SPEC section 9 budget. One register only: Urdu explanation with English
+// technical terms (prompts/system.md). The A/B register arms were dropped;
+// the unused control prompts now live in prompts/unused/.
+const SYSTEM_PROMPT = readFileSync(
   path.join(process.cwd(), "prompts", "system.md"),
   "utf8",
 );
-const SYSTEM_PROMPT_B = readFileSync(
-  path.join(process.cwd(), "prompts", "system-en.md"),
-  "utf8",
-);
-
-function systemPromptFor(variant: "A" | "B"): string {
-  return variant === "B" ? SYSTEM_PROMPT_B : SYSTEM_PROMPT_A;
-}
 
 // SPEC 4 (diagram manifest). Built at module scope from what's actually in
 // public/diagrams/ (via scripts/generate-diagram-manifest.mjs). Sent as a
@@ -95,10 +83,6 @@ const RequestSchema = z.object({
   // choti hoti hai" carries no digits, but mid-maths-thread it's still a
   // maths turn.
   prevConceptTag: z.string().optional(),
-  // SPEC 6: A = code-switched, B = monolingual English. Assigned client-side,
-  // persisted in localStorage. Default A so any caller that omits it (an
-  // old client, a test script) gets today's existing behavior.
-  registerVariant: z.enum(["A", "B"]).default("A"),
 });
 
 // SPEC 11.3: the plain route runs without thinking; the verification/schema
@@ -244,9 +228,8 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
-  const { message, sessionId, history, prevConceptTag, registerVariant } =
-    parsed.data;
-  const systemPrompt = systemPromptFor(registerVariant);
+  const { message, sessionId, history, prevConceptTag } = parsed.data;
+  const systemPrompt = SYSTEM_PROMPT;
 
   const baseMessages: Anthropic.MessageParam[] = [
     ...history,
@@ -384,7 +367,6 @@ export async function POST(request: Request) {
     verificationPassed,
     mathPresent,
     prevAnswerCorrect: data.prev_answer_correct,
-    registerVariant,
   });
 
   return NextResponse.json(
