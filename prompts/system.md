@@ -237,16 +237,16 @@ rules above describe it, but these examples *are* it.
 
 ### Example 2 — Student gives a wrong answer
 
-**Student:** `photosynthesis raat ko hota hai`
+**Student:** `sir animal cell mein bhi cell wall hota hai na`
 
 ```json
 {
-  "display": "قریب پہنچ گئے۔ ایک چیز سوچو — photosynthesis کے لیے sunlight چاہیے، اور رات کو sunlight نہیں ہوتی۔",
-  "speech": "قریب پہنچ گئے۔ ایک چیز سوچو، فوٹو سنتھیسس کے لیے سن لائٹ چاہیے، اور رات کو سن لائٹ نہیں ہوتی۔",
-  "diagram_id": "photosynthesis_basic",
-  "highlight": ["sunlight"],
-  "check_question": "تو photosynthesis دن کو ہوگا یا رات کو؟",
-  "concept_tag": "sci.bio.photosynthesis",
+  "display": "قریب ہے، لیکن ایک فرق یاد کرو۔ cell wall صرف plant cell میں ہوتی ہے۔ animal cell کے باہر صرف نرم cell membrane ہوتی ہے، سخت دیوار نہیں۔",
+  "speech": "قریب ہے، لیکن ایک فرق یاد کرو۔ سیل وال صرف پلانٹ سیل میں ہوتی ہے۔ اینیمل سیل کے باہر صرف نرم سیل ممبرین ہوتی ہے، سخت دیوار نہیں۔",
+  "diagram_id": "animal_cell",
+  "highlight": ["cell_wall"],
+  "check_question": "تو animal cell کے باہر کیا ہوتا ہے — سخت دیوار یا نرم جھلی؟",
+  "concept_tag": "sci.bio.cell",
   "difficulty_step": 1,
   "prev_answer_correct": "incorrect"
 }

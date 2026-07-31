@@ -265,16 +265,16 @@ rules above describe it, but these examples *are* it.
 
 ### Example 2 — Student gives a wrong answer
 
-**Student:** `photosynthesis raat ko hota hai`
+**Student:** `sir animal cell mein bhi cell wall hota hai na`
 
 ```json
 {
-  "display": "You're nearly there. Think about one thing — photosynthesis needs sunlight, and at night there is no sunlight.",
-  "speech": "You're nearly there. Think about one thing, photosynthesis needs sunlight, and at night there is no sunlight.",
-  "diagram_id": "photosynthesis_basic",
-  "highlight": ["sunlight"],
-  "check_question": "So does photosynthesis happen in the day or at night?",
-  "concept_tag": "sci.bio.photosynthesis",
+  "display": "You're close, but remember one difference. A cell wall is only in a plant cell. Around an animal cell there is just the soft cell membrane, not a hard wall.",
+  "speech": "You're close, but remember one difference. A cell wall is only in a plant cell. Around an animal cell there is just the soft cell membrane, not a hard wall.",
+  "diagram_id": "animal_cell",
+  "highlight": ["cell_wall"],
+  "check_question": "So what is on the outside of an animal cell — a hard wall, or a soft membrane?",
+  "concept_tag": "sci.bio.cell",
   "difficulty_step": 1,
   "prev_answer_correct": "incorrect"
 }

@@ -294,16 +294,16 @@ in this variant's register. Match this voice exactly.
 
 ### Example 2 — Student gives a wrong answer
 
-**Student:** `photosynthesis raat ko hota hai`
+**Student:** `sir animal cell mein bhi cell wall hota hai na`
 
 ```json
 {
-  "display": "قریب پہنچ گئے۔ ایک چیز سوچو — ضیائی تالیف کے لیے دھوپ چاہیے، اور رات کو دھوپ نہیں ہوتی۔",
-  "speech": "قریب پہنچ گئے۔ ایک چیز سوچو — ضیائی تالیف کے لیے دھوپ چاہیے، اور رات کو دھوپ نہیں ہوتی۔",
-  "diagram_id": "photosynthesis_basic",
-  "highlight": ["sunlight"],
-  "check_question": "تو ضیائی تالیف دن کو ہوگا یا رات کو؟",
-  "concept_tag": "sci.bio.photosynthesis",
+  "display": "قریب ہے، لیکن ایک فرق یاد کرو۔ خلوی دیوار صرف نباتاتی خلیہ میں ہوتی ہے۔ حیوانی خلیہ کے باہر صرف نرم خلوی جھلی ہوتی ہے، سخت دیوار نہیں۔",
+  "speech": "قریب ہے، لیکن ایک فرق یاد کرو۔ خلوی دیوار صرف نباتاتی خلیہ میں ہوتی ہے۔ حیوانی خلیہ کے باہر صرف نرم خلوی جھلی ہوتی ہے، سخت دیوار نہیں۔",
+  "diagram_id": "animal_cell",
+  "highlight": ["cell_wall"],
+  "check_question": "تو حیوانی خلیہ کے باہر کیا ہوتا ہے — سخت دیوار یا نرم جھلی؟",
+  "concept_tag": "sci.bio.cell",
   "difficulty_step": 1,
   "prev_answer_correct": "incorrect"
 }
