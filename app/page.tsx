@@ -61,6 +61,10 @@ export default function Home() {
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  // Maths turns can't stream (they're verified before anything shows) and are
+  // the slow path. The server sends an immediate "ack" so we can show a
+  // specific "working it out" line instead of the generic dots.
+  const [mathWorking, setMathWorking] = useState(false);
   const [audioLoadingId, setAudioLoadingId] = useState<string | null>(null);
   // null = normal chat. Pre-quiz shows once per chapter, before any
   // tutoring; post-quiz is reachable any time via the header button —
@@ -134,6 +138,36 @@ export default function Home() {
             : m.text,
       }));
 
+    // The tutor bubble is created on the first streamed delta (or the final
+    // event for a maths turn) and mutated in place as more text arrives.
+    let tutorId: string | null = null;
+    let streamed = "";
+    const applyFinal = (data: TutorResponse, interactionId?: string) => {
+      lastConceptTag.current = data.concept_tag;
+      // Update the pinned panel only when this turn names a diagram. On a
+      // follow-up with an empty diagram_id the previous diagram stays pinned.
+      if (data.diagram_id) {
+        setPinnedDiagram({ id: data.diagram_id, highlight: data.highlight });
+      }
+      const finalFields = {
+        text: data.display,
+        checkQuestion: data.check_question,
+        speech: data.speech,
+        interactionId,
+      };
+      if (tutorId) {
+        const id = tutorId;
+        setMessages((prev) =>
+          prev.map((m) => (m.id === id ? { ...m, ...finalFields } : m)),
+        );
+      } else {
+        setMessages((prev) => [
+          ...prev,
+          { id: newId(), sender: "tutor", ...finalFields },
+        ]);
+      }
+    };
+
     try {
       const res = await fetch("/api/explain", {
         method: "POST",
@@ -145,28 +179,57 @@ export default function Home() {
           prevConceptTag: lastConceptTag.current,
         }),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data: TutorResponse = await res.json();
-      lastConceptTag.current = data.concept_tag;
-      // Update the pinned panel only when this turn names a diagram. On a
-      // follow-up with an empty diagram_id the previous diagram stays pinned
-      // with its previous highlights — so highlights change per turn only
-      // when the model actually sends a diagram_id (see the note to the user
-      // about follow-up highlight updates).
-      if (data.diagram_id) {
-        setPinnedDiagram({ id: data.diagram_id, highlight: data.highlight });
+      if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = "";
+      let done = false;
+      while (!done) {
+        const chunk = await reader.read();
+        done = chunk.done;
+        if (chunk.value) buf += decoder.decode(chunk.value, { stream: true });
+        let nl: number;
+        while ((nl = buf.indexOf("\n")) >= 0) {
+          const line = buf.slice(0, nl);
+          buf = buf.slice(nl + 1);
+          if (!line.trim()) continue;
+          let ev: {
+            t: string;
+            v?: string;
+            data?: TutorResponse;
+            interactionId?: string | null;
+          };
+          try {
+            ev = JSON.parse(line);
+          } catch {
+            continue;
+          }
+          if (ev.t === "ack") {
+            setMathWorking(true);
+          } else if (ev.t === "delta" && ev.v) {
+            streamed += ev.v;
+            if (!tutorId) {
+              tutorId = newId();
+              const id = tutorId;
+              setMessages((prev) => [
+                ...prev,
+                { id, sender: "tutor", text: "" },
+              ]);
+              setLoading(false);
+            }
+            const id = tutorId;
+            const t = streamed;
+            setMessages((prev) =>
+              prev.map((m) => (m.id === id ? { ...m, text: t } : m)),
+            );
+          } else if (ev.t === "final" && ev.data) {
+            applyFinal(ev.data, ev.interactionId ?? undefined);
+            setLoading(false);
+            setMathWorking(false);
+          }
+        }
       }
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: newId(),
-          sender: "tutor",
-          text: data.display,
-          checkQuestion: data.check_question,
-          speech: data.speech,
-          interactionId: res.headers.get("X-Interaction-Id") ?? undefined,
-        },
-      ]);
     } catch {
       setMessages((prev) => [
         ...prev,
@@ -174,6 +237,7 @@ export default function Home() {
       ]);
     } finally {
       setLoading(false);
+      setMathWorking(false);
     }
   }
 
@@ -301,8 +365,17 @@ export default function Home() {
           ))}
           {loading && (
             <div className="flex justify-start">
-              <p className="rounded-2xl bg-neutral-100 px-4 py-3 text-base text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
-                <span className="animate-pulse">۔ ۔ ۔</span>
+              <p
+                dir="rtl"
+                className="rounded-2xl bg-neutral-100 px-4 py-3 text-base text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400"
+              >
+                {mathWorking ? (
+                  <span className="animate-pulse">
+                    سوال مل گیا، حل نکال کر جانچ رہا ہوں…
+                  </span>
+                ) : (
+                  <span className="animate-pulse">۔ ۔ ۔</span>
+                )}
               </p>
             </div>
           )}

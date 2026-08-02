@@ -11,6 +11,7 @@ import {
 } from "@/lib/schema";
 import { verifyResponse } from "@/lib/verify";
 import { logInteraction } from "@/lib/supabase";
+import { scanDisplay } from "@/lib/streamDisplay";
 
 // Read once per server instance, not per request — this block plus the
 // 1-hour prompt cache below is what keeps per-session cost inside the
@@ -88,12 +89,12 @@ const RequestSchema = z.object({
 // SPEC 11.3: the plain route runs without thinking; the verification/schema
 // retry runs with adaptive thinking (Sonnet 5 has no budget_tokens — adaptive
 // is the "higher budget" tier here).
-async function callClaude(
+function buildParams(
   messages: Anthropic.MessageParam[],
   withThinking: boolean,
   systemPrompt: string,
-): Promise<string> {
-  const response = await client().messages.create({
+): Anthropic.MessageCreateParamsNonStreaming {
+  return {
     model: MODEL,
     // Thinking tokens count toward max_tokens — give thinking calls headroom
     // so the JSON answer doesn't get truncated mid-object.
@@ -118,11 +119,50 @@ async function callClaude(
       },
     ],
     messages,
-  });
+  };
+}
+
+async function callClaude(
+  messages: Anthropic.MessageParam[],
+  withThinking: boolean,
+  systemPrompt: string,
+): Promise<string> {
+  const response = await client().messages.create(
+    buildParams(messages, withThinking, systemPrompt),
+  );
   return response.content
     .filter((block) => block.type === "text")
     .map((block) => block.text)
     .join("");
+}
+
+// Streaming first pass for NON-maths turns only: thinking disabled so text
+// starts immediately, and the `display` field is forwarded character by
+// character as it decodes out of the growing JSON. Returns the full raw text
+// so the caller still runs the normal schema validation — streaming previews
+// the display, it does not replace validation. Maths turns never take this
+// path: they are buffered and machine-verified before anything is shown, so a
+// wrong number can't reach the screen.
+async function streamFirstPass(
+  messages: Anthropic.MessageParam[],
+  systemPrompt: string,
+  onDisplayDelta: (chars: string) => void,
+): Promise<string> {
+  const stream = client().messages.stream(
+    buildParams(messages, false, systemPrompt),
+  );
+  let raw = "";
+  let emitted = 0;
+  stream.on("text", (delta) => {
+    raw += delta;
+    const scan = scanDisplay(raw);
+    if (scan && scan.text.length > emitted) {
+      onDisplayDelta(scan.text.slice(emitted));
+      emitted = scan.text.length;
+    }
+  });
+  await stream.finalMessage();
+  return raw;
 }
 
 // Research data, not a debug line — the failure rate by verifier type is
@@ -238,141 +278,186 @@ export async function POST(request: Request) {
   const isMathTurn =
     MATHY_INPUT.test(message) || (prevConceptTag?.startsWith("math.") ?? false);
 
-  let raw = await callClaude(baseMessages, isMathTurn, systemPrompt);
-  let result = parseTutorResponse(raw);
+  // NDJSON stream: one JSON object per line.
+  //   {"t":"ack","kind":"math"}          — maths only, sent immediately
+  //   {"t":"delta","v":"..."}            — display characters (non-maths)
+  //   {"t":"final","data":{...},"interactionId":...}
+  // display is field 1 of the contract, so it streams first; a maths turn is
+  // buffered and machine-verified before its `final` (never streamed), so an
+  // unverified number can't reach the screen.
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const send = (obj: unknown) =>
+        controller.enqueue(encoder.encode(JSON.stringify(obj) + "\n"));
 
-  // SPEC section 2: reject and retry once on schema failure.
-  if (!result.ok) {
-    raw = await callClaude(
-      [
-        ...baseMessages,
-        { role: "assistant", content: raw },
-        {
-          role: "user",
-          content:
-            `Your previous response failed validation: ${result.error}. ` +
-            "Respond again with ONLY a single JSON object matching the response contract — no prose, no code fences.",
-        },
-      ],
-      true,
-      systemPrompt,
-    );
-    result = parseTutorResponse(raw);
-  }
+      try {
+        // 1. Maths turns are the slow path (thinking + a long JSON). Signal
+        //    that work has started BEFORE the model call returns, so the
+        //    client can show something specific instead of a bare dot. This
+        //    is a status ping, not an answer.
+        if (isMathTurn) send({ t: "ack", kind: "math" });
 
-  // Every exit path (schema fallback, verified maths, unverified science,
-  // etc.) converges here so there's exactly one place that logs the turn —
-  // duplicating the log call per branch is how columns drift out of sync.
-  let data: TutorResponse | MathResponse;
-  let verificationPassed: boolean | null = null;
+        // 2. First pass. Non-maths streams its display as it decodes; maths
+        //    buffers (nothing shown until verified).
+        let raw = isMathTurn
+          ? await callClaude(baseMessages, true, systemPrompt)
+          : await streamFirstPass(baseMessages, systemPrompt, (v) =>
+              send({ t: "delta", v }),
+            );
+        let result = parseTutorResponse(raw);
 
-  if (!result.ok) {
-    console.error(
-      "SCHEMA_FAILURE " +
-        JSON.stringify({
-          timestamp: new Date().toISOString(),
-          session_id: sessionId,
-          error: result.error,
-          student_input: message,
-        }),
-    );
-    if (isMathTurn) {
-      logMathTurn({ sessionId, studentInput: message, mathPresent: false });
-    }
-    data = schemaFallbackResponse();
-  } else {
-    data = result.data;
-    const math = (data as MathResponse).math;
+        // SPEC section 2: reject and retry once on schema failure.
+        if (!result.ok) {
+          raw = await callClaude(
+            [
+              ...baseMessages,
+              { role: "assistant", content: raw },
+              {
+                role: "user",
+                content:
+                  `Your previous response failed validation: ${result.error}. ` +
+                  "Respond again with ONLY a single JSON object matching the response contract — no prose, no code fences.",
+              },
+            ],
+            true,
+            systemPrompt,
+          );
+          result = parseTutorResponse(raw);
+        }
 
-    if (math) {
-      const verdict = verifyResponse(math);
-      if (verdict.ok) {
-        verificationPassed = true;
-      } else {
-        logVerificationFailure({
+        // Every exit path converges to a single `data` + `verificationPassed`,
+        // so there's one place that logs the turn.
+        let data: TutorResponse | MathResponse;
+        let verificationPassed: boolean | null = null;
+
+        if (!result.ok) {
+          console.error(
+            "SCHEMA_FAILURE " +
+              JSON.stringify({
+                timestamp: new Date().toISOString(),
+                session_id: sessionId,
+                error: result.error,
+                student_input: message,
+              }),
+          );
+          if (isMathTurn) {
+            logMathTurn({ sessionId, studentInput: message, mathPresent: false });
+          }
+          data = schemaFallbackResponse();
+        } else {
+          data = result.data;
+          const math = (data as MathResponse).math;
+
+          if (math) {
+            const verdict = verifyResponse(math);
+            if (verdict.ok) {
+              verificationPassed = true;
+            } else {
+              logVerificationFailure({
+                sessionId,
+                attempt: 1,
+                verifierType: getVerifierType(math),
+                detail: verdict.detail,
+                modelClaim: math,
+                studentInput: message,
+              });
+
+              // Retry once, with adaptive thinking, telling the model exactly
+              // which verifier failed and why — "you were wrong" alone doesn't
+              // converge.
+              const retryRaw = await callClaude(
+                [
+                  ...baseMessages,
+                  { role: "assistant", content: raw },
+                  {
+                    role: "user",
+                    content:
+                      `Your maths working failed machine verification. Verifier "${getVerifierType(math)}" rejected it: ${verdict.detail ?? "no detail"}. ` +
+                      "Recompute carefully and respond again with ONLY the corrected JSON object, including a valid math.verify block.",
+                  },
+                ],
+                true,
+                systemPrompt,
+              );
+              const retryResult = parseTutorResponse(retryRaw);
+              const retryMath = retryResult.ok
+                ? (retryResult.data as MathResponse).math
+                : undefined;
+
+              if (retryResult.ok && retryMath) {
+                const retryVerdict = verifyResponse(retryMath);
+                if (retryVerdict.ok) {
+                  data = retryResult.data;
+                  verificationPassed = true;
+                } else {
+                  logVerificationFailure({
+                    sessionId,
+                    attempt: 2,
+                    verifierType: getVerifierType(retryMath),
+                    detail: retryVerdict.detail,
+                    modelClaim: retryMath,
+                    studentInput: message,
+                  });
+                  data = fallbackResponse(data.concept_tag);
+                  verificationPassed = false;
+                }
+              } else if (retryResult.ok) {
+                // Retry came back as a valid conceptual response with no math
+                // claim — nothing asserted, nothing to verify. Acceptable.
+                data = retryResult.data;
+              } else {
+                data = fallbackResponse(data.concept_tag);
+                verificationPassed = false;
+              }
+            }
+          }
+
+          if (isMathTurn) {
+            logMathTurn({
+              sessionId,
+              studentInput: message,
+              mathPresent: Boolean((data as MathResponse).math),
+            });
+          }
+        }
+
+        const mathPresent = Boolean((data as MathResponse).math);
+        const interactionId = await logInteraction({
           sessionId,
-          attempt: 1,
-          verifierType: getVerifierType(math),
-          detail: verdict.detail,
-          modelClaim: math,
           studentInput: message,
+          conceptTag: data.concept_tag,
+          difficultyStep: data.difficulty_step,
+          diagramShown: Boolean(data.diagram_id),
+          verificationPassed,
+          mathPresent,
+          prevAnswerCorrect: data.prev_answer_correct,
         });
 
-        // Retry once, with adaptive thinking, telling the model exactly
-        // which verifier failed and why — "you were wrong" alone doesn't
-        // converge.
-        const retryRaw = await callClaude(
-          [
-            ...baseMessages,
-            { role: "assistant", content: raw },
-            {
-              role: "user",
-              content:
-                `Your maths working failed machine verification. Verifier "${getVerifierType(math)}" rejected it: ${verdict.detail ?? "no detail"}. ` +
-                "Recompute carefully and respond again with ONLY the corrected JSON object, including a valid math.verify block.",
-            },
-          ],
-          true,
-          systemPrompt,
+        // The final event always carries the schema-validated data; its
+        // `display` is authoritative. For a streamed non-maths turn it equals
+        // the text already shown (no flip); on a fallback it replaces it.
+        send({ t: "final", data, interactionId: interactionId ?? null });
+      } catch (err) {
+        console.error(
+          "EXPLAIN_STREAM_ERROR",
+          err instanceof Error ? err.message : String(err),
         );
-        const retryResult = parseTutorResponse(retryRaw);
-        const retryMath = retryResult.ok
-          ? (retryResult.data as MathResponse).math
-          : undefined;
-
-        if (retryResult.ok && retryMath) {
-          const retryVerdict = verifyResponse(retryMath);
-          if (retryVerdict.ok) {
-            data = retryResult.data;
-            verificationPassed = true;
-          } else {
-            logVerificationFailure({
-              sessionId,
-              attempt: 2,
-              verifierType: getVerifierType(retryMath),
-              detail: retryVerdict.detail,
-              modelClaim: retryMath,
-              studentInput: message,
-            });
-            data = fallbackResponse(data.concept_tag);
-            verificationPassed = false;
-          }
-        } else if (retryResult.ok) {
-          // Retry came back as a valid conceptual response with no math
-          // claim — nothing asserted, nothing to verify. Acceptable.
-          data = retryResult.data;
-        } else {
-          data = fallbackResponse(data.concept_tag);
-          verificationPassed = false;
+        try {
+          send({ t: "final", data: schemaFallbackResponse(), interactionId: null });
+        } catch {
+          // controller already torn down — nothing more to do
         }
+      } finally {
+        controller.close();
       }
-    }
-
-    if (isMathTurn) {
-      logMathTurn({
-        sessionId,
-        studentInput: message,
-        mathPresent: Boolean((data as MathResponse).math),
-      });
-    }
-  }
-
-  const mathPresent = Boolean((data as MathResponse).math);
-  const interactionId = await logInteraction({
-    sessionId,
-    studentInput: message,
-    conceptTag: data.concept_tag,
-    difficultyStep: data.difficulty_step,
-    diagramShown: Boolean(data.diagram_id),
-    verificationPassed,
-    mathPresent,
-    prevAnswerCorrect: data.prev_answer_correct,
+    },
   });
 
-  return NextResponse.json(
-    data,
-    interactionId
-      ? { headers: { "X-Interaction-Id": interactionId } }
-      : undefined,
-  );
+  return new Response(stream, {
+    headers: {
+      "content-type": "application/x-ndjson; charset=utf-8",
+      "cache-control": "no-store",
+    },
+  });
 }
