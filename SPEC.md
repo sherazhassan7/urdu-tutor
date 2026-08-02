@@ -45,10 +45,28 @@ Next.js (App Router) → Vercel
   frontier model in the request path. It will not fit the budget.
 
 **TTS**
-- Azure `ur-PK-UzmaNeural` (female, default) and `ur-PK-AsadNeural`
-- Cache every generated MP3 by SHA-256 of the speech string. Hit rate will be high
-  because explanations repeat across students.
-- Benchmark against ElevenLabs multilingual on 10 real sentences before locking in.
+- Default: Azure `ur-PK-UzmaNeural`. ElevenLabs (multilingual_v2, "George")
+  was benchmarked and sounds better — smoother prosody — but is cost-prohibitive
+  at scale (see below), so it is reserved for pre-rendered top-traffic
+  explanations. Provider is env-selectable (`TTS_PROVIDER`).
+- Cache every generated MP3 by SHA-256 of the speech string.
+- **Correction — the cache hit rate is NOT high.** The original assumption here
+  ("explanations repeat across students") is wrong for *generated* responses:
+  the tutor writes each reply with the model at temperature 1.0, so two students
+  asking the identical question get *different* speech strings and the audio
+  cache does not hit across students. Measured against the logged data: with
+  only a handful of real audio plays and a version-churned cache bucket, no
+  meaningful hit rate could even be computed — but structurally it is ~0.
+  Projected at 30 students × 4 sessions × 8 plays ≈ 338k characters/month; on
+  ElevenLabs that needs the ~$99/mo Pro tier (~$0.55–0.83/session, ~50× the
+  PKR-3 budget), and its 10k free tier covers ~3% of usage — building the
+  pre-render for just 10 questions exhausted it. Azure's 500k free tier covers
+  the whole cohort. So: **Azure for the long tail; ElevenLabs pre-rendered once
+  for the highest-traffic first-turn questions** (`data/pregen/`,
+  `scripts/pregen-firstturn.mts`) — those are frozen canonical responses, so
+  their audio is a guaranteed hit at zero ongoing cost. Making *all* responses
+  deterministic (temperature 0) would raise the hit rate but was rejected: it
+  removes re-phrasing a student benefits from on a re-ask.
 
 ---
 

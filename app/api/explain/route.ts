@@ -23,6 +23,34 @@ const SYSTEM_PROMPT = readFileSync(
   "utf8",
 );
 
+// Canned canonical responses for the highest-traffic first-turn questions
+// (data/pregen/responses.json, produced by scripts/pregen-firstturn.mts). An
+// exact first-turn match is served instantly and deterministically — which is
+// what makes its pre-rendered ElevenLabs audio a guaranteed hit at zero
+// ongoing cost. ONLY these exact first-turn questions are frozen; every other
+// turn (follow-ups, re-phrasings, everything not on the list) stays live and
+// varied. Rebuild the file to change the set.
+function normalizeQuestion(s: string): string {
+  return s.trim().toLowerCase().replace(/\s+/g, " ");
+}
+const CANNED_FIRST_TURN = ((): Map<string, TutorResponse | MathResponse> => {
+  const m = new Map<string, TutorResponse | MathResponse>();
+  try {
+    const raw = readFileSync(
+      path.join(process.cwd(), "data", "pregen", "responses.json"),
+      "utf8",
+    );
+    const records = JSON.parse(raw) as {
+      question: string;
+      response: TutorResponse | MathResponse;
+    }[];
+    for (const r of records) m.set(normalizeQuestion(r.question), r.response);
+  } catch {
+    // No pre-generated set yet — fine, every turn goes to the model.
+  }
+  return m;
+})();
+
 // SPEC 4 (diagram manifest). Built at module scope from what's actually in
 // public/diagrams/ (via scripts/generate-diagram-manifest.mjs). Sent as a
 // SEPARATE, uncached system block AFTER the cached prompt — so it's the
@@ -298,6 +326,30 @@ export async function POST(request: Request) {
         controller.enqueue(encoder.encode(JSON.stringify(obj) + "\n"));
 
       try {
+        // 0. Canned first-turn short-circuit: an exact match to a
+        //    pre-generated question is served instantly, no model call, so its
+        //    pre-rendered audio is a guaranteed hit. Everything else falls
+        //    through to the live model below.
+        if (history.length === 0) {
+          const canned = CANNED_FIRST_TURN.get(normalizeQuestion(message));
+          if (canned) {
+            const cannedMath = (canned as MathResponse).math;
+            const interactionId = await logInteraction({
+              sessionId,
+              studentInput: message,
+              conceptTag: canned.concept_tag,
+              difficultyStep: canned.difficulty_step,
+              diagramShown: Boolean(canned.diagram_id),
+              // The canonical maths responses were verified when generated.
+              verificationPassed: cannedMath ? true : null,
+              mathPresent: Boolean(cannedMath),
+              prevAnswerCorrect: canned.prev_answer_correct,
+            });
+            send({ t: "final", data: canned, interactionId: interactionId ?? null });
+            return;
+          }
+        }
+
         // 1. Maths turns are the slow path (thinking + a long JSON). Signal
         //    that work has started BEFORE the model call returns, so the
         //    client can show something specific instead of a bare dot. This

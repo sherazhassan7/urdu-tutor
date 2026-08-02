@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCachedAudio, putCachedAudio } from "@/lib/audio-cache";
@@ -11,12 +13,21 @@ import {
   ELEVEN_VERSION,
 } from "@/lib/tts-eleven";
 
-// Provider: ElevenLabs won the comparison (smoother prosody; the tradeoff is
-// a bit more Urdu mispronunciation than Azure, accepted). Azure is kept as a
-// documented fallback — set TTS_PROVIDER=azure to switch back with no code
-// change. Anything other than "azure" uses ElevenLabs.
-const PROVIDER = (process.env.TTS_PROVIDER ?? "elevenlabs").toLowerCase();
-const USE_AZURE = PROVIDER === "azure";
+// Live provider for the long tail. ElevenLabs sounds better but at ~$99/mo
+// for the projected cohort (the audio cache barely hits on generated
+// responses — see SPEC section 1) it isn't viable at scale, and its free tier
+// covers ~3% of usage. Azure's 500k-char free tier covers all of it, so Azure
+// is the default. ElevenLabs is reserved for PRE-RENDERED top-traffic
+// explanations (data/pregen/audio, served below at zero ongoing cost) and can
+// still be selected live with TTS_PROVIDER=elevenlabs.
+const PROVIDER = (process.env.TTS_PROVIDER ?? "azure").toLowerCase();
+const USE_AZURE = PROVIDER !== "elevenlabs";
+
+// Pre-rendered audio for the highest-traffic first-turn explanations
+// (ElevenLabs voice, generated once by scripts/pregen-firstturn.mts). Keyed by
+// the RAW speech string so it's independent of the live provider's cache
+// version. These are guaranteed hits at zero ongoing cost.
+const PREGEN_DIR = path.join(process.cwd(), "data", "pregen", "audio");
 
 // Azure's 16kHz mp3 tier; ElevenLabs has its own format (see tts-eleven.ts).
 const AZURE_OUTPUT_FORMAT = "audio-16khz-64kbitrate-mono-mp3";
@@ -132,6 +143,17 @@ export async function POST(request: Request) {
   }
   const { text } = parsed.data;
 
+  // 1. Pre-rendered top-traffic explanation (ElevenLabs, committed static
+  //    file). Highest priority, independent of the live provider.
+  const pregenHash = createHash("sha256").update(text, "utf8").digest("hex");
+  const pregenPath = path.join(PREGEN_DIR, `${pregenHash}.mp3`);
+  if (existsSync(pregenPath)) {
+    logCacheEvent(true);
+    return mp3Response(new Uint8Array(readFileSync(pregenPath)));
+  }
+
+  // 2. Dynamic cache for the live provider (keyed with the provider/scheme
+  //    version so a provider switch never serves the other's audio).
   const hash = createHash("sha256")
     .update(`${CACHE_VERSION} ${text}`, "utf8")
     .digest("hex");
