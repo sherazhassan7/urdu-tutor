@@ -7,6 +7,11 @@ export const ELEVEN_MODEL_ID = "eleven_multilingual_v2";
 export const ELEVEN_VOICE_ID = "JBFqnCBsd6RMkjVDRZzb"; // "George"
 export const ELEVEN_OUTPUT_FORMAT = "mp3_44100_64";
 
+// Overridable so the quota-fallback path in /api/speak can be exercised
+// against a local mock that returns ElevenLabs' real error shape, instead of
+// waiting for (or trying to force) an actual quota exhaustion.
+export const ELEVEN_API_BASE = process.env.ELEVENLABS_API_BASE ?? "https://api.elevenlabs.io";
+
 // Cache-key version for the ElevenLabs path. Encodes voice + model + pacing
 // scheme; bump on any change so cached audio (incl. old Azure audio) is never
 // served for a different voice/scheme.
