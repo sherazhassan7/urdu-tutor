@@ -96,13 +96,15 @@ function buildParams(
 ): Anthropic.MessageCreateParamsNonStreaming {
   return {
     model: MODEL,
-    // Thinking tokens count toward max_tokens. At 4000, a long-thinking maths
-    // turn (thinking + the display/speech/steps JSON, which triplicates the
-    // worked example) hit the cap and truncated the JSON mid-object — which
-    // failed schema validation and fired a whole second generation (the ~77s
-    // maths worst case). 8000 gives the headroom so the answer completes in
-    // one generation. Non-thinking turns stay lean at 2000.
-    max_tokens: withThinking ? 8000 : 2000,
+    // Thinking tokens count toward max_tokens. At 4000 (and occasionally even
+    // 8000), a long-thinking maths turn — thinking + the display/speech/steps
+    // JSON, which triplicates the worked example — hit the cap and truncated
+    // the JSON mid-object, failing schema validation and firing a whole second
+    // generation (the ~77-87s maths worst case). 16000 gives full headroom so
+    // the answer completes in one generation. Unused tokens cost nothing (you
+    // pay per token generated, not per the cap), so the ceiling is set high
+    // rather than tight. Non-thinking turns stay lean at 2000.
+    max_tokens: withThinking ? 16000 : 2000,
     thinking: withThinking ? { type: "adaptive" } : { type: "disabled" },
     system: [
       {
