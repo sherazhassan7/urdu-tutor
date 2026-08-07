@@ -9,17 +9,20 @@ import { Fragment, useState } from "react";
 // phrasing (it has none for this topic yet).
 //
 // The quiz is a MEASUREMENT INSTRUMENT, so its wording is:
-//  - identical for variants A and B (it is not part of what is measured);
-//  - in the textbook's own register, NOT the tutor's — formal, and using
-//    "Urdu term (English bracketed)" because these students' book is
-//    English-medium and the bracketed English is what they actually read;
+//  - in the register the student can actually parse: Urdu sentence frame,
+//    English technical noun (factor, multiple, HCF). A native speaker
+//    judged the formal Urdu forms (عاد, ذو اضعاف, عادِ اعظم) too hard even
+//    for a fluent adult — a student who cannot parse the question is being
+//    measured on reading, not on factors. The earlier
+//    "Urdu term (English bracketed)" pattern is dropped for the same
+//    reason: the English word IS the term the textbook prints.
 //  - free of any tutor analogy/metaphor. Every question is answerable by a
 //    student who has never used this app.
 //  - free of کسر (formal textbook word students don't say) — moot here
 //    anyway, this chapter isn't fractions, but stated so it stays true.
 export const QUIZ_CHAPTER = "math.factors_multiples_hcf_lcm";
 
-const SUBTITLE = "5 سوال — عاد اور ذو اضعاف";
+const SUBTITLE = "5 سوال — factors اور multiples";
 
 type Question =
   | {
@@ -39,7 +42,7 @@ const QUESTIONS: Question[] = [
   // matching "even number near 36" fails; only actual division works.
   {
     type: "mcq",
-    prompt: "درج ذیل میں سے کون سا عدد 36 کا عاد (factor) ہے؟",
+    prompt: "درج ذیل میں سے کون سا عدد 36 کا factor ہے؟",
     options: ["8", "9", "16", "24"],
     correctIndex: 1, // 36 ÷ 9 = 4
   },
@@ -47,7 +50,7 @@ const QUESTIONS: Question[] = [
   // targeting the "a multiple of 7 has a 7 in it" misconception.
   {
     type: "mcq",
-    prompt: "درج ذیل میں سے کون سا عدد 7 کا ذو اضعاف (multiple) ہے؟",
+    prompt: "درج ذیل میں سے کون سا عدد 7 کا multiple ہے؟",
     options: ["17", "27", "35", "71"],
     correctIndex: 2, // 7 × 5 = 35
   },
@@ -55,12 +58,12 @@ const QUESTIONS: Question[] = [
   {
     type: "mcq",
     prompt:
-      "عاد (factor) اور ذو اضعاف (multiple) میں فرق کے بارے میں کون سا جملہ درست ہے؟",
+      "factor اور multiple میں فرق کے بارے میں کون سا جملہ درست ہے؟",
     options: [
-      "کسی عدد کا عاد اسے پورا پورا تقسیم کرتا ہے، اور ذو اضعاف اس عدد کو گنتی کے اعداد سے ضرب دینے سے بنتا ہے۔",
-      "کسی عدد کا عاد ہمیشہ اس عدد سے بڑا ہوتا ہے، اور ذو اضعاف ہمیشہ اس سے چھوٹا ہوتا ہے۔",
-      "عاد اور ذو اضعاف ایک ہی چیز کے دو نام ہیں۔",
-      "کسی عدد کے ذو اضعاف گنتی میں محدود ہوتے ہیں، اور عاد لامحدود ہوتے ہیں۔",
+      "کسی عدد کا factor اسے پورا پورا تقسیم کرتا ہے، اور multiple اس عدد کو گنتی کے اعداد سے ضرب دینے سے بنتا ہے۔",
+      "کسی عدد کا factor ہمیشہ اس عدد سے بڑا ہوتا ہے، اور multiple ہمیشہ اس سے چھوٹا ہوتا ہے۔",
+      "factor اور multiple ایک ہی چیز کے دو نام ہیں۔",
+      "کسی عدد کے multiples گنتی میں محدود ہوتے ہیں، اور factors لامحدود ہوتے ہیں۔",
     ],
     correctIndex: 0,
   },
@@ -79,7 +82,7 @@ const QUESTIONS: Question[] = [
   // instead), 4 (an easy common factor).
   {
     type: "numeric",
-    prompt: "36 اور 48 کا عادِ اعظم (HCF) معلوم کریں۔",
+    prompt: "36 اور 48 کا HCF معلوم کریں۔",
     correctAnswer: 12,
   },
 ];
@@ -94,16 +97,16 @@ function normalizeDigits(s: string): string {
     .trim();
 }
 
-// Renders a prompt so a bracketed English term — "عاد (factor)" — is bidi-
-// isolated and doesn't reorder or mirror its parentheses inside the RTL
-// sentence. Same isolation principle as chat maths expressions and diagram
-// labels. Only "(latin words)" runs are wrapped; the Urdu is untouched.
+// Renders a prompt so an English term — "factor", "HCF" — is bidi-isolated
+// and doesn't reorder inside the RTL sentence. Same isolation principle as
+// chat maths expressions and diagram labels. Only Latin-script runs are
+// wrapped; the Urdu is untouched.
 function PromptText({ text }: { text: string }) {
-  const parts = text.split(/(\([A-Za-z][A-Za-z ]*\))/g);
+  const parts = text.split(/([A-Za-z][A-Za-z ]*[A-Za-z]|[A-Za-z])/g);
   return (
     <>
       {parts.map((part, i) =>
-        /^\([A-Za-z][A-Za-z ]*\)$/.test(part) ? (
+        /^[A-Za-z][A-Za-z ]*$/.test(part) ? (
           <span key={i} dir="ltr" style={{ unicodeBidi: "isolate" }}>
             {part}
           </span>
