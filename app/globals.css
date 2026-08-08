@@ -145,6 +145,30 @@ body {
 }
 
 /*
+ * Pinned-panel sizing (DiagramPanel). The expanded body caps the SVG's
+ * rendered height so the panel can never dominate a 640px-tall phone
+ * viewport; width follows aspect, centred. Declared after .diagram-card so
+ * it wins the equal-specificity tie against `.diagram-card svg`.
+ */
+.dg-panel-body .diagram-card svg {
+  width: auto;
+  max-width: 100%;
+  max-height: min(34dvh, 288px);
+  margin-inline: auto;
+}
+.dg-panel-body .diagram-card {
+  padding: 0 0.5rem 0.5rem;
+}
+/* Strip thumbnail: a miniature of the same cached SVG. */
+.dg-thumb .diagram-card {
+  padding: 0;
+}
+.dg-thumb svg {
+  width: 100%;
+  height: 100%;
+}
+
+/*
  * highlight from the response contract: Diagram.tsx adds .dg-active to
  * every element whose id is in the highlight array. A pulsing coloured
  * stroke, applied directly to the shape (not a group) so it inherits

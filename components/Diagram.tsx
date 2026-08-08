@@ -30,39 +30,54 @@ function loadSvg(id: string): Promise<string> {
 export default function Diagram({
   diagramId,
   highlight,
+  onTitle,
 }: {
   diagramId: string;
   highlight: string[];
+  // Reports the mounted diagram's English title (aria-label) — the pinned
+  // panel's collapsed strip uses it as the label.
+  onTitle?: (title: string) => void;
 }) {
-  const [status, setStatus] = useState<"loading" | "loaded" | "failed">(
-    "loading",
-  );
   const hostRef = useRef<HTMLDivElement>(null);
-  // Which diagramId's markup is currently sitting in the host div, imperatively
-  // set — compared below so a re-render with the same id never touches it.
-  const mountedIdRef = useRef<string | null>(null);
+  // Which diagramId's markup is actually in the host div. STATE, not a ref:
+  // the highlight effect must re-run after a swap even when no other state
+  // changed (a cached swap changes no loading flags).
+  const [mountedId, setMountedId] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const onTitleRef = useRef(onTitle);
+  onTitleRef.current = onTitle;
 
-  // Injects markup ONLY here, imperatively, never via a JSX
-  // dangerouslySetInnerHTML prop. That distinction is load-bearing: a
-  // declarative dangerouslySetInnerHTML prop gets re-applied by React on
-  // some re-renders even when the html string is unchanged (verified — a
-  // highlight-only prop change was enough to trigger a full childList
-  // replacement of the SVG, discarding and recreating every node, measured
-  // via MutationObserver). Setting innerHTML by hand, inside an effect keyed
-  // only on `diagramId`, means this line of code runs exactly once per
-  // diagram change and never as a side effect of `highlight` changing.
+  // Imperative innerHTML, keyed ONLY on diagramId — never a declarative
+  // dangerouslySetInnerHTML prop (React re-applies those on unrelated
+  // re-renders, discarding and recreating every SVG node; measured via
+  // MutationObserver).
+  //
+  // Flicker fix (diagnosed live with a MutationObserver): the previous
+  // version set a "loading" state up-front on every id change, which hid the
+  // mounted SVG and showed a placeholder for one paint frame before the
+  // (usually cached) markup swapped in — a visible blink plus a layout jump
+  // on every diagram change. Now the OLD diagram stays visible until the new
+  // markup is ready, and the swap is a single mutation. There is no hidden
+  // state and no placeholder while something is on screen.
   useEffect(() => {
     let cancelled = false;
-    setStatus("loading");
     loadSvg(diagramId)
       .then((markup) => {
         if (cancelled || !hostRef.current) return;
         hostRef.current.innerHTML = markup;
-        mountedIdRef.current = diagramId;
-        setStatus("loaded");
+        setMountedId(diagramId);
+        setFailed(false);
+        const svg = hostRef.current.querySelector("svg");
+        const title =
+          svg?.getAttribute("data-title-en") ??
+          svg?.getAttribute("aria-label") ??
+          "";
+        if (title) onTitleRef.current?.(title);
       })
       .catch(() => {
-        if (!cancelled) setStatus("failed");
+        // Keep whatever is already mounted (degrade silently — the text
+        // carries the explanation); only report failure if there is nothing.
+        if (!cancelled && !hostRef.current?.firstChild) setFailed(true);
       });
     return () => {
       cancelled = true;
@@ -71,13 +86,10 @@ export default function Diagram({
 
   // Re-apply highlight whenever the mounted markup or the highlight set
   // changes. Pure attribute mutation on existing nodes — clearing every
-  // element first makes this idempotent across turns, and it never touches
-  // the host div's children, so it can't cause the replacement above.
+  // element first makes this idempotent across turns.
   useEffect(() => {
     const host = hostRef.current;
-    if (!host || status !== "loaded" || mountedIdRef.current !== diagramId) {
-      return;
-    }
+    if (!host || mountedId !== diagramId) return;
     const wanted = new Set(highlight);
     host.querySelectorAll(".dg-active").forEach((el) => {
       if (!el.id || !wanted.has(el.id)) el.classList.remove("dg-active");
@@ -88,30 +100,20 @@ export default function Diagram({
       const el = host.querySelector(`[id="${CSS.escape(id)}"]`);
       if (el) el.classList.add("dg-active");
     }
-  }, [status, diagramId, highlight]);
+  }, [mountedId, diagramId, highlight]);
 
-  if (status === "failed") {
-    // The diagram is a support, never the whole answer — the text already
-    // carries the explanation, so a missing SVG degrades silently.
+  if (failed) {
+    // The diagram is a support, never the whole answer — a missing SVG
+    // degrades silently.
     return null;
   }
 
   return (
     <div className="diagram-card relative p-2">
-      {status === "loading" && (
-        <div className="flex h-32 items-center justify-center text-sm text-neutral-400">
-          …
-        </div>
-      )}
-      {/* Always rendered once past the first load so hostRef is stable and
-          available for the imperative innerHTML set above; hidden (not
-          unmounted) while a NEW diagramId is loading, so the previous
-          diagram doesn't flash empty mid-swap. Empty in JSX on purpose —
-          its content is injected imperatively, outside React's tree. */}
-      <div
-        ref={hostRef}
-        className={status === "loading" ? "hidden" : undefined}
-      />
+      {/* Empty in JSX on purpose — content is injected imperatively,
+          outside React's tree, so highlight-only re-renders never touch
+          the SVG nodes. */}
+      <div ref={hostRef} />
     </div>
   );
 }

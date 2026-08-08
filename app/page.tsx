@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 // `import type` is erased at build time — zod stays out of the client bundle.
 import type { TutorResponse } from "@/lib/schema";
 import BidiText from "./BidiText";
-import Diagram from "@/components/Diagram";
+import DiagramPanel from "@/components/DiagramPanel";
 import Quiz, { QUIZ_CHAPTER } from "./Quiz";
 
 type Message = {
@@ -18,14 +18,25 @@ type Message = {
   speech?: string;
   // Error bubbles are shown but never sent back as conversation history.
   isError?: boolean;
-  // The interactions row id for this turn (X-Interaction-Id response
-  // header) — used to mark audio_played=true when the student presses play.
+  // The interactions row id for this turn — used to mark audio_played=true
+  // when the student presses play.
   interactionId?: string;
 };
 
 const GREETING = "السلام علیکم! بتاؤ، آج کیا سیکھنا ہے؟";
 const RETRY_MESSAGE =
   "معاف کرنا، ابھی جواب نہیں آ سکا۔ نیٹ ورک چیک کر کے دوبارہ پوچھو۔";
+
+// Empty-state starter questions, drawn from the diagram manifest's concepts
+// (plant/animal cell, area & perimeter, photosynthesis, fraction bars). The
+// first two are word-for-word the pre-generated canonical questions, so
+// tapping them answers instantly from the canned set.
+const STARTERS = [
+  "sir plant cell aur animal cell mein kya farq hai",
+  "area aur perimeter mein farq kya hai",
+  "photosynthesis kya hota hai",
+  "sir 3/4 aur 2/3 mein se bara kon sa hai",
+];
 
 function newId(): string {
   return typeof crypto.randomUUID === "function"
@@ -55,6 +66,20 @@ function logAudioPlayed(interactionId: string) {
 
 const PRE_QUIZ_KEY = `quiz_pre_taken_${QUIZ_CHAPTER}`;
 
+function TypingDots() {
+  return (
+    <span className="flex items-center gap-1 py-1.5" aria-label="سوچ رہا ہوں">
+      {[0, 1, 2].map((i) => (
+        <span
+          key={i}
+          className="h-2 w-2 animate-bounce rounded-full bg-neutral-400 dark:bg-neutral-500"
+          style={{ animationDelay: `${i * 150}ms` }}
+        />
+      ))}
+    </span>
+  );
+}
+
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([
     { id: "greeting", sender: "tutor", text: GREETING },
@@ -63,20 +88,16 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   // Maths turns can't stream (they're verified before anything shows) and are
   // the slow path. The server sends an immediate "ack" so we can show a
-  // specific "working it out" line instead of the generic dots.
+  // specific "working it out" line instead of generic dots.
   const [mathWorking, setMathWorking] = useState(false);
   const [audioLoadingId, setAudioLoadingId] = useState<string | null>(null);
   // null = normal chat. Pre-quiz shows once per chapter, before any
-  // tutoring; post-quiz is reachable any time via the header button —
-  // SPEC section 6 wants a baseline before retrofitting is impossible, and
-  // detecting "chapter finished" automatically is unscoped, so this is a
-  // manual trigger rather than an inferred one.
+  // tutoring; post-quiz is reachable any time via the header button.
   const [quizPhase, setQuizPhase] = useState<"pre" | "post" | null>(null);
-  // Pinned diagram (SPEC 4 / task 6): the most recent turn that named a
-  // non-empty diagram_id. Pinned above the scroll area so it stays visible
-  // when the explaining turn scrolls off — the model leaves diagram_id
-  // empty on follow-ups precisely because it assumes the diagram is still
-  // on screen, which is only true because of this panel.
+  // Pinned diagram (SPEC 4): the most recent turn that named a non-empty
+  // diagram_id, rendered as a collapsible strip above the scroll area. The
+  // model leaves diagram_id empty on follow-ups because it assumes the
+  // diagram is still available — which is true because of this panel.
   const [pinnedDiagram, setPinnedDiagram] = useState<{
     id: string;
     highlight: string[];
@@ -99,19 +120,13 @@ export default function Home() {
   }, []);
 
   // Completing OR dismissing the pre-quiz writes the flag, so it doesn't
-  // reappear on the next load. (Diagnosed: the gate + persistence were
-  // always correct — the pre-quiz kept returning only because completing
-  // all 5 questions was the ONLY way to set the flag, and a student who
-  // reloaded to escape never set it. Dismissal is the missing path.)
-  // The post-quiz isn't gated, so its close/dismiss just hides it.
+  // reappear on the next load. The post-quiz isn't gated.
   function dismissQuiz() {
     if (quizPhase === "pre") localStorage.setItem(PRE_QUIZ_KEY, "1");
     setQuizPhase(null);
   }
 
-  async function handleSubmit(event: React.FormEvent) {
-    event.preventDefault();
-    const text = input.trim();
+  async function sendMessage(text: string) {
     if (!text || loading) return;
 
     const studentMessage: Message = { id: newId(), sender: "student", text };
@@ -241,6 +256,11 @@ export default function Home() {
     }
   }
 
+  function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    void sendMessage(input.trim());
+  }
+
   async function handlePlay(message: Message) {
     if (!message.speech || audioLoadingId) return;
 
@@ -282,136 +302,167 @@ export default function Home() {
     );
   }
 
-  return (
-    <div className="mx-auto flex h-dvh w-full max-w-md flex-col bg-white dark:bg-neutral-950">
-      <header className="relative shrink-0 border-b border-neutral-200 p-4 text-center dark:border-neutral-800">
-        <h1 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100">
-          اردو ٹیوٹر
-        </h1>
-        <button
-          type="button"
-          onClick={() => setQuizPhase("post")}
-          className="absolute inset-y-0 left-3 flex items-center px-2 text-sm text-blue-600 dark:text-blue-400"
-        >
-          کوئز
-        </button>
-      </header>
+  const showStarters = messages.length === 1 && !loading;
 
-      {pinnedDiagram && (
-        <div className="shrink-0 border-b border-neutral-200 bg-neutral-50 p-2 dark:border-neutral-800 dark:bg-neutral-900">
-          <Diagram
+  return (
+    <div className="flex h-dvh justify-center bg-neutral-100 dark:bg-neutral-900">
+      {/* Phone-width column on mobile; wider, bordered column on desktop so
+          the layout doesn't look stranded — mobile stays the primary target. */}
+      <div className="flex h-full w-full max-w-md flex-col bg-white dark:bg-neutral-950 md:max-w-xl md:border-x md:border-neutral-200 md:shadow-sm lg:max-w-2xl dark:md:border-neutral-800">
+        <header className="relative shrink-0 border-b border-neutral-200 px-4 py-3 text-center dark:border-neutral-800">
+          <h1 className="text-lg font-semibold text-neutral-900 dark:text-neutral-50">
+            اردو ٹیوٹر
+          </h1>
+          <button
+            type="button"
+            onClick={() => setQuizPhase("post")}
+            className="absolute inset-y-0 left-2 my-auto flex h-11 items-center rounded-full px-3 text-sm font-medium text-blue-600 dark:text-blue-400"
+          >
+            کوئز
+          </button>
+        </header>
+
+        {pinnedDiagram && (
+          <DiagramPanel
             diagramId={pinnedDiagram.id}
             highlight={pinnedDiagram.highlight}
           />
-        </div>
-      )}
+        )}
 
-      <div ref={scrollRef} className="flex-1 overflow-y-auto p-4">
-        <div className="flex flex-col gap-3">
-          {messages.map((message) => (
-            <div
-              key={message.id}
-              className={`flex ${
-                message.sender === "student" ? "justify-end" : "justify-start"
-              }`}
-            >
+        <div
+          ref={scrollRef}
+          className="flex-1 overflow-y-auto overscroll-contain p-4"
+        >
+          <div className="flex flex-col gap-3">
+            {messages.map((message) => (
               <div
-                dir="rtl"
-                className={`max-w-[85%] rounded-2xl px-4 py-3 text-base leading-relaxed ${
-                  message.sender === "student"
-                    ? "bg-blue-600 text-white"
-                    : "bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100"
+                key={message.id}
+                className={`flex ${
+                  message.sender === "student" ? "justify-end" : "justify-start"
                 }`}
               >
-                <p className="whitespace-pre-line">
-                  {message.sender === "tutor" ? (
-                    <BidiText text={message.text} />
-                  ) : (
-                    message.text
-                  )}
-                </p>
-                {message.checkQuestion && (
-                  <p className="mt-2 border-t border-neutral-300 pt-2 font-semibold text-blue-700 dark:border-neutral-600 dark:text-blue-400">
-                    <BidiText text={message.checkQuestion} />
-                  </p>
-                )}
-                {message.speech && (
-                  <button
-                    type="button"
-                    onClick={() => handlePlay(message)}
-                    disabled={audioLoadingId !== null}
-                    aria-label="سنیں"
-                    className="mt-1 flex h-11 w-11 items-center justify-center rounded-full text-blue-600 disabled:opacity-60 dark:text-blue-400"
-                  >
-                    {audioLoadingId === message.id ? (
-                      <span className="animate-pulse text-lg" aria-hidden="true">
-                        ●
-                      </span>
+                <div
+                  dir="rtl"
+                  className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-base md:max-w-[75%] ${
+                    message.sender === "student"
+                      ? "rounded-br-md bg-blue-600 text-white"
+                      : "rounded-bl-md bg-neutral-100 text-neutral-900 ring-1 ring-neutral-200/70 dark:bg-neutral-800 dark:text-neutral-50 dark:ring-neutral-700/60"
+                  }`}
+                >
+                  <p className="whitespace-pre-line leading-loose">
+                    {message.sender === "tutor" ? (
+                      <BidiText text={message.text} />
                     ) : (
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                        className="h-6 w-6"
-                        aria-hidden="true"
-                      >
-                        <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z" />
-                      </svg>
+                      message.text
                     )}
-                  </button>
-                )}
+                  </p>
+                  {message.checkQuestion && (
+                    <p className="mt-2.5 border-t border-neutral-300/80 pt-2.5 font-semibold leading-loose text-blue-700 dark:border-neutral-600 dark:text-blue-300">
+                      <BidiText text={message.checkQuestion} />
+                    </p>
+                  )}
+                  {message.speech && (
+                    <button
+                      type="button"
+                      onClick={() => handlePlay(message)}
+                      disabled={audioLoadingId !== null}
+                      className="-mx-1 mt-2.5 flex h-11 w-[calc(100%+0.5rem)] items-center gap-2 border-t border-neutral-300/80 pt-1 text-sm font-medium text-blue-700 disabled:opacity-60 dark:border-neutral-600 dark:text-blue-300"
+                    >
+                      {audioLoadingId === message.id ? (
+                        <span
+                          className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 24 24"
+                          fill="currentColor"
+                          className="h-4 w-4"
+                          aria-hidden="true"
+                        >
+                          <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z" />
+                        </svg>
+                      )}
+                      سنیں
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
-          {loading && (
-            <div className="flex justify-start">
-              <p
-                dir="rtl"
-                className="rounded-2xl bg-neutral-100 px-4 py-3 text-base text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400"
-              >
-                {mathWorking ? (
-                  <span className="animate-pulse">
-                    سوال مل گیا، حل نکال کر جانچ رہا ہوں…
-                  </span>
-                ) : (
-                  <span className="animate-pulse">۔ ۔ ۔</span>
-                )}
-              </p>
-            </div>
-          )}
-        </div>
-      </div>
+            ))}
 
-      <form
-        onSubmit={handleSubmit}
-        className="flex shrink-0 items-center gap-2 border-t border-neutral-200 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-neutral-800"
-      >
-        <input
-          type="text"
-          dir="rtl"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          disabled={loading}
-          placeholder="اپنا سوال یہاں لکھیں..."
-          className="h-11 flex-1 rounded-full border border-neutral-300 px-4 text-base text-neutral-900 outline-none focus:border-blue-600 disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
-        />
-        <button
-          type="submit"
-          disabled={loading}
-          aria-label="بھیجیں"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white disabled:opacity-60"
+            {showStarters && (
+              <div className="mt-1 flex flex-col gap-2" dir="ltr">
+                <p
+                  dir="rtl"
+                  className="px-1 text-sm text-neutral-500 dark:text-neutral-400"
+                >
+                  یا ان میں سے کوئی سوال چنو:
+                </p>
+                {STARTERS.map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => void sendMessage(q)}
+                    className="min-h-11 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-left text-sm leading-snug text-blue-800 active:bg-blue-100 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-200"
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {loading && (
+              <div className="flex justify-start">
+                <div
+                  dir="rtl"
+                  className="rounded-2xl rounded-bl-md bg-neutral-100 px-4 py-2.5 ring-1 ring-neutral-200/70 dark:bg-neutral-800 dark:ring-neutral-700/60"
+                >
+                  {mathWorking ? (
+                    <span className="flex items-center gap-2 text-base text-neutral-600 dark:text-neutral-300">
+                      <TypingDots />
+                      سوال مل گیا، حل نکال کر جانچ رہا ہوں…
+                    </span>
+                  ) : (
+                    <TypingDots />
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <form
+          onSubmit={handleSubmit}
+          className="flex shrink-0 items-center gap-2 border-t border-neutral-200 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-neutral-800"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            className="h-5 w-5 -rotate-90"
-            aria-hidden="true"
+          <input
+            type="text"
+            dir="rtl"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            disabled={loading}
+            placeholder="اپنا سوال یہاں لکھیں..."
+            className="h-11 flex-1 rounded-full border border-neutral-300 bg-white px-4 text-base text-neutral-900 outline-none focus:border-blue-600 disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+          />
+          <button
+            type="submit"
+            disabled={loading}
+            aria-label="بھیجیں"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white disabled:opacity-60"
           >
-            <path d="M2.94 2.94a1.5 1.5 0 0 1 1.63-.33l16.5 6.5a1.5 1.5 0 0 1 0 2.78l-16.5 6.5a1.5 1.5 0 0 1-2-1.83L4.3 12 2.57 4.77a1.5 1.5 0 0 1 .37-1.83Z" />
-          </svg>
-        </button>
-      </form>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              className="h-5 w-5 -rotate-90"
+              aria-hidden="true"
+            >
+              <path d="M2.94 2.94a1.5 1.5 0 0 1 1.63-.33l16.5 6.5a1.5 1.5 0 0 1 0 2.78l-16.5 6.5a1.5 1.5 0 0 1-2-1.83L4.3 12 2.57 4.77a1.5 1.5 0 0 1 .37-1.83Z" />
+            </svg>
+          </button>
+        </form>
+      </div>
     </div>
   );
 }
