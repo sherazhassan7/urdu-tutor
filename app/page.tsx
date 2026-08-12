@@ -18,6 +18,8 @@ type Message = {
   speech?: string;
   // Error bubbles are shown but never sent back as conversation history.
   isError?: boolean;
+  // On error bubbles: the student text to resend when retry is tapped.
+  retryText?: string;
   // The interactions row id for this turn — used to mark audio_played=true
   // when the student presses play.
   interactionId?: string;
@@ -25,11 +27,10 @@ type Message = {
 
 const GREETING = "السلام علیکم! بتاؤ، آج کیا سیکھنا ہے؟";
 const RETRY_MESSAGE =
-  "معاف کرنا، ابھی جواب نہیں آ سکا۔ نیٹ ورک چیک کر کے دوبارہ پوچھو۔";
+  "معاف کرنا، ابھی جواب نہیں آ سکا۔ نیٹ ورک چیک کر کے دوبارہ کوشش کرو۔";
 
-// Empty-state starter questions, drawn from the diagram manifest's concepts
-// (plant/animal cell, area & perimeter, photosynthesis, fraction bars). The
-// first two are word-for-word the pre-generated canonical questions, so
+// Empty-state starter questions, drawn from the diagram manifest's concepts.
+// The first two are word-for-word the pre-generated canonical questions, so
 // tapping them answers instantly from the canned set.
 const STARTERS = [
   "sir plant cell aur animal cell mein kya farq hai",
@@ -37,6 +38,78 @@ const STARTERS = [
   "photosynthesis kya hota hai",
   "sir 3/4 aur 2/3 mein se bara kon sa hai",
 ];
+
+// Suggested follow-ups per concept prefix — shown as tappable chips under
+// the latest answer, for the student who doesn't know what to ask next.
+// Curated client-side (no extra model cost or latency); longest matching
+// prefix wins; unknown concepts simply show no chips.
+const FOLLOW_UPS: [string, string[]][] = [
+  ["sci.bio.cell", [
+    "cell wall aur cell membrane mein kya farq hai",
+    "nucleus kya kaam karta hai",
+    "chloroplast kya hota hai",
+  ]],
+  ["sci.bio.photosynthesis", [
+    "photosynthesis raat ko kyun nahi hota",
+    "paudon ko pani kyun chahiye",
+  ]],
+  ["sci.bio.blood", [
+    "khoon jism mein kya kaam karta hai",
+    "saans lene se khoon ko kya milta hai",
+  ]],
+  ["sci.phys.gravity", [
+    "chand par gravity kam kyun hoti hai",
+    "cheezen upar kyun nahi girti",
+  ]],
+  ["sci.phys.circuit", [
+    "parallel circuit kya hota hai",
+    "bulb kaise jalta hai",
+  ]],
+  ["sci.chem.atom_molecule", [
+    "H2O mein kitne atom hote hain",
+    "atom ke andar kya hota hai",
+  ]],
+  ["sci.chem.acids_bases", [
+    "base kya hota hai",
+    "nimbu khatta kyun hota hai",
+  ]],
+  ["math.fractions", [
+    "4/5 aur 3/4 mein se bara kon sa hai",
+    "fractions ko jama kaise karte hain",
+  ]],
+  ["math.area", [
+    "ek rectangle 8 metre lamba aur 4 metre chaura hai, iska area kya hoga",
+    "perimeter kab kaam aata hai",
+  ]],
+  ["math.number", [
+    "20 ke saare factors kya hain",
+    "multiple kya hota hai",
+    "36 aur 48 ka HCF kya hai",
+  ]],
+  ["math.factors", [
+    "20 ke saare factors kya hain",
+    "multiple kya hota hai",
+    "36 aur 48 ka HCF kya hai",
+  ]],
+];
+
+function followUpsFor(conceptTag: string | undefined): string[] {
+  if (!conceptTag) return [];
+  let best: string[] = [];
+  let bestLen = 0;
+  for (const [prefix, qs] of FOLLOW_UPS) {
+    if (conceptTag.startsWith(prefix) && prefix.length > bestLen) {
+      best = qs;
+      bestLen = prefix.length;
+    }
+  }
+  return best;
+}
+
+// Three text sizes for the bubble text — Nastaliq at 16px is hard for many
+// readers; 12-year-olds on small screens get up to 20px. Persisted.
+const TEXT_SIZES = ["text-base", "text-lg", "text-xl"];
+const TEXT_SIZE_KEY = "text_size";
 
 function newId(): string {
   return typeof crypto.randomUUID === "function"
@@ -64,7 +137,47 @@ function logAudioPlayed(interactionId: string) {
   }).catch(() => {});
 }
 
+// Clipboard with a fallback for older Android WebViews without the
+// async clipboard API.
+async function copyToClipboard(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+}
+
 const PRE_QUIZ_KEY = `quiz_pre_taken_${QUIZ_CHAPTER}`;
+// First-run welcome: shown once (flag below), reachable from the menu after.
+const WELCOME_KEY = "welcome_seen_v1";
+
+// Conversation persistence: a refresh on a cheap phone with a flaky
+// connection must not lose the session. Keyed by the anonymous sessionId,
+// capped at the last 50 messages. lastConceptTag rides along (the server
+// needs it to classify digit-free maths follow-ups), as does the pinned
+// diagram so the panel survives the reload too.
+type StoredConversation = {
+  messages: Message[];
+  lastConceptTag?: string;
+  pinned: { id: string; highlight: string[] } | null;
+};
+
+function conversationKey(): string {
+  return `conversation_${getSessionId()}`;
+}
 
 function TypingDots() {
   return (
@@ -85,64 +198,173 @@ export default function Home() {
     { id: "greeting", sender: "tutor", text: GREETING },
   ]);
   const [input, setInput] = useState("");
+  // loading: dots bubble is visible (send → first delta / final).
   const [loading, setLoading] = useState(false);
-  // Maths turns can't stream (they're verified before anything shows) and are
-  // the slow path. The server sends an immediate "ack" so we can show a
-  // specific "working it out" line instead of generic dots.
+  // busy: a request is in flight (send → final/error/abort). The submit
+  // button is a STOP button while busy; new sends are blocked.
+  const [busy, setBusy] = useState(false);
+  // Maths turns can't stream (they're verified before anything shows) and
+  // are the slow path — the server acks immediately so we can say so.
   const [mathWorking, setMathWorking] = useState(false);
   const [audioLoadingId, setAudioLoadingId] = useState<string | null>(null);
-  // null = normal chat. Pre-quiz shows once per chapter, before any
-  // tutoring; post-quiz is reachable any time via the header button.
   const [quizPhase, setQuizPhase] = useState<"pre" | "post" | null>(null);
-  // Pinned diagram (SPEC 4): the most recent turn that named a non-empty
-  // diagram_id, rendered as a collapsible strip above the scroll area. The
-  // model leaves diagram_id empty on follow-ups because it assumes the
-  // diagram is still available — which is true because of this panel.
+  const [showWelcome, setShowWelcome] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [pinnedDiagram, setPinnedDiagram] = useState<{
     id: string;
     highlight: string[];
   } | null>(null);
+  // Polish-pass state.
+  const [fontStep, setFontStep] = useState(0);
+  const [online, setOnline] = useState(true);
+  const [followUps, setFollowUps] = useState<string[]>([]);
+  const [showJump, setShowJump] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
   const scrollRef = useRef<HTMLDivElement>(null);
-  // concept_tag of the last tutor turn — the server uses it to classify
-  // digit-free answers mid-maths-thread as maths turns.
   const lastConceptTag = useRef<string | undefined>(undefined);
-  // Fetched audio, keyed by message id — replaying costs nothing.
   const audioUrls = useRef<Map<string, string>>(new Map());
   const currentAudio = useRef<HTMLAudioElement | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  // Blocks the save effect until the restore effect has run, so the initial
+  // greeting-only render never overwrites a stored conversation.
+  const hydrated = useRef(false);
+
+  // Auto-scroll only when the reader is already near the bottom — streaming
+  // must not yank someone who scrolled up to re-read. The jump button covers
+  // the rest.
+  const nearBottomRef = useRef(true);
+
+  function updateScrollState() {
+    const el = scrollRef.current;
+    if (!el) return;
+    const distance = el.scrollHeight - el.scrollTop - el.clientHeight;
+    nearBottomRef.current = distance < 120;
+    setShowJump(distance > 300);
+  }
+
+  function jumpToBottom() {
+    const el = scrollRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+  }
 
   useEffect(() => {
     const el = scrollRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [messages, loading]);
+    if (el && nearBottomRef.current) el.scrollTop = el.scrollHeight;
+  }, [messages, loading, followUps]);
 
   useEffect(() => {
-    if (!localStorage.getItem(PRE_QUIZ_KEY)) setQuizPhase("pre");
+    // The quiz no longer walls the front door (a first-time student facing
+    // five maths questions is a bounce, and a confusion-dismissal corrupts
+    // the opt-out data). It is facilitator-triggered: ?quiz=pre / ?quiz=post
+    // open it directly, and the menu has a کوئز item. Logging, scoring and
+    // the dismissed flag are unchanged — only the trigger moved.
+    const quizParam = new URLSearchParams(window.location.search).get("quiz");
+    if (quizParam === "pre" || quizParam === "post") {
+      setQuizPhase(quizParam);
+      // Strip the param so a refresh doesn't reopen the quiz mid-session.
+      window.history.replaceState(null, "", window.location.pathname);
+    } else if (!localStorage.getItem(WELCOME_KEY)) {
+      setShowWelcome(true);
+    }
+    const stored = Number(localStorage.getItem(TEXT_SIZE_KEY));
+    if (stored >= 0 && stored < TEXT_SIZES.length) setFontStep(stored);
+    setOnline(navigator.onLine);
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener("online", on);
+    window.addEventListener("offline", off);
+    return () => {
+      window.removeEventListener("online", on);
+      window.removeEventListener("offline", off);
+    };
   }, []);
 
-  // Completing OR dismissing the pre-quiz writes the flag, so it doesn't
-  // reappear on the next load. The post-quiz isn't gated.
+  // Restore the persisted conversation (declared before the save effect so
+  // it runs first on mount).
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(conversationKey());
+      if (raw) {
+        const stored = JSON.parse(raw) as StoredConversation;
+        if (Array.isArray(stored.messages) && stored.messages.length > 0) {
+          setMessages(stored.messages);
+          lastConceptTag.current = stored.lastConceptTag;
+          setFollowUps(followUpsFor(stored.lastConceptTag));
+          if (stored.pinned?.id) setPinnedDiagram(stored.pinned);
+        }
+      }
+    } catch {
+      // Corrupt or unavailable storage — start fresh, never block the chat.
+    }
+    hydrated.current = true;
+  }, []);
+
+  // Save when idle. Skipping saves while busy avoids a localStorage write on
+  // every streamed delta; the final/error/abort path flips busy off and the
+  // effect then writes the settled conversation.
+  useEffect(() => {
+    if (!hydrated.current || busy) return;
+    try {
+      const stored: StoredConversation = {
+        messages: messages.slice(-50),
+        lastConceptTag: lastConceptTag.current,
+        pinned: pinnedDiagram,
+      };
+      localStorage.setItem(conversationKey(), JSON.stringify(stored));
+    } catch {
+      // Quota/unavailable — persistence is best-effort.
+    }
+  }, [messages, pinnedDiagram, busy]);
+
+  function cycleFontSize() {
+    setFontStep((s) => {
+      const next = (s + 1) % TEXT_SIZES.length;
+      try {
+        localStorage.setItem(TEXT_SIZE_KEY, String(next));
+      } catch {}
+      return next;
+    });
+  }
+
   function dismissQuiz() {
     if (quizPhase === "pre") localStorage.setItem(PRE_QUIZ_KEY, "1");
     setQuizPhase(null);
   }
 
-  async function sendMessage(text: string) {
-    if (!text || loading) return;
+  function dismissWelcome() {
+    try {
+      localStorage.setItem(WELCOME_KEY, "1");
+    } catch {}
+    setShowWelcome(false);
+  }
 
-    const studentMessage: Message = { id: newId(), sender: "student", text };
-    const withStudent = [...messages, studentMessage];
-    setMessages(withStudent);
-    setInput("");
+  // Deliberate reset — the only way the conversation is cleared.
+  function newChat() {
+    if (messages.length > 1 && !window.confirm("نئی بات شروع کریں؟")) return;
+    abortRef.current?.abort();
+    setMessages([{ id: "greeting", sender: "tutor", text: GREETING }]);
+    setPinnedDiagram(null);
+    setFollowUps([]);
+    lastConceptTag.current = undefined;
+    try {
+      localStorage.removeItem(conversationKey());
+    } catch {}
+  }
+
+  // Runs one request. `baseList` is the message list ENDING with the student
+  // message whose content is `text` — shared by fresh sends and retries.
+  async function runTurn(text: string, baseList: Message[]) {
+    setBusy(true);
     setLoading(true);
+    setFollowUps([]);
 
     // The API requires the first turn to be a user turn, so history starts at
     // the student's first message (drops the greeting) and skips error bubbles.
-    const firstStudentIdx = withStudent.findIndex(
-      (m) => m.sender === "student",
-    );
+    const firstStudentIdx = baseList.findIndex((m) => m.sender === "student");
     // Tutor turns include the check_question — without it the model can't
     // see the question it asked, and the student's answer looks unprompted.
-    const history = withStudent
+    const history = baseList
       .slice(firstStudentIdx, -1)
       .filter((m) => !m.isError)
       .map((m) => ({
@@ -159,6 +381,7 @@ export default function Home() {
     let streamed = "";
     const applyFinal = (data: TutorResponse, interactionId?: string) => {
       lastConceptTag.current = data.concept_tag;
+      setFollowUps(followUpsFor(data.concept_tag));
       // Update the pinned panel only when this turn names a diagram. On a
       // follow-up with an empty diagram_id the previous diagram stays pinned.
       if (data.diagram_id) {
@@ -183,6 +406,8 @@ export default function Home() {
       }
     };
 
+    const controller = new AbortController();
+    abortRef.current = controller;
     try {
       const res = await fetch("/api/explain", {
         method: "POST",
@@ -193,6 +418,7 @@ export default function Home() {
           history,
           prevConceptTag: lastConceptTag.current,
         }),
+        signal: controller.signal,
       });
       if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
 
@@ -245,20 +471,67 @@ export default function Home() {
           }
         }
       }
-    } catch {
-      setMessages((prev) => [
-        ...prev,
-        { id: newId(), sender: "tutor", text: RETRY_MESSAGE, isError: true },
-      ]);
+    } catch (err) {
+      if ((err as Error)?.name === "AbortError") {
+        // Deliberate stop — keep whatever already streamed, no error bubble.
+      } else {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: newId(),
+            sender: "tutor",
+            text: RETRY_MESSAGE,
+            isError: true,
+            retryText: text,
+          },
+        ]);
+      }
     } finally {
+      abortRef.current = null;
       setLoading(false);
       setMathWorking(false);
+      setBusy(false);
     }
+  }
+
+  function sendMessage(text: string) {
+    if (!text || busy) return;
+    const studentMessage: Message = { id: newId(), sender: "student", text };
+    const withStudent = [...messages, studentMessage];
+    setMessages(withStudent);
+    setInput("");
+    nearBottomRef.current = true;
+    void runTurn(text, withStudent);
+  }
+
+  // Resends the failed turn: drops the error bubble and re-runs the request
+  // against the same student message (still the last real message).
+  function retryTurn(errorId: string) {
+    if (busy) return;
+    const errorMsg = messages.find((m) => m.id === errorId);
+    if (!errorMsg?.retryText) return;
+    const withoutError = messages.filter((m) => m.id !== errorId);
+    setMessages(withoutError);
+    void runTurn(errorMsg.retryText, withoutError);
+  }
+
+  function stopTurn() {
+    abortRef.current?.abort();
   }
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    void sendMessage(input.trim());
+    sendMessage(input.trim());
+  }
+
+  async function handleCopy(message: Message) {
+    const text = message.checkQuestion
+      ? `${message.text}\n\n${message.checkQuestion}`
+      : message.text;
+    if (await copyToClipboard(text)) {
+      setCopiedId(message.id);
+      setTimeout(() => setCopiedId((c) => (c === message.id ? null : c)), 1500);
+    }
   }
 
   async function handlePlay(message: Message) {
@@ -302,25 +575,142 @@ export default function Home() {
     );
   }
 
+  // First-run welcome — what this is, in a 12-year-old's terms, before any
+  // conversation. Urdu copy pending native review (proposal A rendered).
+  if (showWelcome) {
+    return (
+      <div className="flex h-dvh items-center justify-center bg-neutral-100 p-4 dark:bg-neutral-900">
+        <div
+          dir="rtl"
+          className="w-full max-w-md rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-neutral-200 dark:bg-neutral-950 dark:ring-neutral-800"
+        >
+          <div
+            className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 text-3xl font-bold text-white"
+            aria-hidden="true"
+          >
+            اُ
+          </div>
+          <h1 className="mb-3 text-2xl font-bold text-neutral-900 dark:text-neutral-50">
+            اردو ٹیوٹر
+          </h1>
+          <p className="mb-2 leading-loose text-neutral-700 dark:text-neutral-300">
+            سائنس یا maths میں کچھ سمجھ نہ آئے تو یہاں پوچھ لو۔ یہ ٹیوٹر تمہاری
+            کتاب کے حساب سے سمجھاتا ہے۔
+          </p>
+          <p className="mb-6 leading-loose text-neutral-700 dark:text-neutral-300">
+            لکھو جیسے چاہو — Roman Urdu یا اردو، دونوں چلتے ہیں۔
+          </p>
+          <button
+            type="button"
+            onClick={dismissWelcome}
+            className="h-12 w-full rounded-full bg-blue-600 text-base font-semibold text-white active:bg-blue-700"
+          >
+            چلو شروع کرتے ہیں
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   const showStarters = messages.length === 1 && !loading;
+  const textSize = TEXT_SIZES[fontStep];
 
   return (
     <div className="flex h-dvh justify-center bg-neutral-100 dark:bg-neutral-900">
       {/* Phone-width column on mobile; wider, bordered column on desktop so
           the layout doesn't look stranded — mobile stays the primary target. */}
       <div className="flex h-full w-full max-w-md flex-col bg-white dark:bg-neutral-950 md:max-w-xl md:border-x md:border-neutral-200 md:shadow-sm lg:max-w-2xl dark:md:border-neutral-800">
-        <header className="relative shrink-0 border-b border-neutral-200 px-4 py-3 text-center dark:border-neutral-800">
+        <header className="relative z-20 shrink-0 border-b border-neutral-200 px-4 py-3 text-center dark:border-neutral-800">
           <h1 className="text-lg font-semibold text-neutral-900 dark:text-neutral-50">
             اردو ٹیوٹر
           </h1>
+          <div className="absolute inset-y-0 left-2 my-auto flex items-center">
+            <button
+              type="button"
+              onClick={newChat}
+              className="flex h-11 items-center rounded-full px-3 text-sm font-medium text-blue-600 dark:text-blue-400"
+            >
+              نئی بات
+            </button>
+            <button
+              type="button"
+              onClick={cycleFontSize}
+              aria-label="حروف کا سائز"
+              className="flex h-11 w-11 items-end justify-center gap-0.5 rounded-full pb-2.5 text-neutral-600 dark:text-neutral-300"
+            >
+              <span className="text-xs leading-none" aria-hidden="true">ا</span>
+              <span
+                className={`leading-none ${fontStep === 0 ? "text-sm" : fontStep === 1 ? "text-base" : "text-lg"}`}
+                aria-hidden="true"
+              >
+                ا
+              </span>
+            </button>
+          </div>
           <button
             type="button"
-            onClick={() => setQuizPhase("post")}
-            className="absolute inset-y-0 left-2 my-auto flex h-11 items-center rounded-full px-3 text-sm font-medium text-blue-600 dark:text-blue-400"
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-label="مینیو"
+            aria-expanded={menuOpen}
+            className="absolute inset-y-0 right-2 my-auto flex h-11 w-11 items-center justify-center rounded-full text-neutral-600 dark:text-neutral-300"
           >
-            کوئز
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              className="h-5 w-5"
+              aria-hidden="true"
+            >
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
           </button>
+          {menuOpen && (
+            <>
+              <div
+                className="fixed inset-0 z-10"
+                onClick={() => setMenuOpen(false)}
+                aria-hidden="true"
+              />
+              <div
+                dir="rtl"
+                className="absolute right-2 top-full z-20 mt-1 w-44 rounded-xl border border-neutral-200 bg-white py-1 text-right shadow-lg dark:border-neutral-700 dark:bg-neutral-900"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setQuizPhase("post");
+                  }}
+                  className="flex h-11 w-full items-center px-4 text-sm font-medium text-neutral-800 active:bg-neutral-100 dark:text-neutral-200 dark:active:bg-neutral-800"
+                >
+                  کوئز
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setShowWelcome(true);
+                  }}
+                  className="flex h-11 w-full items-center px-4 text-sm font-medium text-neutral-800 active:bg-neutral-100 dark:text-neutral-200 dark:active:bg-neutral-800"
+                >
+                  یہ کیا ہے
+                </button>
+              </div>
+            </>
+          )}
         </header>
+
+        {!online && (
+          <div
+            dir="rtl"
+            className="shrink-0 border-b border-amber-200 bg-amber-50 px-4 py-1.5 text-center text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-200"
+          >
+            انٹرنیٹ نہیں چل رہا — واپس آتے ہی بھیج دوں گا
+          </div>
+        )}
 
         {pinnedDiagram && (
           <DiagramPanel
@@ -329,107 +719,218 @@ export default function Home() {
           />
         )}
 
-        <div
-          ref={scrollRef}
-          className="flex-1 overflow-y-auto overscroll-contain p-4"
-        >
-          <div className="flex flex-col gap-3">
-            {messages.map((message) => (
-              <div
-                key={message.id}
-                className={`flex ${
-                  message.sender === "student" ? "justify-end" : "justify-start"
-                }`}
-              >
+        <div className="relative min-h-0 flex-1">
+          <div
+            ref={scrollRef}
+            onScroll={updateScrollState}
+            className={`h-full overflow-y-auto overscroll-contain p-4 ${textSize}`}
+          >
+            <div className="flex flex-col gap-3">
+              {messages.map((message) => (
                 <div
-                  dir="rtl"
-                  className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-base md:max-w-[75%] ${
-                    message.sender === "student"
-                      ? "rounded-br-md bg-blue-600 text-white"
-                      : "rounded-bl-md bg-neutral-100 text-neutral-900 ring-1 ring-neutral-200/70 dark:bg-neutral-800 dark:text-neutral-50 dark:ring-neutral-700/60"
+                  key={message.id}
+                  className={`flex ${
+                    message.sender === "student" ? "justify-end" : "justify-start"
                   }`}
                 >
-                  <p className="whitespace-pre-line leading-loose">
-                    {message.sender === "tutor" ? (
-                      <BidiText text={message.text} />
-                    ) : (
-                      message.text
-                    )}
-                  </p>
-                  {message.checkQuestion && (
-                    <p className="mt-2.5 border-t border-neutral-300/80 pt-2.5 font-semibold leading-loose text-blue-700 dark:border-neutral-600 dark:text-blue-300">
-                      <BidiText text={message.checkQuestion} />
-                    </p>
-                  )}
-                  {message.speech && (
-                    <button
-                      type="button"
-                      onClick={() => handlePlay(message)}
-                      disabled={audioLoadingId !== null}
-                      className="-mx-1 mt-2.5 flex h-11 w-[calc(100%+0.5rem)] items-center gap-2 border-t border-neutral-300/80 pt-1 text-sm font-medium text-blue-700 disabled:opacity-60 dark:border-neutral-600 dark:text-blue-300"
-                    >
-                      {audioLoadingId === message.id ? (
-                        <span
-                          className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
-                          aria-hidden="true"
-                        />
+                  <div
+                    dir="rtl"
+                    className={`max-w-[85%] rounded-2xl px-4 py-2.5 md:max-w-[75%] ${
+                      message.sender === "student"
+                        ? "rounded-br-md bg-blue-600 text-white"
+                        : "rounded-bl-md bg-neutral-100 text-neutral-900 ring-1 ring-neutral-200/70 dark:bg-neutral-800 dark:text-neutral-50 dark:ring-neutral-700/60"
+                    }`}
+                  >
+                    <p className="whitespace-pre-line leading-loose">
+                      {message.sender === "tutor" ? (
+                        <BidiText text={message.text} />
                       ) : (
+                        message.text
+                      )}
+                    </p>
+                    {message.checkQuestion && (
+                      <p className="mt-2.5 border-t border-neutral-300/80 pt-2.5 font-semibold leading-loose text-blue-700 dark:border-neutral-600 dark:text-blue-300">
+                        <BidiText text={message.checkQuestion} />
+                      </p>
+                    )}
+                    {message.isError && message.retryText && (
+                      <button
+                        type="button"
+                        onClick={() => retryTurn(message.id)}
+                        disabled={busy}
+                        className="mt-2 flex h-11 items-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white disabled:opacity-60"
+                      >
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           viewBox="0 0 24 24"
-                          fill="currentColor"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
                           className="h-4 w-4"
                           aria-hidden="true"
                         >
-                          <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z" />
+                          <path d="M21 12a9 9 0 1 1-2.64-6.36M21 4v5h-5" />
                         </svg>
+                        دوبارہ بھیجیں
+                      </button>
+                    )}
+                    {message.sender === "tutor" &&
+                      !message.isError &&
+                      message.id !== "greeting" &&
+                      message.text && (
+                        <span className="-mx-1 mt-2.5 flex w-[calc(100%+0.5rem)] items-center gap-4 border-t border-neutral-300/80 pt-1 dark:border-neutral-600">
+                          {message.speech && (
+                            <button
+                              type="button"
+                              onClick={() => handlePlay(message)}
+                              disabled={audioLoadingId !== null}
+                              className="flex h-11 items-center gap-2 text-sm font-medium text-blue-700 disabled:opacity-60 dark:text-blue-300"
+                            >
+                              {audioLoadingId === message.id ? (
+                                <span
+                                  className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                                  aria-hidden="true"
+                                />
+                              ) : (
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  viewBox="0 0 24 24"
+                                  fill="currentColor"
+                                  className="h-4 w-4"
+                                  aria-hidden="true"
+                                >
+                                  <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z" />
+                                </svg>
+                              )}
+                              سنیں
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleCopy(message)}
+                            aria-label="کاپی کریں"
+                            className="flex h-11 w-11 items-center justify-center text-neutral-500 dark:text-neutral-400"
+                          >
+                            {copiedId === message.id ? (
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.5"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                className="h-4 w-4 text-green-600 dark:text-green-400"
+                                aria-hidden="true"
+                              >
+                                <path d="M20 6 9 17l-5-5" />
+                              </svg>
+                            ) : (
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                className="h-4 w-4"
+                                aria-hidden="true"
+                              >
+                                <rect width="13" height="13" x="9" y="9" rx="2" />
+                                <path d="M5 15V5a2 2 0 0 1 2-2h10" />
+                              </svg>
+                            )}
+                          </button>
+                        </span>
                       )}
-                      سنیں
-                    </button>
-                  )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
 
-            {showStarters && (
-              <div className="mt-1 flex flex-col gap-2" dir="ltr">
-                <p
-                  dir="rtl"
-                  className="px-1 text-sm text-neutral-500 dark:text-neutral-400"
-                >
-                  یا ان میں سے کوئی سوال چنو:
-                </p>
-                {STARTERS.map((q) => (
-                  <button
-                    key={q}
-                    type="button"
-                    onClick={() => void sendMessage(q)}
-                    className="min-h-11 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-left text-sm leading-snug text-blue-800 active:bg-blue-100 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-200"
+              {showStarters && (
+                <div className="mt-1 flex flex-col gap-2" dir="ltr">
+                  <p
+                    dir="rtl"
+                    className="px-1 text-sm text-neutral-500 dark:text-neutral-400"
                   >
-                    {q}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {loading && (
-              <div className="flex justify-start">
-                <div
-                  dir="rtl"
-                  className="rounded-2xl rounded-bl-md bg-neutral-100 px-4 py-2.5 ring-1 ring-neutral-200/70 dark:bg-neutral-800 dark:ring-neutral-700/60"
-                >
-                  {mathWorking ? (
-                    <span className="flex items-center gap-2 text-base text-neutral-600 dark:text-neutral-300">
-                      <TypingDots />
-                      سوال مل گیا، حل نکال کر جانچ رہا ہوں…
-                    </span>
-                  ) : (
-                    <TypingDots />
-                  )}
+                    یا ان میں سے کوئی سوال چنو:
+                  </p>
+                  {STARTERS.map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      onClick={() => sendMessage(q)}
+                      className="min-h-11 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-left text-sm leading-snug text-blue-800 active:bg-blue-100 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-200"
+                    >
+                      {q}
+                    </button>
+                  ))}
                 </div>
-              </div>
-            )}
+              )}
+
+              {followUps.length > 0 && !busy && !showStarters && (
+                <div className="flex flex-wrap gap-2" dir="ltr">
+                  {followUps.map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      onClick={() => sendMessage(q)}
+                      className="min-h-11 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-left text-sm leading-snug text-blue-800 active:bg-blue-100 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-200"
+                    >
+                      {q}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {loading && (
+                <div className="flex justify-start">
+                  <div
+                    dir="rtl"
+                    className="rounded-2xl rounded-bl-md bg-neutral-100 px-4 py-2.5 ring-1 ring-neutral-200/70 dark:bg-neutral-800 dark:ring-neutral-700/60"
+                  >
+                    {mathWorking ? (
+                      <span className="flex items-center gap-2 text-base text-neutral-600 dark:text-neutral-300">
+                        <TypingDots />
+                        اچھا سوال ہے، ذرا سوچ کر بتاتا ہوں…
+                      </span>
+                    ) : (
+                      <span className="flex items-center gap-2 text-base text-neutral-600 dark:text-neutral-300">
+                        <TypingDots />
+                        ذرا سوچنے دو…
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
+
+          {showJump && (
+            <button
+              type="button"
+              onClick={jumpToBottom}
+              aria-label="نیچے جائیں"
+              className="absolute bottom-3 left-1/2 flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-full bg-neutral-800/90 text-white shadow-lg dark:bg-neutral-200/90 dark:text-neutral-900"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-5 w-5"
+                aria-hidden="true"
+              >
+                <path d="M12 5v14m7-7-7 7-7-7" />
+              </svg>
+            </button>
+          )}
         </div>
 
         <form
@@ -441,26 +942,35 @@ export default function Home() {
             dir="rtl"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            disabled={loading}
             placeholder="اپنا سوال یہاں لکھیں..."
-            className="h-11 flex-1 rounded-full border border-neutral-300 bg-white px-4 text-base text-neutral-900 outline-none focus:border-blue-600 disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+            className="h-11 flex-1 rounded-full border border-neutral-300 bg-white px-4 text-base text-neutral-900 outline-none focus:border-blue-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
           />
-          <button
-            type="submit"
-            disabled={loading}
-            aria-label="بھیجیں"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white disabled:opacity-60"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              className="h-5 w-5 -rotate-90"
-              aria-hidden="true"
+          {busy ? (
+            <button
+              type="button"
+              onClick={stopTurn}
+              aria-label="روکیں"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-neutral-700 text-white dark:bg-neutral-600"
             >
-              <path d="M2.94 2.94a1.5 1.5 0 0 1 1.63-.33l16.5 6.5a1.5 1.5 0 0 1 0 2.78l-16.5 6.5a1.5 1.5 0 0 1-2-1.83L4.3 12 2.57 4.77a1.5 1.5 0 0 1 .37-1.83Z" />
-            </svg>
-          </button>
+              <span className="block h-3.5 w-3.5 rounded-[3px] bg-white" aria-hidden="true" />
+            </button>
+          ) : (
+            <button
+              type="submit"
+              aria-label="بھیجیں"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                className="h-5 w-5 -rotate-90"
+                aria-hidden="true"
+              >
+                <path d="M2.94 2.94a1.5 1.5 0 0 1 1.63-.33l16.5 6.5a1.5 1.5 0 0 1 0 2.78l-16.5 6.5a1.5 1.5 0 0 1-2-1.83L4.3 12 2.57 4.77a1.5 1.5 0 0 1 .37-1.83Z" />
+              </svg>
+            </button>
+          )}
         </form>
       </div>
     </div>

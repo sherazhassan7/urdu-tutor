@@ -1,7 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Diagram from "./Diagram";
+
+// Auto-expand the FIRST time a diagram appears in a session (a collapsed
+// strip is discoverable only if the student already knows diagrams exist);
+// after that first reveal, new diagrams arrive collapsed unless tapped.
+// sessionStorage scopes "session" to the tab, surviving reloads.
+const AUTO_EXPAND_KEY = "diagram_auto_expanded";
 
 // The pinned diagram, redesigned as a collapsible strip (it used to be an
 // always-open panel that could take half the viewport and bury the tutor's
@@ -20,6 +26,17 @@ export default function DiagramPanel({
 }) {
   const [expanded, setExpanded] = useState(false);
   const [title, setTitle] = useState("");
+
+  useEffect(() => {
+    try {
+      if (!sessionStorage.getItem(AUTO_EXPAND_KEY)) {
+        sessionStorage.setItem(AUTO_EXPAND_KEY, "1");
+        setExpanded(true);
+      }
+    } catch {
+      // Storage unavailable — stay collapsed, the strip is still tappable.
+    }
+  }, []);
 
   return (
     <div className="shrink-0 border-b border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900">

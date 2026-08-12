@@ -7,3 +7,4 @@ node_modules
 .diagram-glyphs.txt
 tsconfig.tsbuildinfo
 .vercel
+scratch-ui-shots/
