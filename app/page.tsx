@@ -6,6 +6,7 @@ import type { TutorResponse } from "@/lib/schema";
 import BidiText from "./BidiText";
 import DiagramPanel from "@/components/DiagramPanel";
 import Quiz, { QUIZ_CHAPTER } from "./Quiz";
+import { followUpsFor } from "@/lib/followups";
 
 type Message = {
   id: string;
@@ -26,8 +27,18 @@ type Message = {
 };
 
 const GREETING = "السلام علیکم! بتاؤ، آج کیا سیکھنا ہے؟";
-const RETRY_MESSAGE =
+// Error taxonomy — a different message and suggested action per failure
+// class. NETWORK keeps the already-reviewed line; SERVER and RATE_LIMIT are
+// proposal-A strings pending native review.
+const NETWORK_MESSAGE =
   "معاف کرنا، ابھی جواب نہیں آ سکا۔ نیٹ ورک چیک کر کے دوبارہ کوشش کرو۔";
+const SERVER_MESSAGE =
+  "معاف کرنا، میری طرف سے گڑبڑ ہو گئی۔ ذرا رک کر دوبارہ کوشش کرو۔";
+const RATE_MESSAGE =
+  "ذرا آہستہ — ایک منٹ رک کر دوبارہ پوچھو۔";
+// Slow-connection feedback: after 15s the loading line acknowledges the
+// wait — 45s of unchanging dots reads as broken. Proposal A, pending review.
+const SLOW_MESSAGE = "تھوڑا وقت لگ رہا ہے…";
 
 // Empty-state starter questions, drawn from the diagram manifest's concepts.
 // The first two are word-for-word the pre-generated canonical questions, so
@@ -38,73 +49,6 @@ const STARTERS = [
   "photosynthesis kya hota hai",
   "sir 3/4 aur 2/3 mein se bara kon sa hai",
 ];
-
-// Suggested follow-ups per concept prefix — shown as tappable chips under
-// the latest answer, for the student who doesn't know what to ask next.
-// Curated client-side (no extra model cost or latency); longest matching
-// prefix wins; unknown concepts simply show no chips.
-const FOLLOW_UPS: [string, string[]][] = [
-  ["sci.bio.cell", [
-    "cell wall aur cell membrane mein kya farq hai",
-    "nucleus kya kaam karta hai",
-    "chloroplast kya hota hai",
-  ]],
-  ["sci.bio.photosynthesis", [
-    "photosynthesis raat ko kyun nahi hota",
-    "paudon ko pani kyun chahiye",
-  ]],
-  ["sci.bio.blood", [
-    "khoon jism mein kya kaam karta hai",
-    "saans lene se khoon ko kya milta hai",
-  ]],
-  ["sci.phys.gravity", [
-    "chand par gravity kam kyun hoti hai",
-    "cheezen upar kyun nahi girti",
-  ]],
-  ["sci.phys.circuit", [
-    "parallel circuit kya hota hai",
-    "bulb kaise jalta hai",
-  ]],
-  ["sci.chem.atom_molecule", [
-    "H2O mein kitne atom hote hain",
-    "atom ke andar kya hota hai",
-  ]],
-  ["sci.chem.acids_bases", [
-    "base kya hota hai",
-    "nimbu khatta kyun hota hai",
-  ]],
-  ["math.fractions", [
-    "4/5 aur 3/4 mein se bara kon sa hai",
-    "fractions ko jama kaise karte hain",
-  ]],
-  ["math.area", [
-    "ek rectangle 8 metre lamba aur 4 metre chaura hai, iska area kya hoga",
-    "perimeter kab kaam aata hai",
-  ]],
-  ["math.number", [
-    "20 ke saare factors kya hain",
-    "multiple kya hota hai",
-    "36 aur 48 ka HCF kya hai",
-  ]],
-  ["math.factors", [
-    "20 ke saare factors kya hain",
-    "multiple kya hota hai",
-    "36 aur 48 ka HCF kya hai",
-  ]],
-];
-
-function followUpsFor(conceptTag: string | undefined): string[] {
-  if (!conceptTag) return [];
-  let best: string[] = [];
-  let bestLen = 0;
-  for (const [prefix, qs] of FOLLOW_UPS) {
-    if (conceptTag.startsWith(prefix) && prefix.length > bestLen) {
-      best = qs;
-      bestLen = prefix.length;
-    }
-  }
-  return best;
-}
 
 // Three text sizes for the bubble text — Nastaliq at 16px is hard for many
 // readers; 12-year-olds on small screens get up to 20px. Persisted.
@@ -173,6 +117,8 @@ type StoredConversation = {
   messages: Message[];
   lastConceptTag?: string;
   pinned: { id: string; highlight: string[] } | null;
+  // A message typed while offline, waiting for reconnect (capacity one).
+  queued?: { id: string; text: string } | null;
 };
 
 function conversationKey(): string {
@@ -219,6 +165,10 @@ export default function Home() {
   const [online, setOnline] = useState(true);
   const [followUps, setFollowUps] = useState<string[]>([]);
   const [showJump, setShowJump] = useState(false);
+  // Offline queue (capacity one): the student's message waits as a bubble
+  // with a clock marker and auto-sends on reconnect.
+  const [queued, setQueued] = useState<{ id: string; text: string } | null>(null);
+  const [slowWait, setSlowWait] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -292,6 +242,7 @@ export default function Home() {
           lastConceptTag.current = stored.lastConceptTag;
           setFollowUps(followUpsFor(stored.lastConceptTag));
           if (stored.pinned?.id) setPinnedDiagram(stored.pinned);
+          if (stored.queued?.text) setQueued(stored.queued);
         }
       }
     } catch {
@@ -310,12 +261,25 @@ export default function Home() {
         messages: messages.slice(-50),
         lastConceptTag: lastConceptTag.current,
         pinned: pinnedDiagram,
+        queued,
       };
       localStorage.setItem(conversationKey(), JSON.stringify(stored));
     } catch {
       // Quota/unavailable — persistence is best-effort.
     }
-  }, [messages, pinnedDiagram, busy]);
+  }, [messages, pinnedDiagram, queued, busy]);
+
+  // Reconnect flush: when the connection returns with a message queued,
+  // send it. Sends are blocked while a message is queued, so the queued
+  // bubble is always the last message and runTurn's history stays coherent.
+  useEffect(() => {
+    if (online && queued && !busy) {
+      const q = queued;
+      setQueued(null);
+      void runTurn(q.text, messages);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [online, queued, busy]);
 
   function cycleFontSize() {
     setFontStep((s) => {
@@ -346,6 +310,7 @@ export default function Home() {
     setMessages([{ id: "greeting", sender: "tutor", text: GREETING }]);
     setPinnedDiagram(null);
     setFollowUps([]);
+    setQueued(null);
     lastConceptTag.current = undefined;
     try {
       localStorage.removeItem(conversationKey());
@@ -358,6 +323,8 @@ export default function Home() {
     setBusy(true);
     setLoading(true);
     setFollowUps([]);
+    setSlowWait(false);
+    const slowTimer = setTimeout(() => setSlowWait(true), 15000);
 
     // The API requires the first turn to be a user turn, so history starts at
     // the student's first message (drops the greeting) and skips error bubbles.
@@ -420,7 +387,11 @@ export default function Home() {
         }),
         signal: controller.signal,
       });
-      if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok || !res.body) {
+        throw Object.assign(new Error(`HTTP ${res.status}`), {
+          httpStatus: res.status,
+        });
+      }
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -474,19 +445,33 @@ export default function Home() {
     } catch (err) {
       if ((err as Error)?.name === "AbortError") {
         // Deliberate stop — keep whatever already streamed, no error bubble.
+      } else if (!navigator.onLine) {
+        // Connection dropped mid-turn: queue the message for reconnect
+        // instead of an error bubble — the banner explains what happens.
+        const studentId = baseList[baseList.length - 1]?.id ?? newId();
+        setQueued({ id: studentId, text });
       } else {
+        const status = (err as { httpStatus?: number })?.httpStatus;
+        const message =
+          status === 429
+            ? RATE_MESSAGE
+            : status && status >= 500
+              ? SERVER_MESSAGE
+              : NETWORK_MESSAGE;
         setMessages((prev) => [
           ...prev,
           {
             id: newId(),
             sender: "tutor",
-            text: RETRY_MESSAGE,
+            text: message,
             isError: true,
             retryText: text,
           },
         ]);
       }
     } finally {
+      clearTimeout(slowTimer);
+      setSlowWait(false);
       abortRef.current = null;
       setLoading(false);
       setMathWorking(false);
@@ -495,12 +480,17 @@ export default function Home() {
   }
 
   function sendMessage(text: string) {
-    if (!text || busy) return;
+    if (!text || busy || queued) return;
     const studentMessage: Message = { id: newId(), sender: "student", text };
     const withStudent = [...messages, studentMessage];
     setMessages(withStudent);
     setInput("");
     nearBottomRef.current = true;
+    if (!navigator.onLine) {
+      // Offline: park it as a queued bubble; the reconnect effect sends it.
+      setQueued({ id: studentMessage.id, text });
+      return;
+    }
     void runTurn(text, withStudent);
   }
 
@@ -747,6 +737,21 @@ export default function Home() {
                       ) : (
                         message.text
                       )}
+                      {queued?.id === message.id && (
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          className="mr-2 inline h-4 w-4 align-middle opacity-80"
+                          aria-hidden="true"
+                        >
+                          <circle cx="12" cy="12" r="9" />
+                          <path d="M12 7v5l3 2" />
+                        </svg>
+                      )}
                     </p>
                     {message.checkQuestion && (
                       <p className="mt-2.5 border-t border-neutral-300/80 pt-2.5 font-semibold leading-loose text-blue-700 dark:border-neutral-600 dark:text-blue-300">
@@ -892,17 +897,14 @@ export default function Home() {
                     dir="rtl"
                     className="rounded-2xl rounded-bl-md bg-neutral-100 px-4 py-2.5 ring-1 ring-neutral-200/70 dark:bg-neutral-800 dark:ring-neutral-700/60"
                   >
-                    {mathWorking ? (
-                      <span className="flex items-center gap-2 text-base text-neutral-600 dark:text-neutral-300">
-                        <TypingDots />
-                        اچھا سوال ہے، ذرا سوچ کر بتاتا ہوں…
-                      </span>
-                    ) : (
-                      <span className="flex items-center gap-2 text-base text-neutral-600 dark:text-neutral-300">
-                        <TypingDots />
-                        ذرا سوچنے دو…
-                      </span>
-                    )}
+                    <span className="flex items-center gap-2 text-base text-neutral-600 dark:text-neutral-300">
+                      <TypingDots />
+                      {slowWait
+                        ? SLOW_MESSAGE
+                        : mathWorking
+                          ? "اچھا سوال ہے، ذرا سوچ کر بتاتا ہوں…"
+                          : "ذرا سوچنے دو…"}
+                    </span>
                   </div>
                 </div>
               )}

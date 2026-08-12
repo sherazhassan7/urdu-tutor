@@ -11,6 +11,7 @@ import {
 } from "@/lib/schema";
 import { verifyResponse } from "@/lib/verify";
 import { logInteraction } from "@/lib/supabase";
+import { followUpsFor } from "@/lib/followups";
 import { scanDisplay } from "@/lib/streamDisplay";
 
 // Read once per server instance, not per request — this block plus the
@@ -270,6 +271,22 @@ function logMathTurn(entry: {
   );
 }
 
+// The client's follow-up chips are a curated map keyed by concept_tag —
+// but the model invents tags at runtime, so unmapped tags would otherwise
+// be an absence nobody notices. One line per gap makes them show up in the
+// logs the study already collects.
+function logFollowupGap(conceptTag: string) {
+  if (!conceptTag || conceptTag.startsWith("meta.")) return;
+  if (followUpsFor(conceptTag).length > 0) return;
+  console.log(
+    "FOLLOWUP_GAP " +
+      JSON.stringify({
+        timestamp: new Date().toISOString(),
+        concept_tag: conceptTag,
+      }),
+  );
+}
+
 // Double schema failure: the student must never see an error status. Own the
 // mistake in the tutor's voice and invite a rephrase.
 function schemaFallbackResponse(): TutorResponse {
@@ -334,6 +351,7 @@ export async function POST(request: Request) {
           const canned = CANNED_FIRST_TURN.get(normalizeQuestion(message));
           if (canned) {
             const cannedMath = (canned as MathResponse).math;
+            logFollowupGap(canned.concept_tag);
             const interactionId = await logInteraction({
               sessionId,
               studentInput: message,
@@ -481,6 +499,7 @@ export async function POST(request: Request) {
         }
 
         const mathPresent = Boolean((data as MathResponse).math);
+        logFollowupGap(data.concept_tag);
         const interactionId = await logInteraction({
           sessionId,
           studentInput: message,
