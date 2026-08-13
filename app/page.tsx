@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 // `import type` is erased at build time — zod stays out of the client bundle.
 import type { TutorResponse } from "@/lib/schema";
 import BidiText from "./BidiText";
 import DiagramPanel from "@/components/DiagramPanel";
 import Quiz, { QUIZ_CHAPTER } from "./Quiz";
 import TopicBrowser from "@/components/TopicBrowser";
+import LearnedView from "@/components/LearnedView";
+import { recordLearned } from "@/lib/learned";
 import { followUpsFor } from "@/lib/followups";
 
 type Message = {
@@ -157,6 +159,10 @@ export default function Home() {
   const [quizPhase, setQuizPhase] = useState<"pre" | "post" | null>(null);
   const [showWelcome, setShowWelcome] = useState(false);
   const [showTopics, setShowTopics] = useState(false);
+  const [showLearned, setShowLearned] = useState(false);
+  // Tap-and-hold gloss popover: term + gloss extracted from the tutor's own
+  // prose, positioned near the pressed term.
+  const [gloss, setGloss] = useState<{ term: string; text: string; x: number; y: number } | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [pinnedDiagram, setPinnedDiagram] = useState<{
     id: string;
@@ -190,6 +196,54 @@ export default function Home() {
   // must not yank someone who scrolled up to re-read. The jump button covers
   // the rest.
   const nearBottomRef = useRef(true);
+
+  // Tap-and-hold glosses: the gloss text is never stored anywhere — it
+  // appears once, inline, in the tutor's own prose ("energy ملتی ہے، یعنی
+  // طاقت"). Extract every «<English term> … ، یعنی <gloss>» pair from the
+  // conversation at render time, so a long-press on a term later in the
+  // chat replays the tutor's own words. Covers only terms actually glossed
+  // in THIS conversation with the یعنی pattern — by design (no unreviewed
+  // glossary is ever shown).
+  const glossary = useMemo(() => {
+    const map = new Map<string, string>();
+    const PATTERN = /([A-Za-z][A-Za-z ]*[A-Za-z]|[A-Za-z])[^۔\n]{0,40}?، یعنی ([^،۔\n]{1,60})/g;
+    for (const m of messages) {
+      if (m.sender !== "tutor" || !m.text) continue;
+      for (const hit of m.text.matchAll(PATTERN)) {
+        const term = hit[1].trim().toLowerCase();
+        if (!map.has(term)) map.set(term, hit[2].trim());
+      }
+    }
+    return map;
+  }, [messages]);
+
+  const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function handlePressStart(e: React.PointerEvent) {
+    const target = (e.target as HTMLElement).closest?.(".ltn");
+    if (!target) return;
+    const term = (target.textContent ?? "").trim().toLowerCase();
+    const text = glossary.get(term);
+    if (!text) return;
+    const host = scrollRef.current;
+    const rect = target.getBoundingClientRect();
+    const hostRect = host?.getBoundingClientRect();
+    pressTimer.current = setTimeout(() => {
+      setGloss({
+        term: target.textContent ?? "",
+        text,
+        x: rect.left + rect.width / 2 - (hostRect?.left ?? 0),
+        y: rect.top - (hostRect?.top ?? 0) + (host?.scrollTop ?? 0),
+      });
+    }, 450);
+  }
+
+  function handlePressEnd() {
+    if (pressTimer.current) {
+      clearTimeout(pressTimer.current);
+      pressTimer.current = null;
+    }
+  }
 
   function updateScrollState() {
     const el = scrollRef.current;
@@ -382,6 +436,7 @@ export default function Home() {
     let streamed = "";
     const applyFinal = (data: TutorResponse, interactionId?: string) => {
       lastConceptTag.current = data.concept_tag;
+      recordLearned(data.concept_tag);
       setFollowUps(followUpsFor(data.concept_tag));
       // Update the pinned panel only when this turn names a diagram. On a
       // follow-up with an empty diagram_id the previous diagram stays pinned.
@@ -601,6 +656,10 @@ export default function Home() {
 
   // First-run welcome — what this is, in a 12-year-old's terms, before any
   // conversation. Urdu copy pending native review (proposal A rendered).
+  if (showLearned) {
+    return <LearnedView onClose={() => setShowLearned(false)} />;
+  }
+
   if (showTopics) {
     return (
       <TopicBrowser
@@ -738,6 +797,16 @@ export default function Home() {
                   type="button"
                   onClick={() => {
                     setMenuOpen(false);
+                    setShowLearned(true);
+                  }}
+                  className="flex h-11 w-full items-center px-4 text-sm font-medium text-[var(--ui-ink)] active:bg-[var(--ui-paper)]"
+                >
+                  میں نے کیا سیکھا
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
                     setShowWelcome(true);
                   }}
                   className="flex h-11 w-full items-center px-4 text-sm font-medium text-[var(--ui-ink)] active:bg-[var(--ui-paper)]"
@@ -770,7 +839,17 @@ export default function Home() {
         <div className="relative min-h-0 flex-1">
           <div
             ref={scrollRef}
-            onScroll={updateScrollState}
+            onScroll={() => {
+              updateScrollState();
+              if (gloss) setGloss(null);
+            }}
+            onPointerDown={handlePressStart}
+            onPointerUp={handlePressEnd}
+            onPointerCancel={handlePressEnd}
+            onPointerMove={handlePressEnd}
+            onContextMenu={(e) => {
+              if ((e.target as HTMLElement).closest?.(".ltn")) e.preventDefault();
+            }}
             className={`h-full overflow-y-auto overscroll-contain p-4 ${textSize}`}
           >
             <div className="flex flex-col gap-3">
@@ -989,6 +1068,25 @@ export default function Home() {
               )}
             </div>
           </div>
+
+          {gloss && (
+            <button
+              type="button"
+              dir="rtl"
+              onClick={() => setGloss(null)}
+              className="absolute z-10 max-w-[80%] -translate-x-1/2 rounded-xl border border-[var(--ui-line)] bg-[var(--ui-page)] px-4 py-2 text-sm leading-loose text-[var(--ui-ink)] shadow-lg"
+              style={{
+                left: gloss.x,
+                top: Math.max(4, gloss.y - (scrollRef.current?.scrollTop ?? 0) - 56),
+              }}
+            >
+              <span dir="ltr" className="font-semibold text-[var(--ui-accent-ink)]">
+                {gloss.term}
+              </span>
+              {" — "}
+              {gloss.text}
+            </button>
+          )}
 
           {showJump && (
             <button

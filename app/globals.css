@@ -122,9 +122,7 @@ body {
 /*
  * Staged tutor responses: each \n\n block renders as its own .para. The
  * 14px inter-stage gap is the one designed off-scale constant (approved) —
- * distinct steps without the airiness of a full blank line. The closing
- * «یاد رکھ…» line gets the same quiet tint as maths chips (variant (a),
- * pending the reduced-treatment decision) — a handle, not a climax.
+ * distinct steps without the airiness of a full blank line.
  */
 .para {
   direction: rtl;
@@ -323,4 +321,11 @@ body {
   stroke: var(--dg-highlight) !important;
   stroke-width: 3.5 !important;
   stroke-dasharray: none !important;
+}
+
+/* Long-pressable terms: suppress the OS text-selection callout that would
+ * otherwise hijack tap-and-hold. The copy button covers copying. */
+.ltn {
+  -webkit-touch-callout: none;
+  user-select: none;
 }
