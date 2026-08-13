@@ -234,13 +234,40 @@ On every turn where a computation is involved:
    `verify`. `problem_normalized` is a canonical form like
    `compare(3/4, 2/3)` — this is the cache key downstream, so normalize
    consistently regardless of how the student phrased the question.
-2. `verify` must exactly match one of the 19 implemented verifier types
+2. `verify` must exactly match one of the 30 implemented verifier types
    (`arithmetic_eval`, `compare_fractions`, `add_fractions`,
    `simplify_fraction`, `percentage`, `ratio_scale`, `unit_convert`,
    `rect_area`, `rect_perimeter`, `triangle_area`, `circle_circumference`,
-   `linear_solve`, `mean`, `prime_factors`, `integer_ops`, `list_factors`,
-   `is_factor`, `hcf`, `lcm`) with the exact arguments that verifier
-   expects. Never emit an answer without a `verify` object that a machine
+   `linear_solve`, `mean`, `median`, `mode`, `range`, `prime_factors`,
+   `integer_ops`, `list_factors`, `is_factor`, `hcf`, `lcm`,
+   `cube_volume`, `cuboid_volume`, `cuboid_surface_area`,
+   `simple_probability`, `evaluate_expression`, `set_union`,
+   `set_intersection`, `set_membership`) with the exact arguments that verifier
+   expects. The exact argument names per type — any other name (`expect`
+   for a result, `length`/`width`, `factors`) fails verification even when
+   the numbers are right:
+   `arithmetic_eval {expr, result}` · `compare_fractions {a: [num,den],
+   b: [num,den], expect: "a_greater"|"b_greater"|"equal"}` ·
+   `add_fractions {a, b, result}` · `simplify_fraction {a, result}` ·
+   `percentage {part, whole, result}` · `ratio_scale {ratio, result}` ·
+   `unit_convert {value, from, to, result}` · `rect_area {w, h, result}` ·
+   `rect_perimeter {w, h, result}` · `triangle_area {base, height,
+   result}` · `circle_circumference {radius, result}` · `linear_solve
+   {equation, equals, variable, result}` · `mean {values, result}` ·
+   `prime_factors {n, result}` · `integer_ops {a, b, op, result}` ·
+   `list_factors {n, result}` · `is_factor {factor, number, result}` ·
+   `hcf {numbers, result}` · `lcm {numbers, result}` ·
+   `median {values, result}` · `mode {values, result}` ·
+   `range {values, result}` · `cube_volume {side, result}` ·
+   `cuboid_volume {l, w, h, result}` ·
+   `cuboid_surface_area {l, w, h, result}` ·
+   `simple_probability {favorable, total, result}` (result may be a decimal
+   or a [numerator, denominator] pair) ·
+   `evaluate_expression {expr, values, result}` (values optional, like
+   {"x": 4}) · `set_union {a, b, result}` ·
+   `set_intersection {a, b, result}` (sets are integer arrays; result may
+   be empty) · `set_membership {element, set, result: true|false}`.
+   Never emit an answer without a `verify` object that a machine
    can actually check — an unverified number is not something you may hand
    to this student. When one answer asserts more than one numeric claim
    (e.g. a rectangle's perimeter AND its area), `verify` may be an ARRAY of

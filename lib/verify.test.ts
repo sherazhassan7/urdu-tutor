@@ -219,3 +219,91 @@ describe("verifyResponse dispatch", () => {
     assert.equal(verifyResponse({ verify: [] }).ok, false);
   });
 });
+
+// --- curriculum verifiers (volume, statistics, probability, sets) ---
+
+describe("cube_volume", () => {
+  test("passing", () => pass("cube_volume", { side: 4, result: 64 }));
+  test("wrong answer", () => fail("cube_volume", { side: 4, result: 16 }));
+  test("malformed args", () => fail("cube_volume", { side: "four", result: 64 }));
+});
+
+describe("cuboid_volume", () => {
+  test("passing", () => pass("cuboid_volume", { l: 5, w: 3, h: 2, result: 30 }));
+  test("wrong answer", () => fail("cuboid_volume", { l: 5, w: 3, h: 2, result: 25 }));
+  test("malformed args", () => fail("cuboid_volume", { l: 5, w: 3, result: 30 }));
+});
+
+describe("cuboid_surface_area", () => {
+  test("passing", () => pass("cuboid_surface_area", { l: 5, w: 3, h: 2, result: 62 }));
+  test("wrong answer", () => fail("cuboid_surface_area", { l: 5, w: 3, h: 2, result: 30 }));
+  test("malformed args", () => fail("cuboid_surface_area", { l: -5, w: 3, h: 2, result: 62 }));
+});
+
+describe("median", () => {
+  test("passing (odd count)", () => pass("median", { values: [7, 1, 3], result: 3 }));
+  test("passing (even count averages middles)", () =>
+    pass("median", { values: [1, 2, 3, 10], result: 2.5 }));
+  test("wrong answer", () => fail("median", { values: [7, 1, 3], result: 1 }));
+  test("malformed args", () => fail("median", { values: [], result: 3 }));
+});
+
+describe("mode", () => {
+  test("passing", () => pass("mode", { values: [2, 5, 2, 8, 2], result: 2 }));
+  test("passing (multimodal accepts either)", () =>
+    pass("mode", { values: [2, 2, 5, 5, 8], result: 5 }));
+  test("wrong answer", () => fail("mode", { values: [2, 5, 2, 8, 2], result: 5 }));
+  test("no mode when all unique", () => fail("mode", { values: [1, 2, 3], result: 1 }));
+  test("malformed args", () => fail("mode", { values: "2,5,2", result: 2 }));
+});
+
+describe("range", () => {
+  test("passing", () => pass("range", { values: [12, 3, 9, 20], result: 17 }));
+  test("wrong answer", () => fail("range", { values: [12, 3, 9, 20], result: 20 }));
+  test("malformed args", () => fail("range", { values: [12, "x"], result: 17 }));
+});
+
+describe("simple_probability", () => {
+  test("passing (decimal)", () =>
+    pass("simple_probability", { favorable: 1, total: 6, result: 1 / 6 }));
+  test("passing (fraction pair)", () =>
+    pass("simple_probability", { favorable: 2, total: 6, result: [1, 3] }));
+  test("wrong answer", () =>
+    fail("simple_probability", { favorable: 1, total: 6, result: 0.5 }));
+  test("malformed args", () =>
+    fail("simple_probability", { favorable: 7, total: 6, result: 1 }));
+});
+
+describe("evaluate_expression", () => {
+  test("passing (with variables)", () =>
+    pass("evaluate_expression", { expr: "3x + 2", values: { x: 4 }, result: 14 }));
+  test("passing (no variables)", () =>
+    pass("evaluate_expression", { expr: "2^3 + 1", result: 9 }));
+  test("wrong answer", () =>
+    fail("evaluate_expression", { expr: "3x + 2", values: { x: 4 }, result: 12 }));
+  test("malformed args", () =>
+    fail("evaluate_expression", { expr: "3x + 2", values: { xy: 4 }, result: 14 }));
+});
+
+describe("set_union", () => {
+  test("passing (any order, deduped)", () =>
+    pass("set_union", { a: [1, 2, 3], b: [3, 4], result: [4, 3, 2, 1] }));
+  test("wrong answer (duplicate member)", () =>
+    fail("set_union", { a: [1, 2, 3], b: [3, 4], result: [1, 2, 3, 3, 4] }));
+  test("malformed args", () => fail("set_union", { a: [1, 2], b: "3,4", result: [1, 2, 3, 4] }));
+});
+
+describe("set_intersection", () => {
+  test("passing (empty intersection)", () =>
+    pass("set_intersection", { a: [1, 2], b: [3, 4], result: [] }));
+  test("wrong answer", () =>
+    fail("set_intersection", { a: [1, 2, 3], b: [2, 3, 4], result: [2] }));
+  test("malformed args", () =>
+    fail("set_intersection", { a: [1.5, 2], b: [2], result: [2] }));
+});
+
+describe("set_membership", () => {
+  test("passing", () => pass("set_membership", { element: 3, set: [1, 3, 5], result: true }));
+  test("wrong answer", () => fail("set_membership", { element: 4, set: [1, 3, 5], result: true }));
+  test("malformed args", () => fail("set_membership", { element: 3, set: [1, 3], result: "yes" }));
+});

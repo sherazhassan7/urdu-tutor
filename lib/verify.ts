@@ -533,6 +533,185 @@ function integerOps(args: VerifyArgs): VerifyResult {
 // Dispatch
 // ---------------------------------------------------------------------------
 
+
+// ---------------------------------------------------------------------------
+// Curriculum verifiers (data/curriculum-g6-maths.json "verifier_needed"):
+// volume/surface area, statistics, probability, expression evaluation, sets.
+// Same contract as every verifier above: validate own arguments, ok:false on
+// malformed input (never throw), integer arithmetic where exact.
+// ---------------------------------------------------------------------------
+
+function cubeVolume(args: VerifyArgs): VerifyResult {
+  const { side, result } = args;
+  if (!isFiniteNumber(side) || side < 0 || !isFiniteNumber(result)) {
+    return { ok: false, detail: "side and result must be finite numbers, side >= 0" };
+  }
+  const expected = side * side * side;
+  if (withinTolerance(expected, result)) return { ok: true };
+  return { ok: false, detail: `expected ${expected}, model said ${result}` };
+}
+
+function cuboidVolume(args: VerifyArgs): VerifyResult {
+  const { l, w, h, result } = args;
+  if (![l, w, h, result].every(isFiniteNumber) || (l as number) < 0 || (w as number) < 0 || (h as number) < 0) {
+    return { ok: false, detail: "l, w, h and result must be finite numbers, dimensions >= 0" };
+  }
+  const expected = (l as number) * (w as number) * (h as number);
+  if (withinTolerance(expected, result as number)) return { ok: true };
+  return { ok: false, detail: `expected ${expected}, model said ${result}` };
+}
+
+function cuboidSurfaceArea(args: VerifyArgs): VerifyResult {
+  const { l, w, h, result } = args;
+  if (![l, w, h, result].every(isFiniteNumber) || (l as number) < 0 || (w as number) < 0 || (h as number) < 0) {
+    return { ok: false, detail: "l, w, h and result must be finite numbers, dimensions >= 0" };
+  }
+  const L = l as number, W = w as number, H = h as number;
+  const expected = 2 * (L * W + L * H + W * H);
+  if (withinTolerance(expected, result as number)) return { ok: true };
+  return { ok: false, detail: `expected ${expected}, model said ${result}` };
+}
+
+function median(args: VerifyArgs): VerifyResult {
+  const { values, result } = args;
+  if (!isNonEmptyNumberArray(values) || !isFiniteNumber(result)) {
+    return { ok: false, detail: "values must be a non-empty number array, result a finite number" };
+  }
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  const expected =
+    sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  if (withinTolerance(expected, result)) return { ok: true };
+  return { ok: false, detail: `expected ${expected}, model said ${result}` };
+}
+
+function mode(args: VerifyArgs): VerifyResult {
+  const { values, result } = args;
+  if (!isNonEmptyNumberArray(values) || !isFiniteNumber(result)) {
+    return { ok: false, detail: "values must be a non-empty number array, result a finite number" };
+  }
+  const freq = new Map<number, number>();
+  for (const v of values) freq.set(v, (freq.get(v) ?? 0) + 1);
+  const max = Math.max(...freq.values());
+  if (max === 1) {
+    return { ok: false, detail: "no mode: every value occurs once" };
+  }
+  // Multimodal data: any value at the maximum frequency is a correct mode.
+  if (freq.get(result) === max) return { ok: true };
+  const modes = [...freq.entries()].filter(([, c]) => c === max).map(([v]) => v);
+  return { ok: false, detail: `expected one of [${modes.join(",")}], model said ${result}` };
+}
+
+function range_(args: VerifyArgs): VerifyResult {
+  const { values, result } = args;
+  if (!isNonEmptyNumberArray(values) || !isFiniteNumber(result)) {
+    return { ok: false, detail: "values must be a non-empty number array, result a finite number" };
+  }
+  const expected = Math.max(...values) - Math.min(...values);
+  if (withinTolerance(expected, result)) return { ok: true };
+  return { ok: false, detail: `expected ${expected}, model said ${result}` };
+}
+
+function simpleProbability(args: VerifyArgs): VerifyResult {
+  const { favorable, total, result } = args;
+  if (!isInteger(favorable) || !isInteger(total) || total <= 0 || favorable < 0 || favorable > total) {
+    return { ok: false, detail: "favorable/total must be integers with 0 <= favorable <= total, total > 0" };
+  }
+  // Accept the probability as a decimal OR as a [numerator, denominator]
+  // fraction — Grade 6 answers use both forms.
+  if (isFractionTuple(result)) {
+    const [n, d] = result;
+    if (d <= 0) return { ok: false, detail: "fraction denominator must be positive" };
+    // Exact cross-multiplication: n/d === favorable/total.
+    if (n * total === d * favorable) return { ok: true };
+    return { ok: false, detail: `expected ${favorable}/${total}, model said ${n}/${d}` };
+  }
+  if (isFiniteNumber(result)) {
+    const expected = favorable / total;
+    if (withinTolerance(expected, result)) return { ok: true };
+    return { ok: false, detail: `expected ${expected}, model said ${result}` };
+  }
+  return { ok: false, detail: "result must be a number or a [numerator, denominator] pair" };
+}
+
+function evaluateExpression(args: VerifyArgs): VerifyResult {
+  const { expr, values, result } = args;
+  if (typeof expr !== "string" || expr.trim() === "" || expr.length > 200) {
+    return { ok: false, detail: "expr must be a non-empty string (max 200 chars)" };
+  }
+  if (!isFiniteNumber(result)) {
+    return { ok: false, detail: "result must be a finite number" };
+  }
+  let scope: Record<string, number> | undefined;
+  if (values !== undefined) {
+    if (typeof values !== "object" || values === null || Array.isArray(values)) {
+      return { ok: false, detail: "values must be an object of variable -> number" };
+    }
+    scope = {};
+    for (const [k, v] of Object.entries(values)) {
+      if (!/^[a-zA-Z]$/.test(k) || !isFiniteNumber(v)) {
+        return { ok: false, detail: "values keys must be single letters with finite number values" };
+      }
+      scope[k] = v;
+    }
+  }
+  const value = safeEvaluate(expr, scope);
+  if (value === null) {
+    return { ok: false, detail: `could not evaluate expression: ${expr}` };
+  }
+  if (withinTolerance(value, result)) return { ok: true };
+  return { ok: false, detail: `expected ${value}, model said ${result}` };
+}
+
+// Sets are integer arrays (Grade 6 sets of numbers). Inputs a/b may not be
+// empty (a Grade 6 problem always states members); results MAY be empty
+// (an intersection can be). Duplicates in the model's answer are rejected —
+// a set has no repeated members.
+function isIntArrayMaybeEmpty(x: unknown): x is number[] {
+  return Array.isArray(x) && x.every(isInteger);
+}
+
+function sortedUnique(xs: number[]): number[] {
+  return [...new Set(xs)].sort((a, b) => a - b);
+}
+
+function sameSet(expected: number[], result: number[]): boolean {
+  if (new Set(result).size !== result.length) return false; // duplicates
+  const r = [...result].sort((a, b) => a - b);
+  return expected.length === r.length && expected.every((v, i) => v === r[i]);
+}
+
+function setUnion(args: VerifyArgs): VerifyResult {
+  const { a, b, result } = args;
+  if (!isIntArray(a) || !isIntArray(b) || !isIntArrayMaybeEmpty(result)) {
+    return { ok: false, detail: "a and b must be non-empty integer arrays, result an integer array" };
+  }
+  const expected = sortedUnique([...a, ...b]);
+  if (sameSet(expected, result)) return { ok: true };
+  return { ok: false, detail: `expected {${expected.join(",")}}, model said {${(result as number[]).join(",")}}` };
+}
+
+function setIntersection(args: VerifyArgs): VerifyResult {
+  const { a, b, result } = args;
+  if (!isIntArray(a) || !isIntArray(b) || !isIntArrayMaybeEmpty(result)) {
+    return { ok: false, detail: "a and b must be non-empty integer arrays, result an integer array" };
+  }
+  const bSet = new Set(b);
+  const expected = sortedUnique(a.filter((v) => bSet.has(v)));
+  if (sameSet(expected, result)) return { ok: true };
+  return { ok: false, detail: `expected {${expected.join(",")}}, model said {${(result as number[]).join(",")}}` };
+}
+
+function setMembership(args: VerifyArgs): VerifyResult {
+  const { element, set, result } = args;
+  if (!isInteger(element) || !isIntArray(set) || !isBoolean(result)) {
+    return { ok: false, detail: "element must be an integer, set a non-empty integer array, result a boolean" };
+  }
+  const actual = set.includes(element);
+  if (actual === result) return { ok: true };
+  return { ok: false, detail: `${element} ${actual ? "IS" : "is NOT"} in the set, model said ${result}` };
+}
+
 export const verifiers: Record<string, (args: VerifyArgs) => VerifyResult> = {
   arithmetic_eval: arithmeticEval,
   compare_fractions: compareFractions,
@@ -553,6 +732,17 @@ export const verifiers: Record<string, (args: VerifyArgs) => VerifyResult> = {
   hcf,
   lcm,
   integer_ops: integerOps,
+  cube_volume: cubeVolume,
+  cuboid_volume: cuboidVolume,
+  cuboid_surface_area: cuboidSurfaceArea,
+  median,
+  mode,
+  range: range_,
+  simple_probability: simpleProbability,
+  evaluate_expression: evaluateExpression,
+  set_union: setUnion,
+  set_intersection: setIntersection,
+  set_membership: setMembership,
 };
 
 // Runs one claim. Unknown type -> ok:false (with no detail, matching the

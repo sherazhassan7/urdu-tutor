@@ -43,6 +43,17 @@ const VerifierTypeSchema = z.enum([
   "hcf",
   "lcm",
   "integer_ops",
+  "cube_volume",
+  "cuboid_volume",
+  "cuboid_surface_area",
+  "median",
+  "mode",
+  "range",
+  "simple_probability",
+  "evaluate_expression",
+  "set_union",
+  "set_intersection",
+  "set_membership",
 ]);
 
 const MathStepSchema = z.object({
