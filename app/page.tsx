@@ -6,6 +6,7 @@ import type { TutorResponse } from "@/lib/schema";
 import BidiText from "./BidiText";
 import DiagramPanel from "@/components/DiagramPanel";
 import Quiz, { QUIZ_CHAPTER } from "./Quiz";
+import TopicBrowser from "@/components/TopicBrowser";
 import { followUpsFor } from "@/lib/followups";
 
 type Message = {
@@ -155,6 +156,7 @@ export default function Home() {
   const [audioLoadingId, setAudioLoadingId] = useState<string | null>(null);
   const [quizPhase, setQuizPhase] = useState<"pre" | "post" | null>(null);
   const [showWelcome, setShowWelcome] = useState(false);
+  const [showTopics, setShowTopics] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [pinnedDiagram, setPinnedDiagram] = useState<{
     id: string;
@@ -567,6 +569,18 @@ export default function Home() {
 
   // First-run welcome — what this is, in a 12-year-old's terms, before any
   // conversation. Urdu copy pending native review (proposal A rendered).
+  if (showTopics) {
+    return (
+      <TopicBrowser
+        onClose={() => setShowTopics(false)}
+        onPick={(ask) => {
+          setShowTopics(false);
+          sendMessage(ask);
+        }}
+      />
+    );
+  }
+
   if (showWelcome) {
     return (
       <div className="flex h-dvh items-center justify-center bg-neutral-100 p-4 dark:bg-neutral-900">
@@ -677,6 +691,16 @@ export default function Home() {
                   className="flex h-11 w-full items-center px-4 text-sm font-medium text-neutral-800 active:bg-neutral-100 dark:text-neutral-200 dark:active:bg-neutral-800"
                 >
                   کوئز
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setShowTopics(true);
+                  }}
+                  className="flex h-11 w-full items-center px-4 text-sm font-medium text-neutral-800 active:bg-neutral-100 dark:text-neutral-200 dark:active:bg-neutral-800"
+                >
+                  سب topics
                 </button>
                 <button
                   type="button"
@@ -873,6 +897,14 @@ export default function Home() {
                       {q}
                     </button>
                   ))}
+                  <button
+                    type="button"
+                    dir="rtl"
+                    onClick={() => setShowTopics(true)}
+                    className="min-h-11 rounded-xl px-4 py-2.5 text-sm font-medium text-blue-700 active:bg-blue-50 dark:text-blue-300 dark:active:bg-blue-950/40"
+                  >
+                    سب topics دیکھو ←
+                  </button>
                 </div>
               )}
 
