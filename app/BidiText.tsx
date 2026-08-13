@@ -42,23 +42,45 @@ export function detectExpressions(text: string): string[] {
   return found;
 }
 
+// Bare Latin word runs (photosynthesis, cell wall…) inside Urdu prose get a
+// .ltn span: same baseline technique as .math (inline + isolate) plus the
+// optical-size correction with a 15px floor — Nastaliq renders small for its
+// em size, so full-size Latin shouts; but these are exam vocabulary, so they
+// never shrink below legible. Runs may include internal spaces ("cell wall").
+const LATIN_RUN = /[A-Za-z][A-Za-z ]*[A-Za-z]|[A-Za-z]/g;
+
+function pushWithLatin(nodes: ReactNode[], text: string, keyOf: () => number) {
+  let last = 0;
+  for (const m of text.matchAll(LATIN_RUN)) {
+    if (m.index > last) nodes.push(text.slice(last, m.index));
+    nodes.push(
+      <span key={keyOf()} className="ltn">
+        {m[0]}
+      </span>,
+    );
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) nodes.push(text.slice(last));
+}
+
 export function renderWithBidiIsolation(text: string): ReactNode[] {
   const nodes: ReactNode[] = [];
   let last = 0;
   let key = 0;
+  const keyOf = () => key++;
   for (const match of text.matchAll(CANDIDATE)) {
     const trimmed = match[0].replace(/[ \t]+$/, "");
     if (!isExpression(trimmed)) continue;
     const start = match.index;
-    if (start > last) nodes.push(text.slice(last, start));
+    if (start > last) pushWithLatin(nodes, text.slice(last, start), keyOf);
     nodes.push(
-      <span key={key++} dir="ltr" className="math">
+      <span key={keyOf()} dir="ltr" className="math">
         {trimmed}
       </span>,
     );
     last = start + trimmed.length;
   }
-  if (last < text.length) nodes.push(text.slice(last));
+  if (last < text.length) pushWithLatin(nodes, text.slice(last), keyOf);
   return nodes;
 }
 

@@ -132,7 +132,7 @@ function TypingDots() {
       {[0, 1, 2].map((i) => (
         <span
           key={i}
-          className="h-2 w-2 animate-bounce rounded-full bg-neutral-400 dark:bg-neutral-500"
+          className="h-2 w-2 animate-bounce rounded-full bg-[var(--ui-ink-2)]"
           style={{ animationDelay: `${i * 150}ms` }}
         />
       ))}
@@ -583,31 +583,31 @@ export default function Home() {
 
   if (showWelcome) {
     return (
-      <div className="flex h-dvh items-center justify-center bg-neutral-100 p-4 dark:bg-neutral-900">
+      <div className="flex h-dvh items-center justify-center bg-[var(--ui-page-dim)] p-4">
         <div
           dir="rtl"
-          className="w-full max-w-md rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-neutral-200 dark:bg-neutral-950 dark:ring-neutral-800"
+          className="w-full max-w-md rounded-2xl bg-[var(--ui-page)] p-6 text-center shadow-sm ring-1 ring-[var(--ui-line)]"
         >
           <div
-            className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 text-3xl font-bold text-white"
+            className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--ui-accent)] text-3xl font-bold text-white"
             aria-hidden="true"
           >
             اُ
           </div>
-          <h1 className="mb-3 text-2xl font-bold text-neutral-900 dark:text-neutral-50">
+          <h1 className="mb-3 text-2xl font-bold text-[var(--ui-ink)]">
             اردو ٹیوٹر
           </h1>
-          <p className="mb-2 leading-loose text-neutral-700 dark:text-neutral-300">
+          <p className="mb-2 leading-loose text-[var(--ui-ink)]">
             سائنس یا maths میں کچھ سمجھ نہ آئے تو یہاں پوچھ لو۔ یہ ٹیوٹر تمہاری
             کتاب کے حساب سے سمجھاتا ہے۔
           </p>
-          <p className="mb-6 leading-loose text-neutral-700 dark:text-neutral-300">
+          <p className="mb-6 leading-loose text-[var(--ui-ink)]">
             لکھو جیسے چاہو — Roman Urdu یا اردو، دونوں چلتے ہیں۔
           </p>
           <button
             type="button"
             onClick={dismissWelcome}
-            className="h-12 w-full rounded-full bg-blue-600 text-base font-semibold text-white active:bg-blue-700"
+            className="h-12 w-full rounded-full bg-[var(--ui-accent)] text-base font-semibold text-white active:opacity-90"
           >
             چلو شروع کرتے ہیں
           </button>
@@ -620,19 +620,19 @@ export default function Home() {
   const textSize = TEXT_SIZES[fontStep];
 
   return (
-    <div className="flex h-dvh justify-center bg-neutral-100 dark:bg-neutral-900">
+    <div className="flex h-dvh justify-center bg-[var(--ui-page-dim)]">
       {/* Phone-width column on mobile; wider, bordered column on desktop so
           the layout doesn't look stranded — mobile stays the primary target. */}
-      <div className="flex h-full w-full max-w-md flex-col bg-white dark:bg-neutral-950 md:max-w-xl md:border-x md:border-neutral-200 md:shadow-sm lg:max-w-2xl dark:md:border-neutral-800">
-        <header className="relative z-20 shrink-0 border-b border-neutral-200 px-4 py-3 text-center dark:border-neutral-800">
-          <h1 className="text-lg font-semibold text-neutral-900 dark:text-neutral-50">
+      <div className="flex h-full w-full max-w-md flex-col bg-[var(--ui-page)] min-[28rem]:border-x min-[28rem]:border-[var(--ui-line)] min-[28rem]:shadow-sm md:max-w-xl lg:max-w-2xl">
+        <header className="relative z-20 shrink-0 border-b border-[var(--ui-line)] px-4 py-3 text-center">
+          <h1 className="text-lg font-semibold text-[var(--ui-ink)]">
             اردو ٹیوٹر
           </h1>
           <div className="absolute inset-y-0 left-2 my-auto flex items-center">
             <button
               type="button"
               onClick={newChat}
-              className="flex h-11 items-center rounded-full px-3 text-sm font-medium text-blue-600 dark:text-blue-400"
+              className="flex h-11 items-center rounded-full px-3 text-sm font-medium text-[var(--ui-accent-ink)]"
             >
               نئی بات
             </button>
@@ -640,7 +640,7 @@ export default function Home() {
               type="button"
               onClick={cycleFontSize}
               aria-label="حروف کا سائز"
-              className="flex h-11 w-11 items-end justify-center gap-0.5 rounded-full pb-2.5 text-neutral-600 dark:text-neutral-300"
+              className="flex h-11 w-11 items-end justify-center gap-0.5 rounded-full pb-2.5 text-[var(--ui-ink-2)]"
             >
               <span className="text-xs leading-none" aria-hidden="true">ا</span>
               <span
@@ -656,7 +656,7 @@ export default function Home() {
             onClick={() => setMenuOpen((o) => !o)}
             aria-label="مینیو"
             aria-expanded={menuOpen}
-            className="absolute inset-y-0 right-2 my-auto flex h-11 w-11 items-center justify-center rounded-full text-neutral-600 dark:text-neutral-300"
+            className="absolute inset-y-0 right-2 my-auto flex h-11 w-11 items-center justify-center rounded-full text-[var(--ui-ink-2)]"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -680,7 +680,7 @@ export default function Home() {
               />
               <div
                 dir="rtl"
-                className="absolute right-2 top-full z-20 mt-1 w-44 rounded-xl border border-neutral-200 bg-white py-1 text-right shadow-lg dark:border-neutral-700 dark:bg-neutral-900"
+                className="absolute right-2 top-full z-20 mt-1 w-44 rounded-xl border border-[var(--ui-line)] bg-[var(--ui-page)] py-1 text-right shadow-lg"
               >
                 <button
                   type="button"
@@ -688,7 +688,7 @@ export default function Home() {
                     setMenuOpen(false);
                     setQuizPhase("post");
                   }}
-                  className="flex h-11 w-full items-center px-4 text-sm font-medium text-neutral-800 active:bg-neutral-100 dark:text-neutral-200 dark:active:bg-neutral-800"
+                  className="flex h-11 w-full items-center px-4 text-sm font-medium text-[var(--ui-ink)] active:bg-[var(--ui-paper)]"
                 >
                   کوئز
                 </button>
@@ -698,7 +698,7 @@ export default function Home() {
                     setMenuOpen(false);
                     setShowTopics(true);
                   }}
-                  className="flex h-11 w-full items-center px-4 text-sm font-medium text-neutral-800 active:bg-neutral-100 dark:text-neutral-200 dark:active:bg-neutral-800"
+                  className="flex h-11 w-full items-center px-4 text-sm font-medium text-[var(--ui-ink)] active:bg-[var(--ui-paper)]"
                 >
                   سب topics
                 </button>
@@ -708,7 +708,7 @@ export default function Home() {
                     setMenuOpen(false);
                     setShowWelcome(true);
                   }}
-                  className="flex h-11 w-full items-center px-4 text-sm font-medium text-neutral-800 active:bg-neutral-100 dark:text-neutral-200 dark:active:bg-neutral-800"
+                  className="flex h-11 w-full items-center px-4 text-sm font-medium text-[var(--ui-ink)] active:bg-[var(--ui-paper)]"
                 >
                   یہ کیا ہے
                 </button>
@@ -720,7 +720,7 @@ export default function Home() {
         {!online && (
           <div
             dir="rtl"
-            className="shrink-0 border-b border-amber-200 bg-amber-50 px-4 py-1.5 text-center text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-200"
+            className="shrink-0 border-b border-[var(--ui-line)] bg-[var(--ui-amber-bg)] px-4 py-2 text-center text-sm text-[var(--ui-amber-ink)]"
           >
             انٹرنیٹ نہیں چل رہا — واپس آتے ہی بھیج دوں گا
           </div>
@@ -743,7 +743,7 @@ export default function Home() {
               {messages.map((message) => (
                 <div
                   key={message.id}
-                  className={`flex ${
+                  className={`msg-enter flex ${
                     message.sender === "student" ? "justify-end" : "justify-start"
                   }`}
                 >
@@ -751,17 +751,29 @@ export default function Home() {
                     dir="rtl"
                     className={`max-w-[85%] rounded-2xl px-4 py-2.5 md:max-w-[75%] ${
                       message.sender === "student"
-                        ? "rounded-br-md bg-blue-600 text-white"
-                        : "rounded-bl-md bg-neutral-100 text-neutral-900 ring-1 ring-neutral-200/70 dark:bg-neutral-800 dark:text-neutral-50 dark:ring-neutral-700/60"
+                        ? "rounded-br-md bg-[var(--ui-accent)] text-white"
+                        : "rounded-bl-md border border-[var(--ui-line)] bg-[var(--ui-paper)] text-[var(--ui-ink)]"
                     }`}
                   >
-                    <p className="whitespace-pre-line leading-loose">
-                      {message.sender === "tutor" ? (
-                        <BidiText text={message.text} />
-                      ) : (
-                        message.text
-                      )}
-                      {queued?.id === message.id && (
+                    {message.sender === "tutor" ? (
+                      // Staged response: each \n\n block is a step (.para);
+                      // the closing «یاد رکھ…» line gets the quiet tint.
+                      message.text.split(/\n{2,}/).map((para, i, all) => (
+                        <p
+                          key={i}
+                          className={
+                            i === all.length - 1 && para.startsWith("یاد رکھ")
+                              ? "para para-remember"
+                              : "para"
+                          }
+                        >
+                          <BidiText text={para} />
+                        </p>
+                      ))
+                    ) : (
+                      <p className="whitespace-pre-line leading-loose">
+                        {message.text}
+                        {queued?.id === message.id && (
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           viewBox="0 0 24 24"
@@ -775,10 +787,11 @@ export default function Home() {
                           <circle cx="12" cy="12" r="9" />
                           <path d="M12 7v5l3 2" />
                         </svg>
-                      )}
-                    </p>
+                        )}
+                      </p>
+                    )}
                     {message.checkQuestion && (
-                      <p className="mt-2.5 border-t border-neutral-300/80 pt-2.5 font-semibold leading-loose text-blue-700 dark:border-neutral-600 dark:text-blue-300">
+                      <p className="mt-3 border-t border-[var(--ui-line)] pt-3 font-semibold leading-loose text-[var(--ui-ink)]">
                         <BidiText text={message.checkQuestion} />
                       </p>
                     )}
@@ -787,7 +800,7 @@ export default function Home() {
                         type="button"
                         onClick={() => retryTurn(message.id)}
                         disabled={busy}
-                        className="mt-2 flex h-11 items-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white disabled:opacity-60"
+                        className="mt-2 flex h-11 items-center gap-2 rounded-lg bg-[var(--ui-accent)] px-4 text-sm font-semibold text-white disabled:opacity-60"
                       >
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
@@ -809,13 +822,13 @@ export default function Home() {
                       !message.isError &&
                       message.id !== "greeting" &&
                       message.text && (
-                        <span className="-mx-1 mt-2.5 flex w-[calc(100%+0.5rem)] items-center gap-4 border-t border-neutral-300/80 pt-1 dark:border-neutral-600">
+                        <span className="-mx-1 mt-2.5 flex w-[calc(100%+0.5rem)] items-center gap-4 border-t border-[var(--ui-line)] pt-1">
                           {message.speech && (
                             <button
                               type="button"
                               onClick={() => handlePlay(message)}
                               disabled={audioLoadingId !== null}
-                              className="flex h-11 items-center gap-2 text-sm font-medium text-blue-700 disabled:opacity-60 dark:text-blue-300"
+                              className="flex h-11 items-center gap-2 text-sm font-medium text-[var(--ui-accent-ink)] disabled:opacity-60"
                             >
                               {audioLoadingId === message.id ? (
                                 <span
@@ -840,7 +853,7 @@ export default function Home() {
                             type="button"
                             onClick={() => handleCopy(message)}
                             aria-label="کاپی کریں"
-                            className="flex h-11 w-11 items-center justify-center text-neutral-500 dark:text-neutral-400"
+                            className="flex h-11 w-11 items-center justify-center text-[var(--ui-ink-2)]"
                           >
                             {copiedId === message.id ? (
                               <svg
@@ -851,7 +864,7 @@ export default function Home() {
                                 strokeWidth="2.5"
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
-                                className="h-4 w-4 text-green-600 dark:text-green-400"
+                                className="h-4 w-4 text-[var(--ui-accent-ink)]"
                                 aria-hidden="true"
                               >
                                 <path d="M20 6 9 17l-5-5" />
@@ -883,7 +896,7 @@ export default function Home() {
                 <div className="mt-1 flex flex-col gap-2" dir="ltr">
                   <p
                     dir="rtl"
-                    className="px-1 text-sm text-neutral-500 dark:text-neutral-400"
+                    className="px-1 text-sm text-[var(--ui-ink-2)]"
                   >
                     یا ان میں سے کوئی سوال چنو:
                   </p>
@@ -892,7 +905,7 @@ export default function Home() {
                       key={q}
                       type="button"
                       onClick={() => sendMessage(q)}
-                      className="min-h-11 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-left text-sm leading-snug text-blue-800 active:bg-blue-100 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-200"
+                      className="min-h-11 rounded-xl border border-transparent bg-[var(--ui-accent-tint)] px-4 py-3 text-left text-sm leading-snug text-[var(--ui-accent-ink)] active:opacity-80"
                     >
                       {q}
                     </button>
@@ -901,7 +914,7 @@ export default function Home() {
                     type="button"
                     dir="rtl"
                     onClick={() => setShowTopics(true)}
-                    className="min-h-11 rounded-xl px-4 py-2.5 text-sm font-medium text-blue-700 active:bg-blue-50 dark:text-blue-300 dark:active:bg-blue-950/40"
+                    className="min-h-11 rounded-xl px-4 py-2.5 text-sm font-medium text-[var(--ui-accent-ink)] active:bg-[var(--ui-accent-tint)]"
                   >
                     سب topics دیکھو ←
                   </button>
@@ -915,7 +928,7 @@ export default function Home() {
                       key={q}
                       type="button"
                       onClick={() => sendMessage(q)}
-                      className="min-h-11 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-left text-sm leading-snug text-blue-800 active:bg-blue-100 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-200"
+                      className="min-h-11 rounded-full border border-transparent bg-[var(--ui-accent-tint)] px-4 py-2 text-left text-sm leading-snug text-[var(--ui-accent-ink)] active:opacity-80"
                     >
                       {q}
                     </button>
@@ -924,12 +937,12 @@ export default function Home() {
               )}
 
               {loading && (
-                <div className="flex justify-start">
+                <div className="msg-enter flex justify-start">
                   <div
                     dir="rtl"
-                    className="rounded-2xl rounded-bl-md bg-neutral-100 px-4 py-2.5 ring-1 ring-neutral-200/70 dark:bg-neutral-800 dark:ring-neutral-700/60"
+                    className="rounded-2xl rounded-bl-md border border-[var(--ui-line)] bg-[var(--ui-paper)] px-4 py-3"
                   >
-                    <span className="flex items-center gap-2 text-base text-neutral-600 dark:text-neutral-300">
+                    <span className="flex items-center gap-2 text-base text-[var(--ui-ink-2)]">
                       <TypingDots />
                       {slowWait
                         ? SLOW_MESSAGE
@@ -948,7 +961,7 @@ export default function Home() {
               type="button"
               onClick={jumpToBottom}
               aria-label="نیچے جائیں"
-              className="absolute bottom-3 left-1/2 flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-full bg-neutral-800/90 text-white shadow-lg dark:bg-neutral-200/90 dark:text-neutral-900"
+              className="absolute bottom-3 left-1/2 flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-full bg-[var(--ui-ink)]/90 text-[var(--ui-page)] shadow-lg"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -969,7 +982,7 @@ export default function Home() {
 
         <form
           onSubmit={handleSubmit}
-          className="flex shrink-0 items-center gap-2 border-t border-neutral-200 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-neutral-800"
+          className="flex shrink-0 items-center gap-2 border-t border-[var(--ui-line)] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
         >
           <input
             type="text"
@@ -977,14 +990,14 @@ export default function Home() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="اپنا سوال یہاں لکھیں..."
-            className="h-11 flex-1 rounded-full border border-neutral-300 bg-white px-4 text-base text-neutral-900 outline-none focus:border-blue-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+            className="h-11 flex-1 rounded-full border border-[var(--ui-line)] bg-[var(--ui-page)] px-4 text-base text-[var(--ui-ink)] outline-none focus:border-[var(--ui-accent)]"
           />
           {busy ? (
             <button
               type="button"
               onClick={stopTurn}
               aria-label="روکیں"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-neutral-700 text-white dark:bg-neutral-600"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--ui-ink-2)] text-white"
             >
               <span className="block h-3.5 w-3.5 rounded-[3px] bg-white" aria-hidden="true" />
             </button>
@@ -992,7 +1005,7 @@ export default function Home() {
             <button
               type="submit"
               aria-label="بھیجیں"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--ui-accent)] text-white"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"

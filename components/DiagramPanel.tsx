@@ -39,7 +39,7 @@ export default function DiagramPanel({
   }, []);
 
   return (
-    <div className="shrink-0 border-b border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900">
+    <div className="shrink-0 border-b border-[var(--ui-line)] bg-[var(--ui-paper)]">
       <button
         type="button"
         dir="rtl"
@@ -49,14 +49,14 @@ export default function DiagramPanel({
       >
         {/* Thumbnail: its own tiny copy of the cached SVG, no highlights. */}
         <span
-          className="dg-thumb block h-8 w-8 shrink-0 overflow-hidden rounded-md bg-white ring-1 ring-neutral-200 dark:ring-neutral-700"
+          className="dg-thumb block h-8 w-8 shrink-0 overflow-hidden rounded-md bg-white ring-1 ring-[var(--ui-line)]"
           aria-hidden="true"
         >
           <Diagram diagramId={diagramId} highlight={[]} />
         </span>
-        <span className="min-w-0 flex-1 truncate text-sm font-medium text-neutral-700 dark:text-neutral-300">
+        <span className="min-w-0 flex-1 truncate text-sm font-medium text-[var(--ui-ink)]">
           خاکہ:{" "}
-          <span dir="ltr" className="inline-block align-middle text-neutral-500 dark:text-neutral-400">
+          <span dir="ltr" className="inline-block align-middle text-[var(--ui-ink-2)]">
             {title}
           </span>
         </span>
@@ -68,7 +68,7 @@ export default function DiagramPanel({
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className={`h-4 w-4 shrink-0 text-neutral-400 transition-transform duration-200 ${
+          className={`h-4 w-4 shrink-0 text-[var(--ui-ink-2)] transition-transform duration-200 ${
             expanded ? "rotate-180" : ""
           }`}
           aria-hidden="true"

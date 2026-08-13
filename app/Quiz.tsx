@@ -198,12 +198,12 @@ export default function Quiz({
   }
 
   return (
-    <div className="mx-auto flex h-dvh w-full max-w-md flex-col bg-white dark:bg-neutral-950">
-      <header className="relative shrink-0 border-b border-neutral-200 p-4 text-center dark:border-neutral-800">
-        <h1 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100">
+    <div className="mx-auto flex h-dvh w-full max-w-md flex-col bg-[var(--ui-page)] min-[28rem]:border-x min-[28rem]:border-[var(--ui-line)]">
+      <header className="relative shrink-0 border-b border-[var(--ui-line)] p-4 text-center">
+        <h1 className="text-lg font-semibold text-[var(--ui-ink)]">
           {phase === "pre" ? "شروع کرنے سے پہلے — چھوٹا کوئز" : "چیپٹر کوئز"}
         </h1>
-        <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+        <p className="mt-1 text-sm text-[var(--ui-ink-2)]">
           {SUBTITLE}
         </p>
         {/* Dismiss without answering — a student who doesn't want the quiz
@@ -211,7 +211,7 @@ export default function Quiz({
         <button
           type="button"
           onClick={handleDismiss}
-          className="absolute inset-y-0 left-3 flex items-center px-2 text-sm text-neutral-500 dark:text-neutral-400"
+          className="absolute inset-y-0 left-3 flex items-center px-2 text-sm text-[var(--ui-ink-2)]"
         >
           {phase === "pre" ? "ابھی نہیں" : "بند کریں"}
         </button>
@@ -221,7 +221,7 @@ export default function Quiz({
         <div className="flex flex-col gap-6">
           {QUESTIONS.map((q, qi) => (
             <div key={qi} dir="rtl">
-              <p className="mb-2 font-semibold text-neutral-900 dark:text-neutral-100">
+              <p className="mb-2 font-semibold text-[var(--ui-ink)]">
                 {qi + 1}۔ <PromptText text={q.prompt} />
               </p>
 
@@ -240,8 +240,8 @@ export default function Quiz({
                       }
                       className={`min-h-11 rounded-xl border px-4 py-2 text-start text-base ${
                         answers[qi] === oi
-                          ? "border-blue-600 bg-blue-50 text-blue-900 dark:bg-blue-950 dark:text-blue-100"
-                          : "border-neutral-300 bg-white text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+                          ? "border-[var(--ui-accent)] bg-[var(--ui-accent-tint)] text-[var(--ui-accent-ink)]"
+                          : "border-[var(--ui-line)] bg-[var(--ui-page)] text-[var(--ui-ink)]"
                       }`}
                     >
                       <PromptText text={opt} />
@@ -262,7 +262,7 @@ export default function Quiz({
                     })
                   }
                   placeholder="جواب یہاں لکھیں"
-                  className="h-11 w-full rounded-xl border border-neutral-300 px-4 text-start text-base text-neutral-900 outline-none focus:border-blue-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+                  className="h-11 w-full rounded-xl border border-[var(--ui-line)] bg-[var(--ui-page)] px-4 text-start text-base text-[var(--ui-ink)] outline-none focus:border-[var(--ui-accent)]"
                 />
               )}
             </div>
@@ -270,12 +270,12 @@ export default function Quiz({
         </div>
       </div>
 
-      <div className="shrink-0 border-t border-neutral-200 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-neutral-800">
+      <div className="shrink-0 border-t border-[var(--ui-line)] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <button
           type="button"
           onClick={handleSubmit}
           disabled={!allAnswered || submitting}
-          className="h-11 w-full rounded-full bg-blue-600 text-white disabled:opacity-60"
+          className="h-11 w-full rounded-full bg-[var(--ui-accent)] text-white disabled:opacity-60"
         >
           {submitting ? "…" : "جمع کروائیں"}
         </button>

@@ -1,8 +1,30 @@
 @import "tailwindcss";
 
+/*
+ * Phase 4 palette — "paper and chalkboard". Light: ink on a warm book page.
+ * Dark: chalk on a green-black board. One accent: deep green, used STRICTLY
+ * for student-authored and interactive elements (student bubble, send,
+ * tappable chips/controls) — never for tutor-authored content, so green
+ * always reads as "me / something I can do" (the WhatsApp convention).
+ * Every pair below was measured: body text >=7:1 (AAA — children, cheap
+ * panels, sunlit rooms), secondary and interactive >=4.5:1.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ui-page: #ffffff;
+  --ui-page-dim: #f1efe9; /* backdrop beyond the column on wide screens */
+  --ui-paper: #f6f3ea; /* tutor bubble / strip (13.4:1 under ink) */
+  --ui-line: #e5dfd0;
+  --ui-ink: #1f2a24; /* 14.8:1 on page */
+  --ui-ink-2: #57635c; /* 6.3:1 on page */
+  --ui-accent: #0a6a52; /* white on it 6.6:1 */
+  --ui-accent-ink: #0a5b46; /* 7.3:1 on paper, 8.1:1 on page */
+  --ui-accent-tint: #eaf3ee;
+  --ui-math-tint: #edf2ef;
+  --ui-amber-bg: #fbf1d8;
+  --ui-amber-ink: #6e5310; /* 6.4:1 */
+  --ui-danger: #a93226; /* 6.6:1 */
+  --background: var(--ui-page);
+  --foreground: var(--ui-ink);
 }
 
 @theme inline {
@@ -12,8 +34,19 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --ui-page: #131a17;
+    --ui-page-dim: #0c1210;
+    --ui-paper: #1e2823; /* chalk on it 12.8:1 */
+    --ui-line: #2c3831;
+    --ui-ink: #e9ede9;
+    --ui-ink-2: #9fafa6; /* 6.6:1 on paper */
+    --ui-accent: #0e5f4b; /* chalk on it 6.4:1 */
+    --ui-accent-ink: #63cbaa; /* 7.7:1 on paper */
+    --ui-accent-tint: #22302a;
+    --ui-math-tint: #243029;
+    --ui-amber-bg: #38300f;
+    --ui-amber-ink: #edd89b; /* 9.3:1 */
+    --ui-danger: #e2867c;
   }
 }
 
@@ -61,7 +94,70 @@ body {
 .math {
   direction: ltr;
   unicode-bidi: isolate;
-  display: inline-block;
+  /* display:inline, NOT inline-block — inline-block was the reported
+   * baseline bug: it aligns the box, not the text, so expressions floated
+   * off the Urdu baseline. isolate alone handles the bidi. */
+  display: inline;
+  background: var(--ui-math-tint);
+  border-radius: 4px;
+  padding: 0 4px;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  /* Optically match Nastaliq (which renders small for its em size), but
+   * never below 15px — these terms are exam vocabulary and must stay
+   * precisely legible even at the smallest body step (17px * 0.88 < 15). */
+  font-size: max(0.88em, 15px);
+}
+
+/* Inline Latin words (photosynthesis, perimeter…) inside Urdu prose: same
+ * optical-size correction and floor as .math, same baseline technique, no
+ * tint — the tint is reserved for actual expressions. */
+.ltn {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: max(0.88em, 15px);
+}
+
+/*
+ * Staged tutor responses: each \n\n block renders as its own .para. The
+ * 14px inter-stage gap is the one designed off-scale constant (approved) —
+ * distinct steps without the airiness of a full blank line. The closing
+ * «یاد رکھ…» line gets the same quiet tint as maths chips (variant (a),
+ * pending the reduced-treatment decision) — a handle, not a climax.
+ */
+.para {
+  direction: rtl;
+  line-height: 2;
+  white-space: pre-line; /* single \n inside a stage still breaks */
+}
+.para + .para {
+  margin-top: 14px;
+}
+.para-remember {
+  background: var(--ui-math-tint);
+  border-radius: 8px;
+  padding: 4px 12px;
+}
+
+/* Message entry: 180ms rise-and-fade, ease-out, nothing bouncy. */
+@keyframes ui-enter {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.msg-enter {
+  animation: ui-enter 180ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .msg-enter {
+    animation: none;
+  }
 }
 
 /* ------------------------------------------------------------------ */
