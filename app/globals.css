@@ -134,10 +134,15 @@ body {
 .para + .para {
   margin-top: 14px;
 }
+/* The closing «یاد رکھ…» line: weight alone marks it (variant b, per
+ * review). A tinted surface would put it in the same visual class as maths
+ * chips — but chips mark things read precisely and repeatedly; this is
+ * prose read once. */
 .para-remember {
-  background: var(--ui-math-tint);
-  border-radius: 8px;
-  padding: 4px 12px;
+  font-weight: 600;
+}
+.para + .para-remember {
+  margin-top: 8px;
 }
 
 /* Message entry: 180ms rise-and-fade, ease-out, nothing bouncy. */

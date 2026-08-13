@@ -172,6 +172,10 @@ export default function Home() {
   const [queued, setQueued] = useState<{ id: string; text: string } | null>(null);
   const [slowWait, setSlowWait] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  // PWA install: the browser's beforeinstallprompt is stashed and only
+  // surfaced after 3+ student messages — never on first load.
+  const [installable, setInstallable] = useState(false);
+  const installEvtRef = useRef<Event | null>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastConceptTag = useRef<string | undefined>(undefined);
@@ -226,11 +230,39 @@ export default function Home() {
     const off = () => setOnline(false);
     window.addEventListener("online", on);
     window.addEventListener("offline", off);
+    // PWA install: stash the browser prompt; shown later, on our terms.
+    const onInstallable = (e: Event) => {
+      e.preventDefault();
+      installEvtRef.current = e;
+      if (!localStorage.getItem("install_dismissed")) setInstallable(true);
+    };
+    window.addEventListener("beforeinstallprompt", onInstallable);
     return () => {
       window.removeEventListener("online", on);
       window.removeEventListener("offline", off);
+      window.removeEventListener("beforeinstallprompt", onInstallable);
     };
   }, []);
+
+  async function promptInstall() {
+    const evt = installEvtRef.current as
+      | (Event & { prompt: () => Promise<void> })
+      | null;
+    setInstallable(false);
+    installEvtRef.current = null;
+    try {
+      await evt?.prompt();
+    } catch {
+      // Browser said no — nothing to surface.
+    }
+  }
+
+  function dismissInstall() {
+    setInstallable(false);
+    try {
+      localStorage.setItem("install_dismissed", "1");
+    } catch {}
+  }
 
   // Restore the persisted conversation (declared before the save effect so
   // it runs first on mount).
@@ -722,7 +754,9 @@ export default function Home() {
             dir="rtl"
             className="shrink-0 border-b border-[var(--ui-line)] bg-[var(--ui-amber-bg)] px-4 py-2 text-center text-sm text-[var(--ui-amber-ink)]"
           >
-            انٹرنیٹ نہیں چل رہا — واپس آتے ہی بھیج دوں گا
+            {messages.length === 1
+              ? "ابھی انٹرنیٹ نہیں ہے۔ topics دیکھ لو، سوال لکھ لو — نیٹ آتے ہی بھیج دوں گا۔"
+              : "انٹرنیٹ نہیں چل رہا — واپس آتے ہی بھیج دوں گا"}
           </div>
         )}
 
@@ -979,6 +1013,44 @@ export default function Home() {
             </button>
           )}
         </div>
+
+        {installable &&
+          messages.filter((m) => m.sender === "student").length >= 3 && (
+            <div
+              dir="rtl"
+              className="flex shrink-0 items-center gap-2 border-t border-[var(--ui-line)] bg-[var(--ui-accent-tint)] px-4 py-2"
+            >
+              <span className="min-w-0 flex-1 text-sm leading-snug text-[var(--ui-ink)]">
+                یہ app فون پر رکھ لو — اگلی بار سیدھا کھلے گی
+              </span>
+              <button
+                type="button"
+                onClick={promptInstall}
+                className="h-11 shrink-0 rounded-full bg-[var(--ui-accent)] px-4 text-sm font-semibold text-white"
+              >
+                رکھ لو
+              </button>
+              <button
+                type="button"
+                onClick={dismissInstall}
+                aria-label="بند کریں"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--ui-ink-2)]"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  className="h-4 w-4"
+                  aria-hidden="true"
+                >
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          )}
 
         <form
           onSubmit={handleSubmit}
