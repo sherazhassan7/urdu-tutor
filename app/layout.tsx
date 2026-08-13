@@ -8,7 +8,7 @@ import RegisterSW from "./RegisterSW";
 export const metadata: Metadata = {
   title: "اردو ٹیوٹر",
   description:
-    "Science aur maths ka tutor — Grade 6 ki kitab ke mutabiq, Urdu mein samjhata hai.",
+    "Science aur maths ka tutor — apni kitab ke mutabiq, Urdu mein samjhata hai.",
   manifest: "/manifest.json",
   icons: {
     icon: "/icons/icon-192.png",
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "اردو ٹیوٹر",
     description:
-      "Science aur maths ka tutor — Grade 6 ki kitab ke mutabiq, Urdu mein samjhata hai.",
+      "Science aur maths ka tutor — apni kitab ke mutabiq, Urdu mein samjhata hai.",
     images: [{ url: "/og-image.png", width: 1200, height: 630 }],
     type: "website",
   },

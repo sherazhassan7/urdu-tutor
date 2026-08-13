@@ -1,7 +1,7 @@
 {
   "name": "اردو ٹیوٹر",
   "short_name": "اردو ٹیوٹر",
-  "description": "Science aur maths ka tutor — Grade 6 ki kitab ke mutabiq, Urdu mein.",
+  "description": "Science aur maths ka tutor — apni kitab ke mutabiq, Urdu mein.",
   "id": "/",
   "start_url": "/",
   "display": "standalone",
