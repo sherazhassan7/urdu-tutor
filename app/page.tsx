@@ -803,7 +803,7 @@ export default function Home() {
                   }}
                   className="flex h-11 w-full items-center px-4 text-sm font-medium text-[var(--ui-ink)] active:bg-[var(--ui-paper)]"
                 >
-                  میں نے کیا سیکھا
+                  اب تک کیا سیکھا
                 </button>
                 <button
                   type="button"

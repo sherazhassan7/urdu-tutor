@@ -2,7 +2,7 @@
 
 import { readLearned, labelFor, subjectOf, type LearnedEntry } from "@/lib/learned";
 
-// «میں نے کیا سیکھا» — the local progress view. Entirely localStorage, no
+// «اب تک کیا سیکھا» — the local progress view. Entirely localStorage, no
 // accounts. Topics render as readable labels (never raw tags), grouped by
 // subject, most-recent first, with a quiet ×count for repeat visits.
 export default function LearnedView({ onClose }: { onClose: () => void }) {
@@ -18,7 +18,7 @@ export default function LearnedView({ onClose }: { onClose: () => void }) {
       <div className="flex h-full w-full max-w-md flex-col bg-[var(--ui-page)] min-[28rem]:border-x min-[28rem]:border-[var(--ui-line)] md:max-w-xl lg:max-w-2xl">
         <header className="relative shrink-0 border-b border-[var(--ui-line)] px-4 py-3 text-center">
           <h1 className="text-lg font-semibold text-[var(--ui-ink)]">
-            میں نے کیا سیکھا
+            اب تک کیا سیکھا
           </h1>
           <button
             type="button"

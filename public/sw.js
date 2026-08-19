@@ -10,7 +10,7 @@
 //  - immutable build assets (/_next/static/*, hashed — cache-first)
 //  - fonts, diagram SVGs, icons, manifest (cache-first, small and stable)
 // Everything else: network, no caching.
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL_CACHE = `shell-${VERSION}`;
 const ASSET_CACHE = `assets-${VERSION}`;
 
@@ -26,6 +26,15 @@ const PRECACHE = [
   "/diagrams/photosynthesis_basic.svg",
   "/diagrams/fraction_bars.svg",
   "/diagrams/area_perimeter_rectangle.svg",
+  "/diagrams/cell_to_organism_hierarchy.svg",
+  "/diagrams/tissue_types.svg",
+  "/diagrams/xylem_phloem.svg",
+  "/diagrams/flower_parts.svg",
+  "/diagrams/pollination.svg",
+  "/diagrams/asexual_propagation_methods.svg",
+  "/diagrams/food_groups.svg",
+  "/diagrams/digestive_system.svg",
+  "/diagrams/enzyme_action.svg",
 ];
 
 self.addEventListener("install", (event) => {

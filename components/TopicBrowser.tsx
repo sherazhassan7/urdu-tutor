@@ -1,14 +1,136 @@
 "use client";
 
+import { useState } from "react";
 import Diagram from "./Diagram";
-import { TOPIC_GROUPS } from "@/lib/topics";
+import { TOPIC_GROUPS, type Topic } from "@/lib/topics";
 
-// Full-screen topic browser: what the tutor covers, grouped by subject.
-// Strong topics (diagram and/or curated coverage) lead as 2-column cards —
-// the ones with diagrams show a live thumbnail of the actual SVG; the rest
-// of the syllabus follows as smaller chips under «کچھ اور topics», so five
-// well-covered topics are never presented as equals of thirty. Tapping
-// anything closes the browser and sends the question.
+// Full-screen syllabus browser: every Grade 6 science chapter and maths
+// sub-domain (lib/topics.ts), one accordion row each. Rows show honest
+// capability markers — a picture glyph when real diagrams exist, a check
+// badge when curated follow-ups exist ("strong") — and strong topics sort
+// first in their subject, so well-covered topics are never presented as
+// equals of the rest. Tapping a row reveals its curated starter questions;
+// tapping a question closes the browser and sends it as a chat message.
+
+function DiagramMarker() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-4 w-4"
+      aria-label="diagram"
+      role="img"
+    >
+      <rect x="3" y="3" width="18" height="18" rx="3" />
+      <circle cx="9" cy="9" r="2" />
+      <path d="m21 15-3.5-3.5L7 22" />
+    </svg>
+  );
+}
+
+function StrongMarker() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-4 w-4"
+      aria-label="strong coverage"
+      role="img"
+    >
+      <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" />
+      <path d="m9 12 2 2 4-4" />
+    </svg>
+  );
+}
+
+function TopicRow({
+  topic,
+  expanded,
+  onToggle,
+  onPick,
+}: {
+  topic: Topic;
+  expanded: boolean;
+  onToggle: () => void;
+  onPick: (ask: string) => void;
+}) {
+  return (
+    <div className="overflow-hidden rounded-xl border border-[var(--ui-line)] bg-[var(--ui-paper)]">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={expanded}
+        className="flex min-h-12 w-full items-center gap-2 px-3 py-2 text-right"
+      >
+        <span className="min-w-0 flex-1 text-sm font-medium text-[var(--ui-ink)]">
+          {/* Topic names are English/Roman (register rule 2) inside an RTL
+              row — isolate so they don't reorder. */}
+          <span dir="ltr" className="ltn">
+            {topic.label}
+          </span>
+        </span>
+        <span className="flex shrink-0 items-center gap-1.5 text-[var(--ui-ink-2)]">
+          {topic.strong && <StrongMarker />}
+          {topic.diagramIds && topic.diagramIds.length > 0 && <DiagramMarker />}
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={`h-4 w-4 transition-transform ${expanded ? "rotate-180" : ""}`}
+            aria-hidden="true"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </span>
+      </button>
+
+      {expanded && (
+        <div className="border-t border-[var(--ui-line)] p-2">
+          {topic.diagramIds && topic.diagramIds.length > 0 && (
+            <div className="mb-2 flex flex-wrap gap-2" dir="ltr">
+              {topic.diagramIds.map((id) => (
+                <span
+                  key={id}
+                  className="dg-thumb block h-14 w-14 overflow-hidden rounded-lg bg-white ring-1 ring-[var(--ui-line)]"
+                  aria-hidden="true"
+                >
+                  <Diagram diagramId={id} highlight={[]} />
+                </span>
+              ))}
+            </div>
+          )}
+          <div className="flex flex-col gap-1.5" dir="ltr">
+            {topic.questions.map((q) => (
+              <button
+                key={q}
+                type="button"
+                onClick={() => onPick(q)}
+                className="min-h-11 rounded-lg border border-[var(--ui-line)] bg-[var(--ui-page)] px-3 py-2 text-left text-sm leading-snug text-[var(--ui-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)]"
+              >
+                {q}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function TopicBrowser({
   onPick,
   onClose,
@@ -16,9 +138,11 @@ export default function TopicBrowser({
   onPick: (ask: string) => void;
   onClose: () => void;
 }) {
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+
   return (
     <div className="flex h-dvh justify-center bg-[var(--ui-page-dim)]">
-      <div className="flex h-full w-full max-w-md flex-col bg-[var(--ui-page)] min-[28rem]:border-x min-[28rem]:border-[var(--ui-line)] md:max-w-xl lg:max-w-2xl">
+      <div className="flex h-full w-full max-w-md flex-col bg-[var(--ui-page)] min-[28rem]:border-x min-[28rem]:border-[var(--ui-line)] min-[28rem]:shadow-sm md:max-w-xl lg:max-w-2xl">
         <header className="relative shrink-0 border-b border-[var(--ui-line)] px-4 py-3 text-center">
           <h1 className="text-lg font-semibold text-[var(--ui-ink)]">
             سب topics
@@ -55,65 +179,17 @@ export default function TopicBrowser({
               >
                 {group.subject}
               </h2>
-
-              <div className="mb-3 grid grid-cols-2 gap-2">
-                {group.strong.map((t) => (
-                  <button
-                    key={t.label}
-                    type="button"
-                    onClick={() => onPick(t.ask)}
-                    className="flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl border border-transparent bg-[var(--ui-accent-tint)] p-2 active:opacity-80"
-                  >
-                    {t.diagramId ? (
-                      <span
-                        className="dg-thumb block h-12 w-12 overflow-hidden rounded-lg bg-white ring-1 ring-[var(--ui-line)]"
-                        aria-hidden="true"
-                      >
-                        <Diagram diagramId={t.diagramId} highlight={[]} />
-                      </span>
-                    ) : (
-                      <span
-                        className="flex h-12 w-12 items-center justify-center rounded-lg bg-white text-2xl ring-1 ring-[var(--ui-line)]"
-                        aria-hidden="true"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="h-6 w-6 text-[var(--ui-accent-ink)]"
-                        >
-                          <path d="M12 3a6.5 6.5 0 0 1 6.5 6.5c0 1.9-.9 3.2-1.9 4.4-.8 1-1.6 1.9-1.6 3.1h-6c0-1.2-.8-2.1-1.6-3.1-1-1.2-1.9-2.5-1.9-4.4A6.5 6.5 0 0 1 12 3Z" />
-                          <path d="M9 21h6" />
-                        </svg>
-                      </span>
-                    )}
-                    <span className="text-center text-sm font-medium leading-tight text-[var(--ui-accent-ink)]">
-                      {t.label}
-                    </span>
-                  </button>
-                ))}
-              </div>
-
-              <p
-                dir="rtl"
-                className="mb-2 text-sm text-[var(--ui-ink-2)]"
-              >
-                کچھ اور topics:
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {group.more.map((t) => (
-                  <button
-                    key={t.label}
-                    type="button"
-                    onClick={() => onPick(t.ask)}
-                    className="min-h-11 rounded-full border border-[var(--ui-line)] px-4 py-2 text-sm text-[var(--ui-accent-ink)] active:bg-[var(--ui-accent-tint)]"
-                  >
-                    {t.label}
-                  </button>
+              <div className="flex flex-col gap-2" dir="rtl">
+                {group.topics.map((t) => (
+                  <TopicRow
+                    key={t.id}
+                    topic={t}
+                    expanded={expandedId === t.id}
+                    onToggle={() =>
+                      setExpandedId((cur) => (cur === t.id ? null : t.id))
+                    }
+                    onPick={onPick}
+                  />
                 ))}
               </div>
             </section>
