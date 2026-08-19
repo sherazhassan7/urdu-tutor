@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 340" role="img"
+     aria-label="Parts of a flower" data-title-en="Parts of a flower" data-title-ur="پھول کے حصے">
+  <title>Parts of a flower</title>
+  <!-- Label rule (SPEC 4): stigma/anther/style/ovary/sepal are English-only —
+       the book's exact terms, no everyday Urdu form. Petal (پنکھڑی) and
+       stem (ڈنڈی) are words a Grade 6 student uses at home. -->
+
+  <!-- stem -->
+  <rect id="stem" data-hl x="172" y="228" width="8" height="102" rx="3"
+        style="fill:var(--dg-leaf-dark)"/>
+
+  <!-- sepals: small green leaves under the petals -->
+  <g id="sepal" data-hl>
+    <path d="M176 232 C150 234 134 246 128 258 C148 258 168 246 178 234 Z"
+          style="fill:var(--dg-leaf);stroke:var(--dg-leaf-dark);stroke-width:1.5"/>
+    <path d="M176 232 C202 234 218 246 224 258 C204 258 184 246 174 234 Z"
+          style="fill:var(--dg-leaf);stroke:var(--dg-leaf-dark);stroke-width:1.5"/>
+  </g>
+
+  <!-- petals: open cup -->
+  <g id="petal" data-hl>
+    <path d="M178 222 C130 210 116 160 124 122 C152 138 172 178 180 220 Z"
+          style="fill:var(--dg-sun);stroke:var(--dg-stroke);stroke-width:2"/>
+    <path d="M174 222 C222 210 236 160 228 122 C200 138 180 178 172 220 Z"
+          style="fill:var(--dg-sun);stroke:var(--dg-stroke);stroke-width:2"/>
+    <path d="M176 220 C154 190 154 150 176 118 C198 150 198 190 176 220 Z"
+          style="fill:var(--dg-sun);stroke:var(--dg-stroke);stroke-width:2;opacity:0.55"/>
+  </g>
+
+  <!-- stamens: filament + anther, one each side of the carpel -->
+  <g id="stamen" data-hl>
+    <path d="M176 216 C160 196 152 172 150 152" style="fill:none;stroke:var(--dg-leaf-dark);stroke-width:2"/>
+    <path d="M178 216 C196 196 206 172 208 152" style="fill:none;stroke:var(--dg-leaf-dark);stroke-width:2"/>
+    <g id="anther" data-hl>
+      <ellipse cx="150" cy="144" rx="6" ry="9" style="fill:var(--dg-nucleus);stroke:var(--dg-stroke);stroke-width:1.5"/>
+      <ellipse cx="208" cy="144" rx="6" ry="9" style="fill:var(--dg-nucleus);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    </g>
+  </g>
+
+  <!-- carpel: stigma + style + ovary, centre -->
+  <g id="carpel" data-hl>
+    <rect id="style" data-hl x="176" y="130" width="6" height="66"
+          style="fill:var(--dg-leaf);stroke:var(--dg-leaf-dark);stroke-width:1.5"/>
+    <circle id="stigma" data-hl cx="179" cy="124" r="8"
+            style="fill:var(--dg-food);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle id="ovary" data-hl cx="179" cy="208" r="16"
+            style="fill:var(--dg-interior);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="174" cy="205" r="3" style="fill:var(--dg-leaf-dark)"/>
+    <circle cx="184" cy="205" r="3" style="fill:var(--dg-leaf-dark)"/>
+    <circle cx="179" cy="214" r="3" style="fill:var(--dg-leaf-dark)"/>
+  </g>
+
+  <!-- labels -->
+  <line x1="185" y1="118" x2="228" y2="98" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="232" y="94" text-anchor="start">Stigma</text>
+
+  <line x1="146" y1="136" x2="112" y2="116" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="108" y="112" text-anchor="end">Anther</text>
+
+  <line x1="184" y1="162" x2="236" y2="162" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="240" y="166" text-anchor="start">Style</text>
+
+  <line x1="196" y1="210" x2="240" y2="217" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="244" y="221" text-anchor="start">Ovary</text>
+
+  <line x1="126" y1="150" x2="94" y2="160" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="58" y="166" text-anchor="middle">
+    <tspan x="58" dy="0">Petal</tspan>
+    <tspan class="ur" x="58" dy="22">پنکھڑی</tspan>
+  </text>
+
+  <line x1="146" y1="246" x2="112" y2="252" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="108" y="256" text-anchor="end">Sepal</text>
+
+  <line x1="172" y1="292" x2="108" y2="288" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="70" y="284" text-anchor="middle">
+    <tspan x="70" dy="0">Stem</tspan>
+    <tspan class="ur" x="70" dy="22">ڈنڈی</tspan>
+  </text>
+</svg>

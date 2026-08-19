@@ -18,6 +18,42 @@ const DIAGRAMS: { id: string; highlights: string[] }[] = [
     id: "animal_cell",
     highlights: ["cell_wall", "cell_membrane", "chloroplast", "vacuole", "nucleus", "cytoplasm"],
   },
+  {
+    id: "cell_to_organism_hierarchy",
+    highlights: ["cell", "tissue", "organ", "organ_system", "organism"],
+  },
+  {
+    id: "tissue_types",
+    highlights: ["epithelial_tissue", "muscle_tissue", "nerve_tissue", "blood"],
+  },
+  {
+    id: "xylem_phloem",
+    highlights: ["xylem", "phloem", "water", "food", "leaf", "root"],
+  },
+  {
+    id: "flower_parts",
+    highlights: ["petal", "sepal", "stamen", "anther", "carpel", "stigma", "style", "ovary", "stem"],
+  },
+  {
+    id: "pollination",
+    highlights: ["anther", "stigma", "pollen", "bee"],
+  },
+  {
+    id: "asexual_propagation_methods",
+    highlights: ["cutting", "grafting", "layering", "tuber", "bulb", "runner"],
+  },
+  {
+    id: "food_groups",
+    highlights: ["carbohydrates", "proteins", "fats", "vitamins", "minerals"],
+  },
+  {
+    id: "digestive_system",
+    highlights: ["mouth", "oesophagus", "stomach", "liver", "small_intestine", "large_intestine", "anus"],
+  },
+  {
+    id: "enzyme_action",
+    highlights: ["food_molecule", "enzyme", "small_pieces"],
+  },
 ];
 
 export default function DiagramsClient() {

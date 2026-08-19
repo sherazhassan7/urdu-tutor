@@ -205,6 +205,7 @@ body {
   --dg-boundary: #e8985e; /* perimeter edge */
   --dg-interior: #bfe3c6; /* area fill */
   --dg-nucleus: #9b6dc7; /* cell nucleus */
+  --dg-blood: #c4574e; /* blood cells, stomach — kept distinct from --dg-highlight */
   --dg-highlight: #e11d48; /* pulse stroke on highlighted elements */
 }
 

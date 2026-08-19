@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 350" role="img"
+     aria-label="Food groups" data-title-en="Food groups">
+  <title>Food groups</title>
+  <!-- Label rule (SPEC 4): nutrient names (Proteins, Carbohydrates...) are
+       English-only — the book's terms, and the Urdu would be transliteration.
+       The example foods are everyday household words — bilingual. -->
+
+  <!-- === proteins: bowl of daal === -->
+  <g id="proteins" data-hl>
+    <rect x="6" y="10" width="108" height="160" rx="10" style="fill:none;stroke:var(--dg-empty);stroke-width:1.5"/>
+    <path d="M36 86 C36 106 84 106 84 86 Z" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <ellipse cx="60" cy="86" rx="24" ry="7" style="fill:var(--dg-sun);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="52" cy="85" r="1.8" style="fill:var(--dg-food)"/>
+    <circle cx="62" cy="87" r="1.8" style="fill:var(--dg-food)"/>
+    <circle cx="70" cy="84" r="1.8" style="fill:var(--dg-food)"/>
+  </g>
+  <text class="label" x="60" y="34" text-anchor="middle">Proteins</text>
+  <text class="label" x="60" y="126" text-anchor="middle">
+    <tspan x="60" dy="0">Daal</tspan>
+    <tspan class="ur" x="60" dy="22">دال</tspan>
+  </text>
+
+  <!-- === fats: tin of ghee === -->
+  <g id="fats" data-hl>
+    <rect x="126" y="10" width="108" height="160" rx="10" style="fill:none;stroke:var(--dg-empty);stroke-width:1.5"/>
+    <rect x="158" y="66" width="44" height="36" rx="5" style="fill:var(--dg-sun);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <rect x="155" y="58" width="50" height="9" rx="3" style="fill:var(--dg-empty);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <path d="M166 78 C172 72 188 72 194 78" style="fill:none;stroke:var(--dg-food);stroke-width:2"/>
+  </g>
+  <text class="label" x="180" y="34" text-anchor="middle">Fats</text>
+  <text class="label" x="180" y="122" text-anchor="middle">
+    <tspan x="180" dy="0">Ghee</tspan>
+    <tspan class="ur" x="180" dy="30">گھی</tspan>
+  </text>
+
+  <!-- === vitamins: fruit and a vegetable === -->
+  <g id="vitamins" data-hl>
+    <rect x="246" y="10" width="108" height="160" rx="10" style="fill:none;stroke:var(--dg-empty);stroke-width:1.5"/>
+    <circle cx="290" cy="86" r="16" style="fill:var(--dg-blood);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <line x1="290" y1="70" x2="290" y2="62" style="stroke:var(--dg-leaf-dark);stroke-width:2"/>
+    <path d="M290 66 C296 58 304 58 308 62 C302 68 294 70 290 66 Z" style="fill:var(--dg-leaf);stroke:var(--dg-leaf-dark);stroke-width:1"/>
+    <ellipse cx="316" cy="94" rx="8" ry="14" style="fill:var(--dg-leaf);stroke:var(--dg-leaf-dark);stroke-width:1.5"/>
+  </g>
+  <text class="label" x="300" y="34" text-anchor="middle">Vitamins</text>
+  <text class="label" x="300" y="126" text-anchor="middle">
+    <tspan x="300" dy="0">Fruit</tspan>
+    <tspan class="ur" x="300" dy="22">پھل</tspan>
+  </text>
+
+  <!-- === carbohydrates: roti === -->
+  <g id="carbohydrates" data-hl>
+    <rect x="6" y="185" width="168" height="160" rx="10" style="fill:none;stroke:var(--dg-empty);stroke-width:1.5"/>
+    <circle cx="90" cy="260" r="27" style="fill:var(--dg-ground);stroke:var(--dg-food);stroke-width:2"/>
+    <circle cx="80" cy="252" r="3" style="fill:var(--dg-food);opacity:0.6"/>
+    <circle cx="98" cy="266" r="3" style="fill:var(--dg-food);opacity:0.6"/>
+    <circle cx="94" cy="248" r="2.5" style="fill:var(--dg-food);opacity:0.6"/>
+    <circle cx="78" cy="268" r="2.5" style="fill:var(--dg-food);opacity:0.6"/>
+  </g>
+  <text class="label" x="90" y="209" text-anchor="middle">Carbohydrates</text>
+  <text class="label" x="90" y="305" text-anchor="middle">
+    <tspan x="90" dy="0">Roti</tspan>
+    <tspan class="ur" x="90" dy="22">روٹی</tspan>
+  </text>
+
+  <!-- === minerals: glass of milk === -->
+  <g id="minerals" data-hl>
+    <rect x="186" y="185" width="168" height="160" rx="10" style="fill:none;stroke:var(--dg-empty);stroke-width:1.5"/>
+    <path d="M252 234 L288 234 L283 286 L257 286 Z" style="fill:none;stroke:var(--dg-stroke);stroke-width:2"/>
+    <path d="M254 246 L286 246 L282.5 284 L257.5 284 Z" style="fill:var(--dg-empty)"/>
+  </g>
+  <text class="label" x="270" y="209" text-anchor="middle">Minerals</text>
+  <text class="label" x="270" y="305" text-anchor="middle">
+    <tspan x="270" dy="0">Milk</tspan>
+    <tspan class="ur" x="270" dy="22">دودھ</tspan>
+  </text>
+</svg>

@@ -22,6 +22,83 @@
     ]
   },
   {
+    "id": "asexual_propagation_methods",
+    "title_en": "Asexual propagation methods",
+    "title_ur": "",
+    "highlights": [
+      "bulb",
+      "cutting",
+      "grafting",
+      "layering",
+      "runner",
+      "tuber"
+    ]
+  },
+  {
+    "id": "cell_to_organism_hierarchy",
+    "title_en": "Cell to organism hierarchy",
+    "title_ur": "",
+    "highlights": [
+      "cell",
+      "organ",
+      "organ_system",
+      "organism",
+      "tissue"
+    ]
+  },
+  {
+    "id": "digestive_system",
+    "title_en": "Human digestive system",
+    "title_ur": "نظام ہضم",
+    "highlights": [
+      "anus",
+      "large_intestine",
+      "liver",
+      "mouth",
+      "oesophagus",
+      "small_intestine",
+      "stomach"
+    ]
+  },
+  {
+    "id": "enzyme_action",
+    "title_en": "Enzyme action",
+    "title_ur": "",
+    "highlights": [
+      "enzyme",
+      "food_molecule",
+      "small_pieces"
+    ]
+  },
+  {
+    "id": "flower_parts",
+    "title_en": "Parts of a flower",
+    "title_ur": "پھول کے حصے",
+    "highlights": [
+      "anther",
+      "carpel",
+      "ovary",
+      "petal",
+      "sepal",
+      "stamen",
+      "stem",
+      "stigma",
+      "style"
+    ]
+  },
+  {
+    "id": "food_groups",
+    "title_en": "Food groups",
+    "title_ur": "",
+    "highlights": [
+      "carbohydrates",
+      "fats",
+      "minerals",
+      "proteins",
+      "vitamins"
+    ]
+  },
+  {
     "id": "fraction_bars",
     "title_en": "Fraction bars",
     "title_ur": "کسر کی پٹیاں",
@@ -53,6 +130,41 @@
       "cytoplasm",
       "nucleus",
       "vacuole"
+    ]
+  },
+  {
+    "id": "pollination",
+    "title_en": "Pollination",
+    "title_ur": "",
+    "highlights": [
+      "anther",
+      "bee",
+      "pollen",
+      "stigma"
+    ]
+  },
+  {
+    "id": "tissue_types",
+    "title_en": "Types of tissue",
+    "title_ur": "",
+    "highlights": [
+      "blood",
+      "epithelial_tissue",
+      "muscle_tissue",
+      "nerve_tissue"
+    ]
+  },
+  {
+    "id": "xylem_phloem",
+    "title_en": "Xylem and phloem",
+    "title_ur": "",
+    "highlights": [
+      "food",
+      "leaf",
+      "phloem",
+      "root",
+      "water",
+      "xylem"
     ]
   }
 ]

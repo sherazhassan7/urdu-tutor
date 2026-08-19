@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img"
+     aria-label="Pollination" data-title-en="Pollination">
+  <title>Pollination</title>
+  <!-- Label rule (SPEC 4): pollen/anther/stigma are English-only textbook
+       terms (no everyday Urdu word for pollen a student would say).
+       The bee is شہد کی مکھی — everyday. -->
+  <defs>
+    <marker id="pol-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" style="fill:var(--dg-stroke)"/>
+    </marker>
+  </defs>
+
+  <!-- ground -->
+  <rect x="0" y="228" width="360" height="32" style="fill:var(--dg-ground)"/>
+
+  <!-- left flower: anthers shedding pollen -->
+  <line x1="85" y1="168" x2="85" y2="232" style="stroke:var(--dg-leaf-dark);stroke-width:3"/>
+  <path d="M60 146 C64 172 106 172 110 146 C96 158 74 158 60 146 Z"
+        style="fill:var(--dg-sun);stroke:var(--dg-stroke);stroke-width:2"/>
+  <g id="anther" data-hl>
+    <line x1="78" y1="150" x2="74" y2="124" style="stroke:var(--dg-leaf-dark);stroke-width:2"/>
+    <line x1="92" y1="150" x2="96" y2="124" style="stroke:var(--dg-leaf-dark);stroke-width:2"/>
+    <ellipse cx="74" cy="118" rx="4.5" ry="7" style="fill:var(--dg-nucleus);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <ellipse cx="96" cy="118" rx="4.5" ry="7" style="fill:var(--dg-nucleus);stroke:var(--dg-stroke);stroke-width:1.5"/>
+  </g>
+
+  <!-- right flower: stigma receiving pollen -->
+  <line x1="275" y1="168" x2="275" y2="232" style="stroke:var(--dg-leaf-dark);stroke-width:3"/>
+  <path d="M250 146 C254 172 296 172 300 146 C286 158 264 158 250 146 Z"
+        style="fill:var(--dg-sun);stroke:var(--dg-stroke);stroke-width:2"/>
+  <g id="stigma" data-hl>
+    <line x1="275" y1="150" x2="275" y2="120" style="stroke:var(--dg-leaf-dark);stroke-width:2"/>
+    <circle cx="275" cy="114" r="6" style="fill:var(--dg-food);stroke:var(--dg-stroke);stroke-width:1.5"/>
+  </g>
+
+  <!-- pollen travelling anther -> stigma -->
+  <path d="M104 108 C150 48 220 48 264 104"
+        style="fill:none;stroke:var(--dg-stroke);stroke-width:1.5;stroke-dasharray:5 4"
+        marker-end="url(#pol-arrow)"/>
+  <g id="pollen" data-hl>
+    <circle cx="130" cy="78" r="3" style="fill:var(--dg-nucleus)"/>
+    <circle cx="158" cy="66" r="3" style="fill:var(--dg-nucleus)"/>
+    <circle cx="200" cy="64" r="3" style="fill:var(--dg-nucleus)"/>
+    <circle cx="230" cy="76" r="3" style="fill:var(--dg-nucleus)"/>
+  </g>
+
+  <!-- bee carrying the pollen -->
+  <g id="bee" data-hl>
+    <ellipse cx="176" cy="82" rx="6" ry="4" style="fill:var(--dg-empty);stroke:var(--dg-stroke);stroke-width:1"/>
+    <ellipse cx="187" cy="81" rx="6" ry="4" style="fill:var(--dg-empty);stroke:var(--dg-stroke);stroke-width:1"/>
+    <ellipse cx="180" cy="92" rx="12" ry="7.5" style="fill:var(--dg-sun);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <line x1="177" y1="85" x2="177" y2="99" style="stroke:var(--dg-stroke);stroke-width:2"/>
+    <line x1="184" y1="85" x2="184" y2="99" style="stroke:var(--dg-stroke);stroke-width:2"/>
+    <circle cx="194" cy="91" r="3.5" style="fill:var(--dg-stroke)"/>
+  </g>
+
+  <!-- labels -->
+  <line x1="130" y1="74" x2="124" y2="52" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="120" y="42" text-anchor="middle">Pollen</text>
+
+  <text class="label" x="180" y="126" text-anchor="middle">
+    <tspan x="180" dy="0">Bee</tspan>
+    <tspan class="ur" x="180" dy="22">شہد کی مکھی</tspan>
+  </text>
+
+  <line x1="68" y1="112" x2="48" y2="98" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="38" y="90" text-anchor="middle">Anther</text>
+
+  <line x1="282" y1="110" x2="304" y2="98" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="318" y="90" text-anchor="middle">Stigma</text>
+</svg>

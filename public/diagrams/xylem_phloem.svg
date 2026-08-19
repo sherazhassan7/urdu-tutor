@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 320" role="img"
+     aria-label="Xylem and phloem" data-title-en="Xylem and phloem">
+  <title>Xylem and phloem</title>
+  <!-- Label rule (SPEC 4): Xylem/Phloem are English-only textbook terms.
+       Water/Food/Root get everyday Urdu (پانی، خوراک، جڑ). -->
+  <defs>
+    <marker id="xp-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" style="fill:var(--dg-stroke)"/>
+    </marker>
+  </defs>
+
+  <!-- ground -->
+  <rect x="0" y="252" width="360" height="68" style="fill:var(--dg-ground)"/>
+
+  <!-- stem -->
+  <rect x="150" y="54" width="60" height="198" rx="8"
+        style="fill:var(--dg-interior);stroke:var(--dg-leaf-dark);stroke-width:2.5"/>
+
+  <!-- leaf feeding the phloem -->
+  <path id="leaf" data-hl d="M210 62 C220 30 260 24 268 44 C258 66 226 74 210 62 Z"
+        style="fill:var(--dg-leaf);stroke:var(--dg-leaf-dark);stroke-width:2"/>
+
+  <!-- xylem: water pipe, up from the roots -->
+  <rect id="xylem" data-hl x="160" y="64" width="14" height="180" rx="6"
+        style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1"/>
+  <line id="water" data-hl x1="167" y1="234" x2="167" y2="84"
+        style="stroke:var(--dg-stroke);stroke-width:2" marker-end="url(#xp-arrow)"/>
+
+  <!-- phloem: food pipe, down from the leaf -->
+  <rect id="phloem" data-hl x="186" y="64" width="14" height="180" rx="6"
+        style="fill:var(--dg-food);stroke:var(--dg-stroke);stroke-width:1"/>
+  <line x1="193" y1="84" x2="193" y2="234"
+        style="stroke:var(--dg-stroke);stroke-width:2" marker-end="url(#xp-arrow)"/>
+  <path id="food" data-hl d="M234 64 C226 74 212 76 204 78"
+        style="fill:none;stroke:var(--dg-stroke);stroke-width:2" marker-end="url(#xp-arrow)"/>
+
+  <!-- roots -->
+  <g id="root" data-hl style="stroke:var(--dg-leaf-dark);stroke-width:2.5;stroke-linecap:round">
+    <line x1="170" y1="252" x2="146" y2="292"/>
+    <line x1="180" y1="252" x2="180" y2="298"/>
+    <line x1="190" y1="252" x2="214" y2="292"/>
+    <line x1="158" y1="272" x2="140" y2="278"/>
+    <line x1="202" y1="272" x2="220" y2="278"/>
+  </g>
+
+  <!-- labels -->
+  <line x1="160" y1="118" x2="122" y2="110" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="118" y="106" text-anchor="end">Xylem</text>
+
+  <line x1="200" y1="152" x2="238" y2="160" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="242" y="164" text-anchor="start">Phloem</text>
+
+  <line x1="160" y1="208" x2="108" y2="202" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="72" y="198" text-anchor="middle">
+    <tspan x="72" dy="0">Water</tspan>
+    <tspan class="ur" x="72" dy="22">پانی</tspan>
+  </text>
+
+  <text class="label" x="298" y="92" text-anchor="middle">
+    <tspan x="298" dy="0">Food</tspan>
+    <tspan class="ur" x="298" dy="22">خوراک</tspan>
+  </text>
+
+  <line x1="212" y1="282" x2="248" y2="278" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="284" y="274" text-anchor="middle">
+    <tspan x="284" dy="0">Root</tspan>
+    <tspan class="ur" x="284" dy="22">جڑ</tspan>
+  </text>
+</svg>

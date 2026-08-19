@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 330" role="img"
+     aria-label="Types of tissue" data-title-en="Types of tissue">
+  <title>Types of tissue</title>
+  <!-- Label rule (SPEC 4): "Epithelial" and "Nerve" are English-only —
+       no everyday Urdu (نس colloquially means vein/tendon, not nerve, so
+       it would mislabel). Muscle gets پٹھے and blood gets خون: both are
+       words a Grade 6 student says every day. -->
+
+  <!-- faint quadrant separators -->
+  <line x1="180" y1="12" x2="180" y2="318" style="stroke:var(--dg-empty);stroke-width:1.5"/>
+  <line x1="12" y1="165" x2="348" y2="165" style="stroke:var(--dg-empty);stroke-width:1.5"/>
+
+  <!-- === epithelial: brick-like row of cells (top-left) === -->
+  <g id="epithelial_tissue" data-hl>
+    <rect x="40" y="34" width="25" height="42" style="fill:var(--dg-interior);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <rect x="65" y="34" width="25" height="42" style="fill:var(--dg-interior);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <rect x="90" y="34" width="25" height="42" style="fill:var(--dg-interior);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <rect x="115" y="34" width="25" height="42" style="fill:var(--dg-interior);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="52" cy="55" r="4" style="fill:var(--dg-nucleus)"/>
+    <circle cx="77" cy="55" r="4" style="fill:var(--dg-nucleus)"/>
+    <circle cx="102" cy="55" r="4" style="fill:var(--dg-nucleus)"/>
+    <circle cx="127" cy="55" r="4" style="fill:var(--dg-nucleus)"/>
+  </g>
+  <text class="label" x="90" y="112" text-anchor="middle">Epithelial tissue</text>
+
+  <!-- === muscle: spindle fibres (top-right) === -->
+  <g id="muscle_tissue" data-hl>
+    <path d="M215 42 C240 32 300 32 325 42 C300 52 240 52 215 42 Z"
+          style="fill:var(--dg-food);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <path d="M215 62 C240 52 300 52 325 62 C300 72 240 72 215 62 Z"
+          style="fill:var(--dg-food);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <ellipse cx="270" cy="42" rx="5" ry="3" style="fill:var(--dg-nucleus)"/>
+    <ellipse cx="270" cy="62" rx="5" ry="3" style="fill:var(--dg-nucleus)"/>
+  </g>
+  <text class="label" x="270" y="102" text-anchor="middle">
+    <tspan x="270" dy="0">Muscle tissue</tspan>
+    <tspan class="ur" x="270" dy="22">پٹھے</tspan>
+  </text>
+
+  <!-- === nerve: neuron with dendrites and a long axon (bottom-left) === -->
+  <g id="nerve_tissue" data-hl>
+    <circle cx="62" cy="210" r="13" style="fill:var(--dg-sun);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="62" cy="210" r="4.5" style="fill:var(--dg-nucleus)"/>
+    <g style="stroke:var(--dg-stroke);stroke-width:1.5;stroke-linecap:round">
+      <line x1="53" y1="200" x2="42" y2="190"/>
+      <line x1="62" y1="197" x2="60" y2="184"/>
+      <line x1="53" y1="219" x2="42" y2="229"/>
+      <line x1="62" y1="223" x2="60" y2="236"/>
+    </g>
+    <path d="M75 210 C100 204 118 216 142 210" style="fill:none;stroke:var(--dg-stroke);stroke-width:2.5"/>
+    <g style="stroke:var(--dg-stroke);stroke-width:1.5;stroke-linecap:round">
+      <line x1="142" y1="210" x2="152" y2="200"/>
+      <line x1="142" y1="210" x2="154" y2="210"/>
+      <line x1="142" y1="210" x2="152" y2="220"/>
+    </g>
+  </g>
+  <text class="label" x="90" y="277" text-anchor="middle">Nerve tissue</text>
+
+  <!-- === blood: red cells in a vessel (bottom-right) === -->
+  <g id="blood" data-hl>
+    <path d="M212 192 C240 186 300 186 328 192" style="fill:none;stroke:var(--dg-stroke);stroke-width:2"/>
+    <path d="M212 232 C240 238 300 238 328 232" style="fill:none;stroke:var(--dg-stroke);stroke-width:2"/>
+    <circle cx="240" cy="212" r="9" style="fill:var(--dg-blood);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="270" cy="206" r="9" style="fill:var(--dg-blood);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="298" cy="214" r="9" style="fill:var(--dg-blood);stroke:var(--dg-stroke);stroke-width:1.5"/>
+  </g>
+  <text class="label" x="270" y="277" text-anchor="middle">
+    <tspan x="270" dy="0">Blood</tspan>
+    <tspan class="ur" x="270" dy="22">خون</tspan>
+  </text>
+</svg>
