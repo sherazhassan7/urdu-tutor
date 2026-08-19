@@ -23,8 +23,13 @@ export const metadata: Metadata = {
   },
 };
 
+// Browser chrome matches the page surface per mode — an accent-green bar
+// over the neutral header would reintroduce green as a surface.
 export const viewport: Viewport = {
-  themeColor: "#0A6A52",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#1b1b1e" },
+  ],
 };
 
 export default function RootLayout({

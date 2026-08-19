@@ -1,25 +1,26 @@
 @import "tailwindcss";
 
 /*
- * Phase 4 palette — "paper and chalkboard". Light: ink on a warm book page.
- * Dark: chalk on a green-black board. One accent: deep green, used STRICTLY
- * for student-authored and interactive elements (student bubble, send,
- * tappable chips/controls) — never for tutor-authored content, so green
- * always reads as "me / something I can do" (the WhatsApp convention).
- * Every pair below was measured: body text >=7:1 (AAA — children, cheap
- * panels, sunlit rooms), secondary and interactive >=4.5:1.
+ * Design-rework palette. Light: ink on a warm book page (kept). Dark: a true
+ * NEUTRAL zinc scale — the earlier green-black board made every surface sit
+ * in the accent's own hue family, so nothing separated. The green (#0A6A52
+ * family) is accent ONLY: student bubble, send, links, focus, press/selected
+ * states. It is never a surface tint and never body text; tutor surfaces are
+ * neutral and separate by elevation (paper vs page) plus a 1px line.
+ * Every text/surface pair is verified >= 4.5:1 by scripts/check-contrast
+ * (see the checkpoint table); body text lands >= 7:1 in both modes.
  */
 :root {
   --ui-page: #ffffff;
-  --ui-page-dim: #f1efe9; /* backdrop beyond the column on wide screens */
-  --ui-paper: #f6f3ea; /* tutor bubble / strip (13.4:1 under ink) */
-  --ui-line: #e5dfd0;
-  --ui-ink: #1f2a24; /* 14.8:1 on page */
-  --ui-ink-2: #57635c; /* 6.3:1 on page */
+  --ui-page-dim: #edeae2; /* desktop backdrop — one clear step off the column */
+  --ui-paper: #f7f4ec; /* elevated surface: tutor bubble, cards, chips, input */
+  --ui-line: #e3ddcd;
+  --ui-ink: #262521; /* 15.3:1 on page */
+  --ui-ink-2: #615d51; /* 6.6:1 on page, 6.0:1 on paper */
   --ui-accent: #0a6a52; /* white on it 6.6:1 */
-  --ui-accent-ink: #0a5b46; /* 7.3:1 on paper, 8.1:1 on page */
-  --ui-accent-tint: #eaf3ee;
-  --ui-math-tint: #edf2ef;
+  --ui-accent-ink: #0a5b46; /* 8.1:1 on page, 7.4:1 on paper */
+  --ui-accent-tint: #e7f2ec; /* press/selected feedback ONLY — never resting */
+  --ui-math-tint: #eeeade; /* neutral warm, de-greened */
   --ui-amber-bg: #fbf1d8;
   --ui-amber-ink: #6e5310; /* 6.4:1 */
   --ui-danger: #a93226; /* 6.6:1 */
@@ -34,19 +35,19 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --ui-page: #131a17;
-    --ui-page-dim: #0c1210;
-    --ui-paper: #1e2823; /* chalk on it 12.8:1 */
-    --ui-line: #2c3831;
-    --ui-ink: #e9ede9;
-    --ui-ink-2: #9fafa6; /* 6.6:1 on paper */
-    --ui-accent: #0e5f4b; /* chalk on it 6.4:1 */
-    --ui-accent-ink: #63cbaa; /* 7.7:1 on paper */
-    --ui-accent-tint: #22302a;
-    --ui-math-tint: #243029;
-    --ui-amber-bg: #38300f;
-    --ui-amber-ink: #edd89b; /* 9.3:1 */
-    --ui-danger: #e2867c;
+    --ui-page: #1b1b1e;
+    --ui-page-dim: #0f0f11;
+    --ui-paper: #26262b; /* 12.9:1 under ink */
+    --ui-line: #3a3a41;
+    --ui-ink: #ededf0;
+    --ui-ink-2: #a9a9b4; /* 6.5:1 on paper */
+    --ui-accent: #0c7258; /* white on it 5.9:1 */
+    --ui-accent-ink: #5ecfa6; /* 7.9:1 on paper */
+    --ui-accent-tint: #24352d; /* press/selected feedback only */
+    --ui-math-tint: #32323a;
+    --ui-amber-bg: #3b3420;
+    --ui-amber-ink: #e5d391; /* 8.3:1 */
+    --ui-danger: #e58a80;
   }
 }
 

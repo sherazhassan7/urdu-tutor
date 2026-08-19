@@ -29,7 +29,11 @@ type Message = {
   interactionId?: string;
 };
 
-const GREETING = "السلام علیکم! بتاؤ، آج کیا سیکھنا ہے؟";
+// The greeting renders as heading + subline on the empty state and as one
+// tutor bubble in an ongoing conversation — same approved string, one source.
+const GREETING_HEAD = "السلام علیکم!";
+const GREETING_SUB = "بتاؤ، آج کیا سیکھنا ہے؟";
+const GREETING = `${GREETING_HEAD} ${GREETING_SUB}`;
 // Error taxonomy — a different message and suggested action per failure
 // class. NETWORK keeps the already-reviewed line; SERVER and RATE_LIMIT are
 // proposal-A strings pending native review.
@@ -369,14 +373,11 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [online, queued, busy]);
 
-  function cycleFontSize() {
-    setFontStep((s) => {
-      const next = (s + 1) % TEXT_SIZES.length;
-      try {
-        localStorage.setItem(TEXT_SIZE_KEY, String(next));
-      } catch {}
-      return next;
-    });
+  function setFontSize(step: number) {
+    setFontStep(step);
+    try {
+      localStorage.setItem(TEXT_SIZE_KEY, String(step));
+    } catch {}
   }
 
   function dismissQuiz() {
@@ -393,7 +394,8 @@ export default function Home() {
 
   // Deliberate reset — the only way the conversation is cleared.
   function newChat() {
-    if (messages.length > 1 && !window.confirm("نئی بات شروع کریں؟")) return;
+    // Proposal string pending native review — matches the «نیا سوال» label.
+    if (messages.length > 1 && !window.confirm("نیا سوال شروع کریں؟")) return;
     abortRef.current?.abort();
     setMessages([{ id: "greeting", sender: "tutor", text: GREETING }]);
     setPinnedDiagram(null);
@@ -723,23 +725,23 @@ export default function Home() {
             <button
               type="button"
               onClick={newChat}
-              className="flex h-11 items-center rounded-full px-3 text-sm font-medium text-[var(--ui-accent-ink)]"
+              className="flex h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-[var(--ui-accent-ink)]"
             >
-              نئی بات
-            </button>
-            <button
-              type="button"
-              onClick={cycleFontSize}
-              aria-label="حروف کا سائز"
-              className="flex h-11 w-11 items-end justify-center gap-0.5 rounded-full pb-2.5 text-[var(--ui-ink-2)]"
-            >
-              <span className="text-xs leading-none" aria-hidden="true">ا</span>
-              <span
-                className={`leading-none ${fontStep === 0 ? "text-sm" : fontStep === 1 ? "text-base" : "text-lg"}`}
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-[18px] w-[18px]"
                 aria-hidden="true"
               >
-                ا
-              </span>
+                <rect x="3" y="3" width="18" height="18" rx="5" />
+                <path d="M12 8v8M8 12h8" />
+              </svg>
+              نیا سوال
             </button>
           </div>
           <button
@@ -771,7 +773,7 @@ export default function Home() {
               />
               <div
                 dir="rtl"
-                className="absolute right-2 top-full z-20 mt-1 w-44 rounded-xl border border-[var(--ui-line)] bg-[var(--ui-page)] py-1 text-right shadow-lg"
+                className="absolute right-2 top-full z-20 mt-1 w-60 rounded-xl border border-[var(--ui-line)] bg-[var(--ui-page)] py-1 text-right shadow-lg"
               >
                 <button
                   type="button"
@@ -813,6 +815,29 @@ export default function Home() {
                 >
                   یہ کیا ہے
                 </button>
+                {/* Text size lives in the menu with a written label — the old
+                    bare «اا» header glyph read as broken text. Option labels
+                    are proposal strings pending native review. */}
+                <div className="mt-1 border-t border-[var(--ui-line)] px-4 pb-2 pt-2">
+                  <p className="text-xs text-[var(--ui-ink-2)]">حروف کا سائز</p>
+                  <div className="mt-2 flex gap-1.5">
+                    {["چھوٹا", "درمیانہ", "بڑا"].map((label, i) => (
+                      <button
+                        key={label}
+                        type="button"
+                        onClick={() => setFontSize(i)}
+                        aria-pressed={fontStep === i}
+                        className={`h-11 min-w-0 flex-1 rounded-lg border text-sm ${
+                          fontStep === i
+                            ? "border-[var(--ui-accent)] bg-[var(--ui-accent-tint)] font-semibold text-[var(--ui-accent-ink)]"
+                            : "border-[var(--ui-line)] text-[var(--ui-ink)]"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             </>
           )}
@@ -852,6 +877,57 @@ export default function Home() {
             }}
             className={`h-full overflow-y-auto overscroll-contain p-4 ${textSize}`}
           >
+            {showStarters ? (
+              /* Empty state: centered greeting over a 2-column grid of
+                 starter cards, then a full-width topics card — the chat-
+                 product convention, not a stacked form. The greeting
+                 message stays in state; it renders as a bubble only once
+                 a conversation exists. */
+              <div dir="rtl" className="flex min-h-full flex-col justify-center gap-7 py-4">
+                <div className="text-center">
+                  <h2 className="text-2xl font-bold leading-relaxed text-[var(--ui-ink)]">
+                    {GREETING_HEAD}
+                  </h2>
+                  <p className="mt-1 text-base leading-loose text-[var(--ui-ink-2)]">
+                    {GREETING_SUB}
+                  </p>
+                </div>
+                <div className="grid grid-cols-2 gap-2" dir="ltr">
+                  {STARTERS.map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      onClick={() => sendMessage(q)}
+                      className="rounded-xl border border-[var(--ui-line)] bg-[var(--ui-paper)] px-3 py-3 text-left text-sm leading-snug text-[var(--ui-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)]"
+                    >
+                      {q}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => setShowTopics(true)}
+                    className="col-span-2 flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--ui-line)] bg-[var(--ui-paper)] px-4 py-3 text-sm font-medium text-[var(--ui-accent-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)]"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      className="h-4 w-4"
+                      aria-hidden="true"
+                    >
+                      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                      <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                    </svg>
+                    sab topics dekho
+                  </button>
+                </div>
+              </div>
+            ) : (
             <div className="flex flex-col gap-3">
               {messages.map((message) => (
                 <div
@@ -1005,43 +1081,14 @@ export default function Home() {
                 </div>
               ))}
 
-              {showStarters && (
-                <div className="mt-1 flex flex-col gap-2" dir="ltr">
-                  <p
-                    dir="rtl"
-                    className="px-1 text-sm text-[var(--ui-ink-2)]"
-                  >
-                    یا ان میں سے کوئی سوال چنو:
-                  </p>
-                  {STARTERS.map((q) => (
-                    <button
-                      key={q}
-                      type="button"
-                      onClick={() => sendMessage(q)}
-                      className="min-h-11 rounded-xl border border-transparent bg-[var(--ui-accent-tint)] px-4 py-3 text-left text-sm leading-snug text-[var(--ui-accent-ink)] active:opacity-80"
-                    >
-                      {q}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    dir="rtl"
-                    onClick={() => setShowTopics(true)}
-                    className="min-h-11 rounded-xl px-4 py-2.5 text-sm font-medium text-[var(--ui-accent-ink)] active:bg-[var(--ui-accent-tint)]"
-                  >
-                    سب topics دیکھو ←
-                  </button>
-                </div>
-              )}
-
-              {followUps.length > 0 && !busy && !showStarters && (
+              {followUps.length > 0 && !busy && (
                 <div className="flex flex-wrap gap-2" dir="ltr">
                   {followUps.map((q) => (
                     <button
                       key={q}
                       type="button"
                       onClick={() => sendMessage(q)}
-                      className="min-h-11 rounded-full border border-transparent bg-[var(--ui-accent-tint)] px-4 py-2 text-left text-sm leading-snug text-[var(--ui-accent-ink)] active:opacity-80"
+                      className="min-h-11 rounded-full border border-[var(--ui-line)] bg-[var(--ui-paper)] px-4 py-2 text-left text-sm leading-snug text-[var(--ui-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)]"
                     >
                       {q}
                     </button>
@@ -1067,6 +1114,7 @@ export default function Home() {
                 </div>
               )}
             </div>
+            )}
           </div>
 
           {gloss && (
@@ -1116,7 +1164,7 @@ export default function Home() {
           messages.filter((m) => m.sender === "student").length >= 3 && (
             <div
               dir="rtl"
-              className="flex shrink-0 items-center gap-2 border-t border-[var(--ui-line)] bg-[var(--ui-accent-tint)] px-4 py-2"
+              className="flex shrink-0 items-center gap-2 border-t border-[var(--ui-line)] bg-[var(--ui-paper)] px-4 py-2"
             >
               <span className="min-w-0 flex-1 text-sm leading-snug text-[var(--ui-ink)]">
                 یہ app فون پر رکھ لو — اگلی بار سیدھا کھلے گی
@@ -1152,42 +1200,49 @@ export default function Home() {
 
         <form
           onSubmit={handleSubmit}
-          className="flex shrink-0 items-center gap-2 border-t border-[var(--ui-line)] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+          className="shrink-0 border-t border-[var(--ui-line)] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
         >
-          <input
-            type="text"
-            dir="rtl"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="اپنا سوال یہاں لکھیں..."
-            className="h-11 flex-1 rounded-full border border-[var(--ui-line)] bg-[var(--ui-page)] px-4 text-base text-[var(--ui-ink)] outline-none focus:border-[var(--ui-accent)]"
-          />
-          {busy ? (
-            <button
-              type="button"
-              onClick={stopTurn}
-              aria-label="روکیں"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--ui-ink-2)] text-white"
-            >
-              <span className="block h-3.5 w-3.5 rounded-[3px] bg-white" aria-hidden="true" />
-            </button>
-          ) : (
-            <button
-              type="submit"
-              aria-label="بھیجیں"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--ui-accent)] text-white"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                className="h-5 w-5 -rotate-90"
-                aria-hidden="true"
+          {/* One rounded field with the send button flush inside it; the
+              whole container takes the accent focus ring. */}
+          <div className="flex items-center gap-1 rounded-full border border-[var(--ui-line)] bg-[var(--ui-paper)] p-1 focus-within:border-[var(--ui-accent)]">
+            <input
+              type="text"
+              dir="rtl"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="اپنا سوال یہاں لکھیں..."
+              className="h-11 min-w-0 flex-1 bg-transparent px-3 text-base text-[var(--ui-ink)] outline-none placeholder:text-[var(--ui-ink-2)]"
+            />
+            {busy ? (
+              <button
+                type="button"
+                onClick={stopTurn}
+                aria-label="روکیں"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--ui-ink-2)] text-[var(--ui-page)]"
               >
-                <path d="M2.94 2.94a1.5 1.5 0 0 1 1.63-.33l16.5 6.5a1.5 1.5 0 0 1 0 2.78l-16.5 6.5a1.5 1.5 0 0 1-2-1.83L4.3 12 2.57 4.77a1.5 1.5 0 0 1 .37-1.83Z" />
-              </svg>
-            </button>
-          )}
+                <span
+                  className="block h-3.5 w-3.5 rounded-[3px] bg-[var(--ui-page)]"
+                  aria-hidden="true"
+                />
+              </button>
+            ) : (
+              <button
+                type="submit"
+                aria-label="بھیجیں"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--ui-accent)] text-white"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  className="h-5 w-5 -rotate-90"
+                  aria-hidden="true"
+                >
+                  <path d="M2.94 2.94a1.5 1.5 0 0 1 1.63-.33l16.5 6.5a1.5 1.5 0 0 1 0 2.78l-16.5 6.5a1.5 1.5 0 0 1-2-1.83L4.3 12 2.57 4.77a1.5 1.5 0 0 1 .37-1.83Z" />
+                </svg>
+              </button>
+            )}
+          </div>
         </form>
       </div>
     </div>
