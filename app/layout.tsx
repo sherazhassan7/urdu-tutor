@@ -38,7 +38,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ur" dir="rtl">
+    <html lang="ur-PK" dir="rtl">
       <body className="antialiased">
         {children}
         <RegisterSW />
