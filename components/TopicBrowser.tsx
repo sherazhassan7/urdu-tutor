@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Diagram from "./Diagram";
 import { TOPIC_GROUPS, type Topic } from "@/lib/topics";
+import { bankForTopic } from "@/lib/practice";
 
 // Full-screen syllabus browser: every Grade 6 science chapter and maths
 // sub-domain (lib/topics.ts), one accordion row each. Rows show honest
@@ -58,12 +59,15 @@ function TopicRow({
   expanded,
   onToggle,
   onPick,
+  onPractice,
 }: {
   topic: Topic;
   expanded: boolean;
   onToggle: () => void;
   onPick: (ask: string) => void;
+  onPractice: (bankId: string) => void;
 }) {
+  const practiceBank = bankForTopic(topic.id);
   return (
     <div className="overflow-hidden rounded-xl border border-[var(--ui-line)] bg-[var(--ui-paper)]">
       <button
@@ -124,6 +128,29 @@ function TopicRow({
                 {q}
               </button>
             ))}
+            {practiceBank && (
+              <button
+                type="button"
+                dir="rtl"
+                onClick={() => onPractice(practiceBank.id)}
+                className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-[var(--ui-line)] bg-[var(--ui-page)] px-3 py-2 text-sm font-medium text-[var(--ui-accent-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)]"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-4 w-4"
+                  aria-hidden="true"
+                >
+                  <path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                </svg>
+                مشق
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -134,9 +161,11 @@ function TopicRow({
 export default function TopicBrowser({
   onPick,
   onClose,
+  onPractice,
 }: {
   onPick: (ask: string) => void;
   onClose: () => void;
+  onPractice: (bankId: string) => void;
 }) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
@@ -189,6 +218,7 @@ export default function TopicBrowser({
                       setExpandedId((cur) => (cur === t.id ? null : t.id))
                     }
                     onPick={onPick}
+                    onPractice={onPractice}
                   />
                 ))}
               </div>

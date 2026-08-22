@@ -1,0 +1,27 @@
+{
+  "_note": "Practice bank (mashq) — see factors_hcf_lcm.json. Maps to Ch 6 outcomes: symbols of first 10 elements, atom/molecule definitions, metals vs non-metals. Strings pending native review.",
+  "id": "atom_molecule",
+  "topicId": "sci_elements",
+  "conceptPrefixes": ["sci.chem.atom_molecule"],
+  "label": "atom & molecule",
+  "questions": [
+    {
+      "type": "mcq",
+      "prompt": "oxygen کا symbol کیا ہے؟",
+      "options": ["O", "OX", "OG", "O2"],
+      "correctIndex": 0
+    },
+    {
+      "type": "mcq",
+      "prompt": "سب سے چھوٹا ذرہ جو chemical reaction میں حصہ لیتا ہے، کیا کہلاتا ہے؟",
+      "options": ["molecule", "atom", "compound", "mixture"],
+      "correctIndex": 1
+    },
+    {
+      "type": "mcq",
+      "prompt": "درج ذیل میں سے کون سی چیز metal ہے؟",
+      "options": ["oxygen", "carbon", "iron", "hydrogen"],
+      "correctIndex": 2
+    }
+  ]
+}

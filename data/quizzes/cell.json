@@ -1,0 +1,27 @@
+{
+  "_note": "Practice bank (mashq) — see factors_hcf_lcm.json. All MCQ (no numeric answers in this topic). Strings pending native review.",
+  "id": "cell",
+  "topicId": "sci_cell",
+  "conceptPrefixes": ["sci.bio.cell"],
+  "label": "plant & animal cell",
+  "questions": [
+    {
+      "type": "mcq",
+      "prompt": "کون سی چیز صرف plant cell میں ہوتی ہے، animal cell میں نہیں؟",
+      "options": ["cell wall", "nucleus", "cell membrane", "cytoplasm"],
+      "correctIndex": 0
+    },
+    {
+      "type": "mcq",
+      "prompt": "cell کا کون سا حصہ اس کے سب کاموں کو control کرتا ہے؟",
+      "options": ["vacuole", "cell wall", "nucleus", "cytoplasm"],
+      "correctIndex": 2
+    },
+    {
+      "type": "mcq",
+      "prompt": "جسم کی سب سے چھوٹی زندہ اکائی کیا ہے؟",
+      "options": ["tissue", "organ", "cell", "organism"],
+      "correctIndex": 2
+    }
+  ]
+}

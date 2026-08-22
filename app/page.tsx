@@ -8,8 +8,10 @@ import DiagramPanel from "@/components/DiagramPanel";
 import Quiz, { QUIZ_CHAPTER } from "./Quiz";
 import TopicBrowser from "@/components/TopicBrowser";
 import LearnedView from "@/components/LearnedView";
+import PracticeQuiz from "@/components/PracticeQuiz";
 import { recordLearned } from "@/lib/learned";
 import { followUpsFor } from "@/lib/followups";
+import { bankById, bankForConcept } from "@/lib/practice";
 
 type Message = {
   id: string;
@@ -126,6 +128,9 @@ type StoredConversation = {
   pinned: { id: string; highlight: string[] } | null;
   // A message typed while offline, waiting for reconnect (capacity one).
   queued?: { id: string; text: string } | null;
+  // Consecutive-correct streak on the current concept (rule 8's signal) —
+  // persisted so a refresh doesn't lose an earned practice offer.
+  streak?: { tag: string; count: number };
 };
 
 function conversationKey(): string {
@@ -164,6 +169,10 @@ export default function Home() {
   const [showWelcome, setShowWelcome] = useState(false);
   const [showTopics, setShowTopics] = useState(false);
   const [showLearned, setShowLearned] = useState(false);
+  // Practice (مشق): the open bank's id, and the bank offered as a chip once
+  // the student has 3+ consecutive correct answers on a covered concept.
+  const [practiceBankId, setPracticeBankId] = useState<string | null>(null);
+  const [practiceOffer, setPracticeOffer] = useState<string | null>(null);
   // Tap-and-hold gloss popover: term + gloss extracted from the tutor's own
   // prose, positioned near the pressed term.
   const [gloss, setGloss] = useState<{ term: string; text: string; x: number; y: number } | null>(null);
@@ -189,6 +198,9 @@ export default function Home() {
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastConceptTag = useRef<string | undefined>(undefined);
+  // Rule 8's signal, tracked client-side: consecutive 'correct' judgments
+  // (prev_answer_correct) on concepts mapping to the same practice bank.
+  const streakRef = useRef<{ tag: string; count: number }>({ tag: "", count: 0 });
   const audioUrls = useRef<Map<string, string>>(new Map());
   const currentAudio = useRef<HTMLAudioElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -335,6 +347,14 @@ export default function Home() {
           setFollowUps(followUpsFor(stored.lastConceptTag));
           if (stored.pinned?.id) setPinnedDiagram(stored.pinned);
           if (stored.queued?.text) setQueued(stored.queued);
+          if (stored.streak) {
+            streakRef.current = stored.streak;
+            const bank =
+              stored.streak.count >= 3
+                ? bankForConcept(stored.streak.tag)
+                : undefined;
+            if (bank) setPracticeOffer(bank.id);
+          }
         }
       }
     } catch {
@@ -354,6 +374,7 @@ export default function Home() {
         lastConceptTag: lastConceptTag.current,
         pinned: pinnedDiagram,
         queued,
+        streak: streakRef.current.count > 0 ? streakRef.current : undefined,
       };
       localStorage.setItem(conversationKey(), JSON.stringify(stored));
     } catch {
@@ -401,7 +422,10 @@ export default function Home() {
     setPinnedDiagram(null);
     setFollowUps([]);
     setQueued(null);
+    setPracticeOffer(null);
+    setPracticeBankId(null);
     lastConceptTag.current = undefined;
+    streakRef.current = { tag: "", count: 0 };
     try {
       localStorage.removeItem(conversationKey());
     } catch {}
@@ -440,6 +464,28 @@ export default function Home() {
       lastConceptTag.current = data.concept_tag;
       recordLearned(data.concept_tag);
       setFollowUps(followUpsFor(data.concept_tag));
+      // Rule 8's signal, for the practice (مشق) offer: count consecutive
+      // 'correct' judgments on concepts mapping to the same practice bank;
+      // wrong/partial resets; a turn with no judgment (null — nothing was
+      // asked last turn) leaves the streak alone.
+      if (data.prev_answer_correct === "correct") {
+        const prev = streakRef.current;
+        const prevBank = prev.tag ? bankForConcept(prev.tag) : undefined;
+        const sameConcept =
+          prev.tag === data.concept_tag ||
+          (prevBank !== undefined && prevBank === bankForConcept(data.concept_tag));
+        streakRef.current = {
+          tag: data.concept_tag,
+          count: sameConcept ? prev.count + 1 : 1,
+        };
+      } else if (data.prev_answer_correct) {
+        streakRef.current = { tag: data.concept_tag, count: 0 };
+      }
+      const offer =
+        streakRef.current.count >= 3
+          ? bankForConcept(streakRef.current.tag)
+          : undefined;
+      setPracticeOffer(offer ? offer.id : null);
       // Update the pinned panel only when this turn names a diagram. On a
       // follow-up with an empty diagram_id the previous diagram stays pinned.
       if (data.diagram_id) {
@@ -662,13 +708,34 @@ export default function Home() {
     return <LearnedView onClose={() => setShowLearned(false)} />;
   }
 
+  const practiceBank = practiceBankId ? bankById(practiceBankId) : undefined;
+  if (practiceBank) {
+    return (
+      <PracticeQuiz
+        bank={practiceBank}
+        sessionId={getSessionId()}
+        onClose={() => setPracticeBankId(null)}
+      />
+    );
+  }
+
   if (showTopics) {
     return (
       <TopicBrowser
         onClose={() => setShowTopics(false)}
         onPick={(ask) => {
           setShowTopics(false);
+          // Mid-turn or with a message queued, sendMessage would silently
+          // drop the pick — park it in the input instead, ready to send.
+          if (busy || queued) {
+            setInput(ask);
+            return;
+          }
           sendMessage(ask);
+        }}
+        onPractice={(bankId) => {
+          setShowTopics(false);
+          setPracticeBankId(bankId);
         }}
       />
     );
@@ -1081,8 +1148,31 @@ export default function Home() {
                 </div>
               ))}
 
-              {followUps.length > 0 && !busy && (
+              {(followUps.length > 0 || practiceOffer) && !busy && (
                 <div className="flex flex-wrap gap-2" dir="ltr">
+                  {practiceOffer && (
+                    <button
+                      type="button"
+                      dir="rtl"
+                      onClick={() => setPracticeBankId(practiceOffer)}
+                      className="flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--ui-line)] bg-[var(--ui-paper)] px-4 py-2 text-sm font-medium text-[var(--ui-accent-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)]"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-4 w-4"
+                        aria-hidden="true"
+                      >
+                        <path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                      </svg>
+                      مشق
+                    </button>
+                  )}
                   {followUps.map((q) => (
                     <button
                       key={q}

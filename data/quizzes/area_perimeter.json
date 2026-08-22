@@ -1,0 +1,25 @@
+{
+  "_note": "Practice bank (mashq) — see factors_hcf_lcm.json. Rectangle dimensions deliberately avoid the tutor's 8x4 and 9x4 worked examples. Strings pending native review.",
+  "id": "area_perimeter",
+  "topicId": "math_area",
+  "conceptPrefixes": ["math.area"],
+  "label": "area & perimeter",
+  "questions": [
+    {
+      "type": "numeric",
+      "prompt": "ایک rectangle 6 سینٹی میٹر لمبا اور 5 سینٹی میٹر چوڑا ہے۔ اس کا area کیا ہوگا؟",
+      "correctAnswer": 30
+    },
+    {
+      "type": "numeric",
+      "prompt": "ایک rectangle 10 سینٹی میٹر لمبا اور 3 سینٹی میٹر چوڑا ہے۔ اس کا perimeter کیا ہوگا؟",
+      "correctAnswer": 26
+    },
+    {
+      "type": "mcq",
+      "prompt": "اسکول کے میدان کے گرد باڑ لگانی ہے۔ یہ جاننے کے لیے کہ کتنی باڑ چاہیے، کیا معلوم کریں گے؟",
+      "options": ["area", "perimeter", "volume", "HCF"],
+      "correctIndex": 1
+    }
+  ]
+}

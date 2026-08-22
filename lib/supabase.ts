@@ -129,3 +129,35 @@ export async function logQuizAttempt(
     );
   }
 }
+
+export type LogPracticeAttemptInput = {
+  sessionId: string;
+  quizId: string;
+  score: number;
+  answers: unknown;
+};
+
+// Practice (مشق) attempts go to their OWN table — never quiz_attempts, so
+// the study's pre/post data cannot be contaminated by a practice row (see
+// supabase/migrations/20260816000000_practice_attempts.sql). Best-effort,
+// same posture as every other logger here.
+export async function logPracticeAttempt(
+  input: LogPracticeAttemptInput,
+): Promise<void> {
+  const db = client();
+  if (!db) return;
+  try {
+    const { error } = await db.from("practice_attempts").insert({
+      session_id: input.sessionId,
+      quiz_id: input.quizId,
+      score: input.score,
+      answers: input.answers,
+    });
+    if (error) console.error("SUPABASE_LOG_ERROR", error.message);
+  } catch (err) {
+    console.error(
+      "SUPABASE_LOG_ERROR",
+      err instanceof Error ? err.message : String(err),
+    );
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "_note": "Practice bank (mashq) — PRODUCT feature, not the study instrument. Prompts follow the main quiz's register: Urdu sentence frame, English technical noun. Q1 and Q3 are the reviewer-specified questions from the 2026-08-22 Phase 4 review; Q2 keeps the checkpoint-approved HCF item (numeric entry, exercising digit normalization). See README.md for the number AND scenario reuse rules.",
+  "id": "factors_hcf_lcm",
+  "topicId": "math_factors",
+  "conceptPrefixes": ["math.factors", "math.number"],
+  "label": "factor · multiple · HCF",
+  "questions": [
+    {
+      "type": "mcq",
+      "prompt": "درج ذیل میں سے کون سا عدد 45 کا factor نہیں ہے؟",
+      "options": ["3", "5", "9", "8"],
+      "correctIndex": 3
+    },
+    {
+      "type": "numeric",
+      "prompt": "22 اور 33 کا HCF معلوم کریں۔",
+      "correctAnswer": 11
+    },
+    {
+      "type": "mcq",
+      "prompt": "علی ہر 6 دن بعد بازار جاتا ہے اور احمد ہر 8 دن بعد۔ آج دونوں بازار گئے ہیں۔ کم سے کم کتنے دن بعد دونوں پھر ایک ہی دن بازار جائیں گے؟",
+      "options": ["14 دن", "24 دن", "48 دن", "16 دن"],
+      "correctIndex": 1
+    }
+  ]
+}
