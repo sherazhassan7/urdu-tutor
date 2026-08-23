@@ -234,10 +234,18 @@ body {
   fill: var(--dg-ink);
 }
 
-/* Fixed light card so the palette stays legible in dark mode too. */
+/* Fixed light card so the palette stays legible in dark mode too. In dark
+ * mode the card dims one step — full white is ~55% of the screen flashing
+ * in a dark room; #e8e8e4 keeps every --dg-* pair comfortably legible
+ * (ink #1f2937 on it is ~12:1). */
 .diagram-card {
   background: #ffffff;
   border-radius: 0.75rem;
+}
+@media (prefers-color-scheme: dark) {
+  .diagram-card {
+    background: #e8e8e4;
+  }
 }
 .diagram-card svg {
   display: block;
@@ -330,4 +338,10 @@ body {
 .ltn {
   -webkit-touch-callout: none;
   user-select: none;
+}
+
+/* One- and two-word technical terms hold together as a unit — "animal
+ * cell" breaking into "animal" / "cell" across lines reads as two terms. */
+.ltn-tight {
+  white-space: nowrap;
 }

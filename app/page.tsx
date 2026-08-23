@@ -925,6 +925,11 @@ export default function Home() {
           <DiagramPanel
             diagramId={pinnedDiagram.id}
             highlight={pinnedDiagram.highlight}
+            onExpandedChange={(open) => {
+              // The expanding panel steals scroll height; keep the newest
+              // message (usually the check question) in view.
+              if (open && nearBottomRef.current) jumpToBottom();
+            }}
           />
         )}
 
@@ -1155,7 +1160,8 @@ export default function Home() {
                       type="button"
                       dir="rtl"
                       onClick={() => setPracticeBankId(practiceOffer)}
-                      className="flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--ui-line)] bg-[var(--ui-paper)] px-4 py-2 text-sm font-medium text-[var(--ui-accent-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)]"
+                      disabled={!!queued}
+                      className="flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--ui-line)] bg-[var(--ui-paper)] px-4 py-2 text-sm font-medium text-[var(--ui-accent-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)] disabled:opacity-40"
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -1178,7 +1184,8 @@ export default function Home() {
                       key={q}
                       type="button"
                       onClick={() => sendMessage(q)}
-                      className="min-h-11 rounded-full border border-[var(--ui-line)] bg-[var(--ui-paper)] px-4 py-2 text-left text-sm leading-snug text-[var(--ui-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)]"
+                      disabled={!!queued}
+                      className="min-h-11 rounded-full border border-[var(--ui-line)] bg-[var(--ui-paper)] px-4 py-2 text-left text-sm leading-snug text-[var(--ui-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)] disabled:opacity-40"
                     >
                       {q}
                     </button>
@@ -1319,7 +1326,8 @@ export default function Home() {
               <button
                 type="submit"
                 aria-label="بھیجیں"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--ui-accent)] text-white"
+                disabled={!!queued}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--ui-accent)] text-white disabled:bg-[var(--ui-line)] disabled:text-[var(--ui-ink-2)]"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"

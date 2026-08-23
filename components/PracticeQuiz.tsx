@@ -95,7 +95,9 @@ export default function PracticeQuiz({
               بند کریں button on a 360px screen. */}
           <h1 className="px-14 text-lg font-semibold text-[var(--ui-ink)]" dir="rtl">
             مشق —{" "}
-            <span dir="ltr" className="ltn">
+            {/* nowrap: the label wraps as one unit, never leaving a dangling
+                separator mid-title. */}
+            <span dir="ltr" className="ltn whitespace-nowrap">
               {bank.label}
             </span>
           </h1>
@@ -125,7 +127,7 @@ export default function PracticeQuiz({
           <div className="flex flex-col gap-6">
             {bank.questions.map((q, qi) => (
               <div key={qi} dir="rtl">
-                <p className="mb-2 font-semibold text-[var(--ui-ink)]">
+                <p className="mb-2 font-semibold leading-loose text-[var(--ui-ink)]">
                   {qi + 1}۔ <PromptText text={q.prompt} />
                 </p>
 
@@ -148,7 +150,7 @@ export default function PracticeQuiz({
                               return next;
                             })
                           }
-                          className={`flex min-h-11 items-center justify-between gap-2 rounded-xl border px-4 py-2 text-start text-base ${
+                          className={`flex min-h-11 items-center justify-between gap-2 rounded-xl border px-4 py-2 text-start text-base leading-loose ${
                             showCorrect
                               ? "border-[var(--ui-accent)] bg-[var(--ui-accent-tint)] text-[var(--ui-accent-ink)]"
                               : showWrong
@@ -262,7 +264,7 @@ export default function PracticeQuiz({
               type="button"
               onClick={handleSubmit}
               disabled={!allAnswered}
-              className="h-11 w-full rounded-full bg-[var(--ui-accent)] text-white disabled:opacity-60"
+              className="h-11 w-full rounded-full bg-[var(--ui-accent)] text-white disabled:bg-[var(--ui-line)] disabled:text-[var(--ui-ink-2)]"
             >
               جمع کروائیں
             </button>

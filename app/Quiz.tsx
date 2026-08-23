@@ -221,7 +221,10 @@ export default function Quiz({
         <div className="flex flex-col gap-6">
           {QUESTIONS.map((q, qi) => (
             <div key={qi} dir="rtl">
-              <p className="mb-2 font-semibold text-[var(--ui-ink)]">
+              {/* leading-loose: Nastaliq stacks tall — default leading makes
+                  multi-line prompts collide (rendering-only fix, approved;
+                  questions/scoring/logging untouched). */}
+              <p className="mb-2 font-semibold leading-loose text-[var(--ui-ink)]">
                 {qi + 1}۔ <PromptText text={q.prompt} />
               </p>
 
@@ -238,7 +241,7 @@ export default function Quiz({
                           return next;
                         })
                       }
-                      className={`min-h-11 rounded-xl border px-4 py-2 text-start text-base ${
+                      className={`min-h-11 rounded-xl border px-4 py-2 text-start text-base leading-loose ${
                         answers[qi] === oi
                           ? "border-[var(--ui-accent)] bg-[var(--ui-accent-tint)] text-[var(--ui-accent-ink)]"
                           : "border-[var(--ui-line)] bg-[var(--ui-page)] text-[var(--ui-ink)]"
@@ -275,7 +278,7 @@ export default function Quiz({
           type="button"
           onClick={handleSubmit}
           disabled={!allAnswered || submitting}
-          className="h-11 w-full rounded-full bg-[var(--ui-accent)] text-white disabled:opacity-60"
+          className="h-11 w-full rounded-full bg-[var(--ui-accent)] text-white disabled:bg-[var(--ui-line)] disabled:text-[var(--ui-ink-2)]"
         >
           {submitting ? "…" : "جمع کروائیں"}
         </button>

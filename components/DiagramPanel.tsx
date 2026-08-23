@@ -20,22 +20,33 @@ const AUTO_EXPAND_KEY = "diagram_auto_expanded";
 export default function DiagramPanel({
   diagramId,
   highlight,
+  onExpandedChange,
 }: {
   diagramId: string;
   highlight: string[];
+  // Fires AFTER the 200ms max-height transition settles, so the parent can
+  // re-anchor its scroll — the expanding panel shrinks the scroll area and
+  // otherwise buries the newest message (the check question) below the fold.
+  onExpandedChange?: (expanded: boolean) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [title, setTitle] = useState("");
+
+  function setExpandedNotify(next: boolean) {
+    setExpanded(next);
+    if (onExpandedChange) setTimeout(() => onExpandedChange(next), 230);
+  }
 
   useEffect(() => {
     try {
       if (!sessionStorage.getItem(AUTO_EXPAND_KEY)) {
         sessionStorage.setItem(AUTO_EXPAND_KEY, "1");
-        setExpanded(true);
+        setExpandedNotify(true);
       }
     } catch {
       // Storage unavailable — stay collapsed, the strip is still tappable.
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -43,7 +54,7 @@ export default function DiagramPanel({
       <button
         type="button"
         dir="rtl"
-        onClick={() => setExpanded((e) => !e)}
+        onClick={() => setExpandedNotify(!expanded)}
         aria-expanded={expanded}
         className="flex h-12 w-full items-center gap-3 px-4 text-right"
       >

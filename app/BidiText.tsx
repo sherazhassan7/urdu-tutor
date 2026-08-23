@@ -53,8 +53,11 @@ function pushWithLatin(nodes: ReactNode[], text: string, keyOf: () => number) {
   let last = 0;
   for (const m of text.matchAll(LATIN_RUN)) {
     if (m.index > last) nodes.push(text.slice(last, m.index));
+    // Short compound terms ("cell wall", "animal cell") must not break
+    // across lines mid-term; longer runs still wrap normally.
+    const tight = m[0].trim().split(/\s+/).length <= 2;
     nodes.push(
-      <span key={keyOf()} className="ltn">
+      <span key={keyOf()} className={tight ? "ltn ltn-tight" : "ltn"}>
         {m[0]}
       </span>,
     );
