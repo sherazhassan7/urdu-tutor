@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 290" role="img"
+     aria-label="Periodic table: first 10 elements" data-title-en="Periodic table: first 10 elements">
+  <title>Periodic table: first 10 elements</title>
+  <!-- First 10 elements in their true periodic positions. Symbols and
+       names English-only throughout (review decision): that is what the
+       book prints and what exams test — so no Arabic-range characters in
+       this file (subsetter rule). -->
+  <g id="h" data-hl>
+    <rect x="12" y="36" width="40" height="46" rx="4" style="fill:var(--dg-empty);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <text class="label" x="17" y="49" text-anchor="start" style="font-size:9px;font-weight:600">1</text>
+    <text class="label" x="32" y="70" text-anchor="middle" style="font-size:17px;font-weight:700">H</text>
+  </g>
+  <g id="he" data-hl>
+    <rect x="306" y="36" width="40" height="46" rx="4" style="fill:var(--dg-empty);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <text class="label" x="311" y="49" text-anchor="start" style="font-size:9px;font-weight:600">2</text>
+    <text class="label" x="326" y="70" text-anchor="middle" style="font-size:17px;font-weight:700">He</text>
+  </g>
+  <g id="li" data-hl>
+    <rect x="12" y="92" width="40" height="46" rx="4" style="fill:var(--dg-empty);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <text class="label" x="17" y="105" text-anchor="start" style="font-size:9px;font-weight:600">3</text>
+    <text class="label" x="32" y="126" text-anchor="middle" style="font-size:17px;font-weight:700">Li</text>
+  </g>
+  <g id="be" data-hl>
+    <rect x="54" y="92" width="40" height="46" rx="4" style="fill:var(--dg-empty);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <text class="label" x="59" y="105" text-anchor="start" style="font-size:9px;font-weight:600">4</text>
+    <text class="label" x="74" y="126" text-anchor="middle" style="font-size:17px;font-weight:700">Be</text>
+  </g>
+  <g id="b" data-hl>
+    <rect x="96" y="92" width="40" height="46" rx="4" style="fill:var(--dg-empty);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <text class="label" x="101" y="105" text-anchor="start" style="font-size:9px;font-weight:600">5</text>
+    <text class="label" x="116" y="126" text-anchor="middle" style="font-size:17px;font-weight:700">B</text>
+  </g>
+  <g id="c" data-hl>
+    <rect x="138" y="92" width="40" height="46" rx="4" style="fill:var(--dg-empty);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <text class="label" x="143" y="105" text-anchor="start" style="font-size:9px;font-weight:600">6</text>
+    <text class="label" x="158" y="126" text-anchor="middle" style="font-size:17px;font-weight:700">C</text>
+  </g>
+  <g id="n" data-hl>
+    <rect x="180" y="92" width="40" height="46" rx="4" style="fill:var(--dg-empty);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <text class="label" x="185" y="105" text-anchor="start" style="font-size:9px;font-weight:600">7</text>
+    <text class="label" x="200" y="126" text-anchor="middle" style="font-size:17px;font-weight:700">N</text>
+  </g>
+  <g id="o" data-hl>
+    <rect x="222" y="92" width="40" height="46" rx="4" style="fill:var(--dg-empty);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <text class="label" x="227" y="105" text-anchor="start" style="font-size:9px;font-weight:600">8</text>
+    <text class="label" x="242" y="126" text-anchor="middle" style="font-size:17px;font-weight:700">O</text>
+  </g>
+  <g id="f" data-hl>
+    <rect x="264" y="92" width="40" height="46" rx="4" style="fill:var(--dg-empty);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <text class="label" x="269" y="105" text-anchor="start" style="font-size:9px;font-weight:600">9</text>
+    <text class="label" x="284" y="126" text-anchor="middle" style="font-size:17px;font-weight:700">F</text>
+  </g>
+  <g id="ne" data-hl>
+    <rect x="306" y="92" width="40" height="46" rx="4" style="fill:var(--dg-empty);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <text class="label" x="311" y="105" text-anchor="start" style="font-size:9px;font-weight:600">10</text>
+    <text class="label" x="326" y="126" text-anchor="middle" style="font-size:17px;font-weight:700">Ne</text>
+  </g>
+  <text class="label" x="24" y="178" text-anchor="start" style="font-size:12px;font-weight:400">H — Hydrogen</text>
+  <text class="label" x="24" y="202" text-anchor="start" style="font-size:12px;font-weight:400">He — Helium</text>
+  <text class="label" x="24" y="226" text-anchor="start" style="font-size:12px;font-weight:400">Li — Lithium</text>
+  <text class="label" x="24" y="250" text-anchor="start" style="font-size:12px;font-weight:400">Be — Beryllium</text>
+  <text class="label" x="24" y="274" text-anchor="start" style="font-size:12px;font-weight:400">B — Boron</text>
+  <text class="label" x="196" y="178" text-anchor="start" style="font-size:12px;font-weight:400">C — Carbon</text>
+  <text class="label" x="196" y="202" text-anchor="start" style="font-size:12px;font-weight:400">N — Nitrogen</text>
+  <text class="label" x="196" y="226" text-anchor="start" style="font-size:12px;font-weight:400">O — Oxygen</text>
+  <text class="label" x="196" y="250" text-anchor="start" style="font-size:12px;font-weight:400">F — Fluorine</text>
+  <text class="label" x="196" y="274" text-anchor="start" style="font-size:12px;font-weight:400">Ne — Neon</text>
+</svg>

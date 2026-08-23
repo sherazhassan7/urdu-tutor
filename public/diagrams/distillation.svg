@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 322" role="img"
+     aria-label="Distillation" data-title-en="Distillation">
+  <title>Distillation</title>
+  <!-- Label rule (SPEC 4): نمکین پانی، آگ، بھاپ، صاف پانی are everyday —
+       bilingual. Condenser is English-only (no everyday Urdu form). -->
+
+  <!-- flask of salt solution -->
+  <g id="flask" data-hl>
+    <circle cx="120" cy="170" r="40" style="fill:none;stroke:var(--dg-stroke);stroke-width:2"/>
+    <path d="M108 96 L108 136 M132 96 L132 136" style="stroke:var(--dg-stroke);stroke-width:2"/>
+    <line x1="108" y1="96" x2="132" y2="96" style="stroke:var(--dg-stroke);stroke-width:2"/>
+  </g>
+  <path id="solution" data-hl d="M83 156 A40 40 0 1 0 157 156 L83 156 Z"
+        style="fill:var(--dg-water);opacity:0.65"/>
+  <g style="fill:var(--dg-stroke)">
+    <circle cx="105" cy="180" r="2"/><circle cx="125" cy="192" r="2"/><circle cx="138" cy="175" r="2"/>
+  </g>
+
+  <!-- vapour rising in the neck -->
+  <g id="vapour" data-hl style="fill:none;stroke:var(--dg-air);stroke-width:2.5;stroke-linecap:round">
+    <path d="M115 130 C111 122 119 116 115 108"/>
+    <path d="M125 132 C121 124 129 118 125 110"/>
+  </g>
+
+  <!-- side tube with condenser jacket, sloping to the beaker -->
+  <line x1="120" y1="98" x2="268" y2="184" style="stroke:var(--dg-air);stroke-width:7"/>
+  <line id="condenser" data-hl x1="158" y1="120" x2="240" y2="168"
+        style="stroke:var(--dg-water);stroke-width:16;opacity:0.45;stroke-linecap:round"/>
+  <circle cx="269" cy="196" r="3" style="fill:var(--dg-water)"/>
+
+  <!-- flame -->
+  <g id="heat" data-hl>
+    <path d="M120 224 C110 240 112 252 120 254 C128 252 130 240 120 224 Z"
+          style="fill:var(--dg-sun);stroke:var(--dg-food);stroke-width:2"/>
+    <line x1="94" y1="258" x2="146" y2="258" style="stroke:var(--dg-stroke);stroke-width:2.5"/>
+  </g>
+
+  <!-- beaker collecting pure water -->
+  <path d="M240 210 L240 282 L320 282 L320 210"
+        style="fill:none;stroke:var(--dg-stroke);stroke-width:2"/>
+  <rect id="pure_water" data-hl x="242" y="248" width="76" height="32"
+        style="fill:var(--dg-water);opacity:0.55"/>
+
+  <!-- labels -->
+  <line x1="95" y1="145" x2="74" y2="70" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="70" y="44" text-anchor="middle">
+    <tspan x="70" dy="0">Salt solution</tspan>
+    <tspan class="ur" x="70" dy="22">نمکین پانی</tspan>
+  </text>
+
+  <line x1="122" y1="107" x2="162" y2="66" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="182" y="44" text-anchor="middle">
+    <tspan x="182" dy="0">Vapour</tspan>
+    <tspan class="ur" x="182" dy="22">بھاپ</tspan>
+  </text>
+
+  <line x1="228" y1="152" x2="264" y2="102" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="268" y="98" text-anchor="start">Condenser</text>
+
+  <text class="label" x="120" y="280" text-anchor="middle">
+    <tspan x="120" dy="0">Heat</tspan>
+    <tspan class="ur" x="120" dy="22">آگ</tspan>
+  </text>
+
+  <line x1="240" y1="254" x2="234" y2="252" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="198" y="248" text-anchor="middle">
+    <tspan x="198" dy="0">Pure water</tspan>
+    <tspan class="ur" x="198" dy="22">صاف پانی</tspan>
+  </text>
+</svg>

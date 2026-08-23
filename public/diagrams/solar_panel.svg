@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 280" role="img"
+     aria-label="Solar panel" data-title-en="Solar panel">
+  <title>Solar panel</title>
+  <!-- Energy chain: sunlight -> panel -> wire -> fan (the book's build-a-
+       solar-panel-fan activity). Label rule (SPEC 4): سورج، تار، پنکھا are
+       everyday; "solar panel" is the spoken term itself — English-only. -->
+  <defs>
+    <marker id="sp-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" style="fill:var(--dg-stroke)"/>
+    </marker>
+  </defs>
+
+  <!-- ground -->
+  <rect x="0" y="200" width="360" height="80" style="fill:var(--dg-ground)"/>
+
+  <!-- sun with rays -->
+  <g id="sun" data-hl>
+    <circle cx="54" cy="50" r="18" style="fill:var(--dg-sun);stroke:var(--dg-stroke);stroke-width:2"/>
+    <g style="stroke:var(--dg-sun);stroke-width:2.5;stroke-linecap:round">
+      <line x1="54" y1="22" x2="54" y2="28"/>
+      <line x1="54" y1="72" x2="54" y2="78"/>
+      <line x1="26" y1="50" x2="32" y2="50"/>
+      <line x1="76" y1="50" x2="82" y2="50"/>
+      <line x1="34" y1="30" x2="38" y2="34"/>
+      <line x1="70" y1="66" x2="74" y2="70"/>
+      <line x1="74" y1="30" x2="70" y2="34"/>
+      <line x1="38" y1="66" x2="34" y2="70"/>
+    </g>
+  </g>
+  <text class="label" x="54" y="100" text-anchor="middle">
+    <tspan x="54" dy="0">Sun</tspan>
+    <tspan class="ur" x="54" dy="22">سورج</tspan>
+  </text>
+
+  <!-- sunlight reaching the panel -->
+  <line id="sunlight" data-hl x1="80" y1="62" x2="122" y2="94"
+        style="stroke:var(--dg-sun);stroke-width:4" marker-end="url(#sp-arrow)"/>
+
+  <!-- tilted panel with cell grid, on a stand -->
+  <g id="panel" data-hl>
+    <path d="M120 130 L200 96 L216 128 L136 162 Z"
+          style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:2;stroke-linejoin:round"/>
+    <g style="stroke:var(--dg-empty);stroke-width:1.5">
+      <line x1="128" y1="146" x2="208" y2="112"/>
+      <line x1="146" y1="119" x2="162" y2="151"/>
+      <line x1="173" y1="107" x2="189" y2="139"/>
+    </g>
+    <line x1="168" y1="148" x2="168" y2="202" style="stroke:var(--dg-stroke);stroke-width:3"/>
+  </g>
+  <line x1="196" y1="100" x2="232" y2="66" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="236" y="62" text-anchor="start">Solar panel</text>
+
+  <!-- wire to the fan -->
+  <path id="wire" data-hl d="M140 160 C162 208 232 214 274 202"
+        style="fill:none;stroke:var(--dg-stroke);stroke-width:2"/>
+
+  <!-- fan with motion arcs -->
+  <g id="fan" data-hl>
+    <line x1="285" y1="162" x2="285" y2="202" style="stroke:var(--dg-stroke);stroke-width:3"/>
+    <g style="stroke:var(--dg-air);stroke-width:4.5;stroke-linecap:round">
+      <line x1="285" y1="158" x2="285" y2="138"/>
+      <line x1="285" y1="158" x2="302" y2="168"/>
+      <line x1="285" y1="158" x2="268" y2="168"/>
+    </g>
+    <circle cx="285" cy="158" r="3.5" style="fill:var(--dg-stroke)"/>
+    <path d="M306 146 C310 152 310 162 306 168" style="fill:none;stroke:var(--dg-stroke);stroke-width:1.5;stroke-dasharray:3 3"/>
+    <path d="M264 146 C260 152 260 162 264 168" style="fill:none;stroke:var(--dg-stroke);stroke-width:1.5;stroke-dasharray:3 3"/>
+  </g>
+
+  <!-- labels in the ground band -->
+  <line x1="225" y1="212" x2="225" y2="228" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="225" y="242" text-anchor="middle">
+    <tspan x="225" dy="0">Wire</tspan>
+    <tspan class="ur" x="225" dy="22">تار</tspan>
+  </text>
+  <text class="label" x="312" y="242" text-anchor="middle">
+    <tspan x="312" dy="0">Fan</tspan>
+    <tspan class="ur" x="312" dy="22">پنکھا</tspan>
+  </text>
+</svg>

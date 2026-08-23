@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" role="img"
+     aria-label="Particle model: three states" data-title-en="Particle model: three states">
+  <title>Particle model: three states</title>
+  <!-- MISCONCEPTION GUARD (review requirement): particles must NOT change
+       size or count between states. Every panel has EXACTLY 9 particles at
+       r=8 — only spacing and arrangement differ. Do not edit one panel's
+       particle size without editing all three.
+       Label rule (SPEC 4): ٹھوس and گیس are everyday; مائع is the primary-
+       school word — bilingual, flagged as a close call. -->
+
+  <!-- === solid: tight regular lattice, resting at the bottom === -->
+  <g id="solid" data-hl>
+    <rect x="10" y="30" width="100" height="140" rx="6" style="fill:none;stroke:var(--dg-stroke);stroke-width:2"/>
+    <circle cx="44" cy="160" r="8" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="60" cy="160" r="8" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="76" cy="160" r="8" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="44" cy="144" r="8" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="60" cy="144" r="8" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="76" cy="144" r="8" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="44" cy="128" r="8" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="60" cy="128" r="8" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="76" cy="128" r="8" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+  </g>
+  <text class="label" x="60" y="196" text-anchor="middle">
+    <tspan x="60" dy="0">Solid</tspan>
+    <tspan class="ur" x="60" dy="22">ٹھوس</tspan>
+  </text>
+
+  <!-- === liquid: same 9 particles, irregular, still close, uneven top === -->
+  <g id="liquid" data-hl>
+    <rect x="130" y="30" width="100" height="140" rx="6" style="fill:none;stroke:var(--dg-stroke);stroke-width:2"/>
+    <circle cx="152" cy="160" r="8" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="169" cy="158" r="8" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="186" cy="161" r="8" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="204" cy="157" r="8" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="160" cy="143" r="8" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="178" cy="145" r="8" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="196" cy="142" r="8" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="169" cy="128" r="8" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="188" cy="127" r="8" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+  </g>
+  <text class="label" x="180" y="196" text-anchor="middle">
+    <tspan x="180" dy="0">Liquid</tspan>
+    <tspan class="ur" x="180" dy="22">مائع</tspan>
+  </text>
+
+  <!-- === gas: same 9 particles, spread through the whole box === -->
+  <g id="gas" data-hl>
+    <rect x="250" y="30" width="100" height="140" rx="6" style="fill:none;stroke:var(--dg-stroke);stroke-width:2"/>
+    <circle cx="264" cy="52" r="8" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="301" cy="44" r="8" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="336" cy="62" r="8" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="272" cy="92" r="8" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="311" cy="86" r="8" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="339" cy="112" r="8" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="266" cy="132" r="8" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="297" cy="152" r="8" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="331" cy="146" r="8" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <!-- small motion dashes on three particles -->
+    <g style="stroke:var(--dg-stroke);stroke-width:1.5;stroke-linecap:round;opacity:0.6">
+      <line x1="278" y1="48" x2="286" y2="45"/>
+      <line x1="322" y1="90" x2="330" y2="94"/>
+      <line x1="285" y1="148" x2="277" y2="144"/>
+    </g>
+  </g>
+  <text class="label" x="300" y="196" text-anchor="middle">
+    <tspan x="300" dy="0">Gas</tspan>
+    <tspan class="ur" x="300" dy="22">گیس</tspan>
+  </text>
+</svg>

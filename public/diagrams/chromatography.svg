@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" role="img"
+     aria-label="Chromatography" data-title-en="Chromatography">
+  <title>Chromatography</title>
+  <!-- Label rule (SPEC 4): کاغذ، سیاہی، رنگ، پانی are everyday words —
+       bilingual. The technique name stays in the title only. -->
+
+  <!-- beaker with water -->
+  <path d="M110 60 L110 260 L250 260 L250 60"
+        style="fill:none;stroke:var(--dg-stroke);stroke-width:2"/>
+  <rect id="water" data-hl x="112" y="225" width="136" height="33"
+        style="fill:var(--dg-water);opacity:0.5"/>
+
+  <!-- rod and hanging paper strip -->
+  <line x1="90" y1="52" x2="270" y2="52" style="stroke:var(--dg-stroke);stroke-width:4;stroke-linecap:round"/>
+  <rect id="paper" data-hl x="168" y="54" width="24" height="191"
+        style="fill:var(--dg-empty);stroke:var(--dg-stroke);stroke-width:1.5"/>
+
+  <!-- original ink spot low on the strip -->
+  <circle id="ink_spot" data-hl cx="180" cy="214" r="6" style="fill:var(--dg-stroke)"/>
+
+  <!-- separated colour spots climbing the strip -->
+  <g id="colours" data-hl>
+    <circle cx="180" cy="182" r="5" style="fill:var(--dg-sun)"/>
+    <circle cx="180" cy="156" r="5" style="fill:var(--dg-food)"/>
+    <circle cx="180" cy="128" r="5" style="fill:var(--dg-blood)"/>
+  </g>
+
+  <!-- labels -->
+  <line x1="192" y1="100" x2="258" y2="90" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="296" y="86" text-anchor="middle">
+    <tspan x="296" dy="0">Paper</tspan>
+    <tspan class="ur" x="296" dy="22">کاغذ</tspan>
+  </text>
+
+  <line x1="174" y1="150" x2="86" y2="140" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="52" y="136" text-anchor="middle">
+    <tspan x="52" dy="0">Colours</tspan>
+    <tspan class="ur" x="52" dy="22">رنگ</tspan>
+  </text>
+
+  <line x1="173" y1="212" x2="86" y2="206" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="52" y="202" text-anchor="middle">
+    <tspan x="52" dy="0">Ink</tspan>
+    <tspan class="ur" x="52" dy="22">سیاہی</tspan>
+  </text>
+
+  <line x1="248" y1="244" x2="274" y2="248" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="306" y="244" text-anchor="middle">
+    <tspan x="306" dy="0">Water</tspan>
+    <tspan class="ur" x="306" dy="22">پانی</tspan>
+  </text>
+</svg>

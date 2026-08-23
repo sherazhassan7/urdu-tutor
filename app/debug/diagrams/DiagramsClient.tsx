@@ -54,6 +54,58 @@ const DIAGRAMS: { id: string; highlights: string[] }[] = [
     id: "enzyme_action",
     highlights: ["food_molecule", "enzyme", "small_pieces"],
   },
+  {
+    id: "particle_model_three_states",
+    highlights: ["solid", "liquid", "gas"],
+  },
+  {
+    id: "changes_of_state",
+    highlights: ["ice", "water", "steam", "melting", "freezing", "evaporation", "condensation", "sublimation"],
+  },
+  {
+    id: "diffusion",
+    highlights: ["before", "after"],
+  },
+  {
+    id: "atom_structure",
+    highlights: ["nucleus", "proton", "neutron", "electron", "shells"],
+  },
+  {
+    id: "element_vs_compound",
+    highlights: ["element", "compound"],
+  },
+  {
+    id: "periodic_table_first_10",
+    highlights: ["h", "he", "li", "be", "b", "c", "n", "o", "f", "ne"],
+  },
+  {
+    id: "filtration",
+    highlights: ["mixture", "funnel", "filter_paper", "residue", "filtrate"],
+  },
+  {
+    id: "distillation",
+    highlights: ["flask", "solution", "vapour", "condenser", "heat", "pure_water"],
+  },
+  {
+    id: "chromatography",
+    highlights: ["paper", "ink_spot", "colours", "water"],
+  },
+  {
+    id: "mixture_vs_compound",
+    highlights: ["mixture", "compound"],
+  },
+  {
+    id: "energy_transfer_bouncing_ball",
+    highlights: ["potential", "kinetic", "bounce", "path"],
+  },
+  {
+    id: "renewable_vs_nonrenewable",
+    highlights: ["renewable", "nonrenewable", "sun", "wind", "water", "coal", "oil", "gas"],
+  },
+  {
+    id: "solar_panel",
+    highlights: ["sun", "sunlight", "panel", "wire", "fan"],
+  },
 ];
 
 export default function DiagramsClient() {

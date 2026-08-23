@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 340" role="img"
+     aria-label="Changes of state" data-title-en="Changes of state">
+  <title>Changes of state</title>
+  <!-- Staged transition diagram (review caution): concrete objects with
+       labelled TRANSITION arrows — heating runs left-to-right above,
+       cooling right-to-left below; no motion is implied inside a state.
+       Label rule (SPEC 4): برف/پانی/بھاپ، پگھلنا/جمنا are everyday words.
+       Evaporation's gloss بھاپ بننا is a phrase (close call, flagged).
+       Condensation and sublimation are English-only — no everyday word. -->
+  <defs>
+    <marker id="cs-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" style="fill:var(--dg-stroke)"/>
+    </marker>
+  </defs>
+
+  <!-- sublimation: solid straight to gas, dashed, over the top -->
+  <path id="sublimation" data-hl d="M60 128 C100 24 260 24 300 128"
+        style="fill:none;stroke:var(--dg-stroke);stroke-width:1.5;stroke-dasharray:5 4"
+        marker-end="url(#cs-arrow)"/>
+  <text class="label" x="180" y="22" text-anchor="middle">Sublimation</text>
+
+  <!-- heating arcs -->
+  <path id="melting" data-hl d="M72 130 C92 102 128 102 150 130"
+        style="fill:none;stroke:var(--dg-stroke);stroke-width:2" marker-end="url(#cs-arrow)"/>
+  <text class="label" x="105" y="66" text-anchor="middle">
+    <tspan x="105" dy="0">Melting</tspan>
+    <tspan class="ur" x="105" dy="22">پگھلنا</tspan>
+  </text>
+
+  <path id="evaporation" data-hl d="M210 130 C230 102 266 102 288 130"
+        style="fill:none;stroke:var(--dg-stroke);stroke-width:2" marker-end="url(#cs-arrow)"/>
+  <text class="label" x="252" y="66" text-anchor="middle">
+    <tspan x="252" dy="0">Evaporation</tspan>
+    <tspan class="ur" x="252" dy="22">بھاپ بننا</tspan>
+  </text>
+
+  <!-- === ice cube === -->
+  <g id="ice" data-hl>
+    <rect x="30" y="140" width="55" height="50" rx="8"
+          style="fill:var(--dg-empty);stroke:var(--dg-water);stroke-width:2.5"/>
+    <line x1="42" y1="152" x2="56" y2="146" style="stroke:var(--dg-water);stroke-width:1.5;opacity:0.7"/>
+    <line x1="48" y1="178" x2="66" y2="170" style="stroke:var(--dg-water);stroke-width:1.5;opacity:0.7"/>
+  </g>
+  <text class="label" x="57" y="214" text-anchor="middle">
+    <tspan x="57" dy="0">Ice</tspan>
+    <tspan class="ur" x="57" dy="22">برف</tspan>
+  </text>
+
+  <!-- === water in a glass === -->
+  <g id="water" data-hl>
+    <path d="M153 140 L207 140 L201 190 L159 190 Z"
+          style="fill:none;stroke:var(--dg-stroke);stroke-width:2"/>
+    <path d="M156 156 L204 156 L200.5 188 L159.5 188 Z"
+          style="fill:var(--dg-water);opacity:0.85"/>
+  </g>
+  <text class="label" x="180" y="214" text-anchor="middle">
+    <tspan x="180" dy="0">Water</tspan>
+    <tspan class="ur" x="180" dy="22">پانی</tspan>
+  </text>
+
+  <!-- === steam === -->
+  <g id="steam" data-hl style="fill:none;stroke:var(--dg-air);stroke-width:3.5;stroke-linecap:round">
+    <path d="M282 188 C276 176 288 168 282 156 C276 144 288 138 284 130"/>
+    <path d="M302 190 C296 178 308 170 302 158 C296 146 308 140 304 132"/>
+    <path d="M322 188 C316 176 328 168 322 156 C316 144 328 138 324 130"/>
+  </g>
+  <text class="label" x="302" y="214" text-anchor="middle">
+    <tspan x="302" dy="0">Steam</tspan>
+    <tspan class="ur" x="302" dy="22">بھاپ</tspan>
+  </text>
+
+  <!-- cooling arcs, dipping under the object labels -->
+  <path id="freezing" data-hl d="M150 198 C128 278 92 278 70 198"
+        style="fill:none;stroke:var(--dg-stroke);stroke-width:2" marker-end="url(#cs-arrow)"/>
+  <text class="label" x="105" y="296" text-anchor="middle">
+    <tspan x="105" dy="0">Freezing</tspan>
+    <tspan class="ur" x="105" dy="22">جمنا</tspan>
+  </text>
+
+  <path id="condensation" data-hl d="M288 198 C266 278 230 278 208 198"
+        style="fill:none;stroke:var(--dg-stroke);stroke-width:2" marker-end="url(#cs-arrow)"/>
+  <text class="label" x="252" y="296" text-anchor="middle">Condensation</text>
+</svg>

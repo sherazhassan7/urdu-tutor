@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 340" role="img"
+     aria-label="Renewable vs non-renewable energy" data-title-en="Renewable vs non-renewable energy">
+  <title>Renewable vs non-renewable energy</title>
+  <!-- Label rule (SPEC 4): every source has an everyday Urdu name
+       (سورج، ہوا، پانی، کوئلہ، تیل، گیس) — bilingual. The category headers
+       are English-only: no everyday single word exists for renewable. -->
+
+  <text class="label" x="90" y="28" text-anchor="middle">Renewable</text>
+  <text class="label" x="270" y="28" text-anchor="middle">Non-renewable</text>
+  <line x1="180" y1="40" x2="180" y2="315" style="stroke:var(--dg-empty);stroke-width:1.5"/>
+
+  <g id="renewable" data-hl>
+    <!-- sun -->
+    <g id="sun" data-hl>
+      <circle cx="90" cy="62" r="15" style="fill:var(--dg-sun);stroke:var(--dg-stroke);stroke-width:2"/>
+      <g style="stroke:var(--dg-sun);stroke-width:2.5;stroke-linecap:round">
+        <line x1="90" y1="38" x2="90" y2="44"/>
+        <line x1="90" y1="80" x2="90" y2="86"/>
+        <line x1="66" y1="62" x2="72" y2="62"/>
+        <line x1="108" y1="62" x2="114" y2="62"/>
+        <line x1="73" y1="45" x2="77" y2="49"/>
+        <line x1="103" y1="75" x2="107" y2="79"/>
+        <line x1="107" y1="45" x2="103" y2="49"/>
+        <line x1="77" y1="75" x2="73" y2="79"/>
+      </g>
+    </g>
+    <text class="label" x="90" y="106" text-anchor="middle">
+      <tspan x="90" dy="0">Sun</tspan>
+      <tspan class="ur" x="90" dy="22">سورج</tspan>
+    </text>
+
+    <!-- wind turbine -->
+    <g id="wind" data-hl>
+      <line x1="90" y1="152" x2="90" y2="182" style="stroke:var(--dg-stroke);stroke-width:3"/>
+      <g style="stroke:var(--dg-air);stroke-width:4.5;stroke-linecap:round">
+        <line x1="90" y1="152" x2="90" y2="132"/>
+        <line x1="90" y1="152" x2="107" y2="162"/>
+        <line x1="90" y1="152" x2="73" y2="162"/>
+      </g>
+      <circle cx="90" cy="152" r="3.5" style="fill:var(--dg-stroke)"/>
+    </g>
+    <text class="label" x="90" y="212" text-anchor="middle">
+      <tspan x="90" dy="0">Wind</tspan>
+      <tspan class="ur" x="90" dy="22">ہوا</tspan>
+    </text>
+
+    <!-- flowing water -->
+    <g id="water" data-hl style="fill:none;stroke:var(--dg-water);stroke-width:3;stroke-linecap:round">
+      <path d="M64 250 C73 244 81 256 90 250 C99 244 107 256 116 250"/>
+      <path d="M64 262 C73 256 81 268 90 262 C99 256 107 268 116 262"/>
+    </g>
+    <text class="label" x="90" y="298" text-anchor="middle">
+      <tspan x="90" dy="0">Water</tspan>
+      <tspan class="ur" x="90" dy="22">پانی</tspan>
+    </text>
+  </g>
+
+  <g id="nonrenewable" data-hl>
+    <!-- coal lump -->
+    <path id="coal" data-hl d="M254 62 L266 46 L286 48 L292 62 L284 76 L262 76 Z"
+          style="fill:var(--dg-stroke);stroke:var(--dg-ink);stroke-width:1.5;stroke-linejoin:round"/>
+    <text class="label" x="270" y="106" text-anchor="middle">
+      <tspan x="270" dy="0">Coal</tspan>
+      <tspan class="ur" x="270" dy="22">کوئلہ</tspan>
+    </text>
+
+    <!-- oil barrel -->
+    <g id="oil" data-hl>
+      <rect x="252" y="134" width="36" height="44" rx="4" style="fill:var(--dg-food);stroke:var(--dg-stroke);stroke-width:2"/>
+      <line x1="252" y1="148" x2="288" y2="148" style="stroke:var(--dg-stroke);stroke-width:1.5"/>
+      <line x1="252" y1="164" x2="288" y2="164" style="stroke:var(--dg-stroke);stroke-width:1.5"/>
+    </g>
+    <text class="label" x="270" y="212" text-anchor="middle">
+      <tspan x="270" dy="0">Oil</tspan>
+      <tspan class="ur" x="270" dy="22">تیل</tspan>
+    </text>
+
+    <!-- gas flame -->
+    <path id="gas" data-hl d="M270 232 C260 250 262 264 270 266 C278 264 280 250 270 232 Z"
+          style="fill:var(--dg-sun);stroke:var(--dg-food);stroke-width:2"/>
+    <text class="label" x="270" y="298" text-anchor="middle">
+      <tspan x="270" dy="0">Gas</tspan>
+      <tspan class="ur" x="270" dy="22">گیس</tspan>
+    </text>
+  </g>
+</svg>

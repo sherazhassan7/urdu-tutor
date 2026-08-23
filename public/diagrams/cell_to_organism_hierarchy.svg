@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 400" role="img"
      aria-label="Cell to organism hierarchy" data-title-en="Cell to organism hierarchy">
   <title>Cell to organism hierarchy</title>
-  <!-- Labels English-only except Organism: cell/tissue/organ are the exact
-       English-medium textbook terms with no everyday Urdu form a Grade 6
-       student would say aloud (SPEC 4 rule); جاندار for organism is
-       genuinely everyday. -->
+  <!-- Labels English-only except Organ (عضو) and Organism (جاندار):
+       cell/tissue are English-medium textbook terms with no everyday Urdu
+       form (SPEC 4 rule). عضو added per batch-one review — in a hierarchy
+       diagram the rung names ARE the content, and an English-only rung
+       breaks a ladder whose other rungs carry Urdu. -->
   <defs>
     <marker id="hier-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M0 0 L10 5 L0 10 z" style="fill:var(--dg-stroke)"/>
@@ -36,7 +37,10 @@
   <!-- organ: stomach-like shape -->
   <path id="organ" data-hl d="M88 186 C90 174 116 172 119 186 C122 200 110 212 96 210 C84 208 85 196 88 186 Z"
         style="fill:var(--dg-food);stroke:var(--dg-stroke);stroke-width:2"/>
-  <text class="label" x="215" y="197" text-anchor="middle">Organ</text>
+  <text class="label" x="215" y="190" text-anchor="middle">
+    <tspan x="215" dy="0">Organ</tspan>
+    <tspan class="ur" x="215" dy="22">عضو</tspan>
+  </text>
   <line x1="100" y1="216" x2="100" y2="240" style="stroke:var(--dg-stroke);stroke-width:2" marker-end="url(#hier-arrow)"/>
 
   <!-- organ system: torso outline with a canal running through it -->

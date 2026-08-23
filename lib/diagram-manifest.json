@@ -35,6 +35,18 @@
     ]
   },
   {
+    "id": "atom_structure",
+    "title_en": "Atom structure",
+    "title_ur": "",
+    "highlights": [
+      "electron",
+      "neutron",
+      "nucleus",
+      "proton",
+      "shells"
+    ]
+  },
+  {
     "id": "cell_to_organism_hierarchy",
     "title_en": "Cell to organism hierarchy",
     "title_ur": "",
@@ -44,6 +56,41 @@
       "organ_system",
       "organism",
       "tissue"
+    ]
+  },
+  {
+    "id": "changes_of_state",
+    "title_en": "Changes of state",
+    "title_ur": "",
+    "highlights": [
+      "condensation",
+      "evaporation",
+      "freezing",
+      "ice",
+      "melting",
+      "steam",
+      "sublimation",
+      "water"
+    ]
+  },
+  {
+    "id": "chromatography",
+    "title_en": "Chromatography",
+    "title_ur": "",
+    "highlights": [
+      "colours",
+      "ink_spot",
+      "paper",
+      "water"
+    ]
+  },
+  {
+    "id": "diffusion",
+    "title_en": "Diffusion",
+    "title_ur": "",
+    "highlights": [
+      "after",
+      "before"
     ]
   },
   {
@@ -61,6 +108,39 @@
     ]
   },
   {
+    "id": "distillation",
+    "title_en": "Distillation",
+    "title_ur": "",
+    "highlights": [
+      "condenser",
+      "flask",
+      "heat",
+      "pure_water",
+      "solution",
+      "vapour"
+    ]
+  },
+  {
+    "id": "element_vs_compound",
+    "title_en": "Element vs compound",
+    "title_ur": "",
+    "highlights": [
+      "compound",
+      "element"
+    ]
+  },
+  {
+    "id": "energy_transfer_bouncing_ball",
+    "title_en": "Energy transfer: bouncing ball",
+    "title_ur": "",
+    "highlights": [
+      "bounce",
+      "kinetic",
+      "path",
+      "potential"
+    ]
+  },
+  {
     "id": "enzyme_action",
     "title_en": "Enzyme action",
     "title_ur": "",
@@ -68,6 +148,18 @@
       "enzyme",
       "food_molecule",
       "small_pieces"
+    ]
+  },
+  {
+    "id": "filtration",
+    "title_en": "Filtration",
+    "title_ur": "",
+    "highlights": [
+      "filter_paper",
+      "filtrate",
+      "funnel",
+      "mixture",
+      "residue"
     ]
   },
   {
@@ -108,6 +200,42 @@
     ]
   },
   {
+    "id": "mixture_vs_compound",
+    "title_en": "Mixture vs compound",
+    "title_ur": "",
+    "highlights": [
+      "compound",
+      "mixture"
+    ]
+  },
+  {
+    "id": "particle_model_three_states",
+    "title_en": "Particle model: three states",
+    "title_ur": "",
+    "highlights": [
+      "gas",
+      "liquid",
+      "solid"
+    ]
+  },
+  {
+    "id": "periodic_table_first_10",
+    "title_en": "Periodic table: first 10 elements",
+    "title_ur": "",
+    "highlights": [
+      "b",
+      "be",
+      "c",
+      "f",
+      "h",
+      "he",
+      "li",
+      "n",
+      "ne",
+      "o"
+    ]
+  },
+  {
     "id": "photosynthesis_basic",
     "title_en": "Photosynthesis",
     "title_ur": "ضیائی تالیف",
@@ -141,6 +269,33 @@
       "bee",
       "pollen",
       "stigma"
+    ]
+  },
+  {
+    "id": "renewable_vs_nonrenewable",
+    "title_en": "Renewable vs non-renewable energy",
+    "title_ur": "",
+    "highlights": [
+      "coal",
+      "gas",
+      "nonrenewable",
+      "oil",
+      "renewable",
+      "sun",
+      "water",
+      "wind"
+    ]
+  },
+  {
+    "id": "solar_panel",
+    "title_en": "Solar panel",
+    "title_ur": "",
+    "highlights": [
+      "fan",
+      "panel",
+      "sun",
+      "sunlight",
+      "wire"
     ]
   },
   {

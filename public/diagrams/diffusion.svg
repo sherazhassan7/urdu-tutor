@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250" role="img"
+     aria-label="Diffusion" data-title-en="Diffusion">
+  <title>Diffusion</title>
+  <!-- Staged before/after composition (review caution): a single snapshot
+       of "particles spreading" reads as "particles sitting". Both panels
+       have EXACTLY 12 scent particles — spreading, not multiplying.
+       Label rule (SPEC 4): پہلے/بعد/خوشبو are everyday words. -->
+  <defs>
+    <marker id="df-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" style="fill:var(--dg-stroke)"/>
+    </marker>
+  </defs>
+
+  <!-- === before: scent clustered at the bottle === -->
+  <g id="before" data-hl>
+    <rect x="10" y="40" width="162" height="140" rx="6" style="fill:none;stroke:var(--dg-stroke);stroke-width:2"/>
+    <rect x="26" y="146" width="22" height="32" rx="3" style="fill:var(--dg-food);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <rect x="32" y="136" width="10" height="10" style="fill:var(--dg-food);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <g style="fill:var(--dg-nucleus)">
+      <circle cx="42" cy="124" r="3.5"/><circle cx="54" cy="130" r="3.5"/>
+      <circle cx="64" cy="122" r="3.5"/><circle cx="50" cy="144" r="3.5"/>
+      <circle cx="62" cy="150" r="3.5"/><circle cx="72" cy="138" r="3.5"/>
+      <circle cx="56" cy="162" r="3.5"/><circle cx="68" cy="166" r="3.5"/>
+      <circle cx="78" cy="154" r="3.5"/><circle cx="44" cy="158" r="3.5"/>
+      <circle cx="76" cy="170" r="3.5"/><circle cx="84" cy="164" r="3.5"/>
+    </g>
+    <line x1="40" y1="134" x2="90" y2="98" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  </g>
+  <text class="label" x="112" y="72" text-anchor="middle">
+    <tspan x="112" dy="0">Perfume</tspan>
+    <tspan class="ur" x="112" dy="22">خوشبو</tspan>
+  </text>
+  <text class="label" x="91" y="206" text-anchor="middle">
+    <tspan x="91" dy="0">Before</tspan>
+    <tspan class="ur" x="91" dy="22">پہلے</tspan>
+  </text>
+
+  <line x1="174" y1="110" x2="186" y2="110" style="stroke:var(--dg-stroke);stroke-width:2" marker-end="url(#df-arrow)"/>
+
+  <!-- === after: same 12 particles spread through the room === -->
+  <g id="after" data-hl>
+    <rect x="188" y="40" width="162" height="140" rx="6" style="fill:none;stroke:var(--dg-stroke);stroke-width:2"/>
+    <rect x="204" y="146" width="22" height="32" rx="3" style="fill:var(--dg-food);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <rect x="210" y="136" width="10" height="10" style="fill:var(--dg-food);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <g style="fill:var(--dg-nucleus)">
+      <circle cx="206" cy="58" r="3.5"/><circle cx="244" cy="66" r="3.5"/>
+      <circle cx="286" cy="54" r="3.5"/><circle cx="322" cy="70" r="3.5"/>
+      <circle cx="226" cy="96" r="3.5"/><circle cx="264" cy="104" r="3.5"/>
+      <circle cx="302" cy="92" r="3.5"/><circle cx="336" cy="112" r="3.5"/>
+      <circle cx="242" cy="140" r="3.5"/><circle cx="280" cy="150" r="3.5"/>
+      <circle cx="314" cy="138" r="3.5"/><circle cx="334" cy="164" r="3.5"/>
+    </g>
+  </g>
+  <text class="label" x="269" y="206" text-anchor="middle">
+    <tspan x="269" dy="0">After</tspan>
+    <tspan class="ur" x="269" dy="22">بعد</tspan>
+  </text>
+</svg>

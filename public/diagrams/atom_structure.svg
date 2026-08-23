@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" role="img"
+     aria-label="Atom structure" data-title-en="Atom structure">
+  <title>Atom structure</title>
+  <!-- Bohr model of carbon: 6 protons + 6 neutrons in the nucleus, 2 + 4
+       electrons on two shells. English-only labels (SPEC 4): none of these
+       terms has an everyday Urdu form, so per the subsetter rule this file
+       carries NO Arabic-range characters at all. -->
+
+  <text class="label" x="20" y="26" text-anchor="start">Carbon atom</text>
+
+  <!-- shells -->
+  <g id="shells" data-hl style="fill:none;stroke:var(--dg-stroke);stroke-width:1.5">
+    <circle cx="180" cy="150" r="60"/>
+    <circle cx="180" cy="150" r="105"/>
+  </g>
+  <line x1="254" y1="76" x2="296" y2="52" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="300" y="48" text-anchor="start">Shell</text>
+
+  <!-- nucleus: 6 protons (red) + 6 neutrons (grey), same size -->
+  <g id="nucleus" data-hl>
+    <g id="proton" data-hl style="fill:var(--dg-blood);stroke:var(--dg-stroke);stroke-width:1.5">
+      <circle cx="180" cy="136" r="7"/>
+      <circle cx="167" cy="146" r="7"/>
+      <circle cx="193" cy="146" r="7"/>
+      <circle cx="174" cy="160" r="7"/>
+      <circle cx="188" cy="162" r="7"/>
+      <circle cx="180" cy="149" r="7"/>
+    </g>
+    <g id="neutron" data-hl style="fill:var(--dg-air);stroke:var(--dg-stroke);stroke-width:1.5">
+      <circle cx="168" cy="134" r="7"/>
+      <circle cx="192" cy="134" r="7"/>
+      <circle cx="163" cy="157" r="7"/>
+      <circle cx="197" cy="157" r="7"/>
+      <circle cx="173" cy="147" r="7"/>
+      <circle cx="187" cy="150" r="7"/>
+    </g>
+  </g>
+  <line x1="162" y1="136" x2="74" y2="68" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="70" y="62" text-anchor="end">Nucleus</text>
+
+  <!-- electrons: 2 on the inner shell, 4 on the outer -->
+  <g id="electron" data-hl style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5">
+    <circle cx="180" cy="90" r="5.5"/>
+    <circle cx="180" cy="210" r="5.5"/>
+    <circle cx="75" cy="150" r="5.5"/>
+    <circle cx="285" cy="150" r="5.5"/>
+    <circle cx="180" cy="45" r="5.5"/>
+    <circle cx="180" cy="255" r="5.5"/>
+  </g>
+
+  <!-- legend -->
+  <circle cx="32" cy="281" r="6" style="fill:var(--dg-blood);stroke:var(--dg-stroke);stroke-width:1.5"/>
+  <text class="label" x="44" y="286" text-anchor="start">Proton</text>
+  <circle cx="140" cy="281" r="6" style="fill:var(--dg-air);stroke:var(--dg-stroke);stroke-width:1.5"/>
+  <text class="label" x="152" y="286" text-anchor="start">Neutron</text>
+  <circle cx="258" cy="281" r="6" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+  <text class="label" x="270" y="286" text-anchor="start">Electron</text>
+</svg>
