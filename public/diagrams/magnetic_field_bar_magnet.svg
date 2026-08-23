@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 310" role="img"
+     aria-label="Magnetic field of a bar magnet" data-title-en="Magnetic field of a bar magnet">
+  <title>Magnetic field of a bar magnet</title>
+  <!-- Field lines exit N, arc around, enter S — arrowheads at the apexes
+       show the direction (the iron-filings figure, drawn as lines). Label
+       rule (SPEC 4): مقناطیس is the school-taught, commonly said word —
+       bilingual (close call, flagged). N/S and field line stay English. -->
+
+  <!-- field lines -->
+  <g id="field_lines" data-hl style="fill:none;stroke:var(--dg-stroke);stroke-width:1.5">
+    <path d="M118 130 C40 110 40 44 180 40 C320 44 320 110 242 130"/>
+    <path d="M118 122 C80 106 80 66 180 62 C280 66 280 106 242 122"/>
+    <path d="M118 150 C40 170 40 236 180 240 C320 236 320 170 242 150"/>
+    <path d="M118 158 C80 174 80 214 180 218 C280 214 280 174 242 158"/>
+  </g>
+  <g style="fill:var(--dg-stroke)">
+    <path d="M174 36 L186 40 L174 44 Z"/>
+    <path d="M174 58 L186 62 L174 66 Z"/>
+    <path d="M174 236 L186 240 L174 244 Z"/>
+    <path d="M174 214 L186 218 L174 222 Z"/>
+  </g>
+
+  <!-- bar magnet: N red, S blue -->
+  <g id="magnet" data-hl>
+    <rect id="north" data-hl x="120" y="120" width="60" height="40"
+          style="fill:var(--dg-blood);stroke:var(--dg-stroke);stroke-width:2"/>
+    <rect id="south" data-hl x="180" y="120" width="60" height="40"
+          style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:2"/>
+    <text class="label" x="150" y="147" text-anchor="middle"
+          style="fill:#ffffff;font-size:18px;font-weight:700">N</text>
+    <text class="label" x="210" y="147" text-anchor="middle"
+          style="fill:#ffffff;font-size:18px;font-weight:700">S</text>
+  </g>
+
+  <!-- labels -->
+  <line x1="86" y1="50" x2="70" y2="34" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="66" y="28" text-anchor="end">Field line</text>
+
+  <text class="label" x="180" y="274" text-anchor="middle">
+    <tspan x="180" dy="0">Magnet</tspan>
+    <tspan class="ur" x="180" dy="22">مقناطیس</tspan>
+  </text>
+</svg>

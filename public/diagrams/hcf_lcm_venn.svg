@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 290" role="img"
+     aria-label="HCF and LCM with a Venn diagram" data-title-en="HCF and LCM with a Venn diagram">
+  <title>HCF and LCM with a Venn diagram</title>
+  <!-- Prime factors of 34 (2 × 17) and 51 (3 × 17) in a Venn: the shared
+       factor is the HCF; all factors together give the LCM. The pair is
+       chosen OFF every banned number set (worked examples, main quiz,
+       practice banks). English-only file (subsetter rule). -->
+
+  <g id="factors_34" data-hl>
+    <circle cx="130" cy="125" r="72" style="fill:var(--dg-water);opacity:0.22"/>
+    <circle cx="130" cy="125" r="72" style="fill:none;stroke:var(--dg-stroke);stroke-width:2"/>
+    <text class="label" x="88" y="34" text-anchor="middle" style="font-size:17px">34</text>
+    <text class="label" x="95" y="132" text-anchor="middle" style="font-size:19px">2</text>
+  </g>
+
+  <g id="factors_51" data-hl>
+    <circle cx="230" cy="125" r="72" style="fill:var(--dg-sun);opacity:0.28"/>
+    <circle cx="230" cy="125" r="72" style="fill:none;stroke:var(--dg-stroke);stroke-width:2"/>
+    <text class="label" x="272" y="34" text-anchor="middle" style="font-size:17px">51</text>
+    <text class="label" x="265" y="132" text-anchor="middle" style="font-size:19px">3</text>
+  </g>
+
+  <g id="common" data-hl>
+    <text class="label" x="180" y="132" text-anchor="middle" style="font-size:19px">17</text>
+  </g>
+
+  <text id="hcf" data-hl class="label" x="180" y="234" text-anchor="middle" style="font-size:15px">HCF = 17</text>
+  <text id="lcm" data-hl class="label" x="180" y="262" text-anchor="middle" style="font-size:15px;font-weight:400">LCM = 2 × 17 × 3 = 102</text>
+</svg>

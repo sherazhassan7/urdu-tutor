@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" role="img"
+     aria-label="Circuit symbols" data-title-en="Circuit symbols">
+  <title>Circuit symbols</title>
+  <!-- The PCTB textbook's printed circuit symbols, drawn to convention:
+       cell = long thin + short thick line; battery = two cells; bulb =
+       circle with cross; switch = open lever between contacts; wire =
+       straight line. English-only labels (review instruction): students
+       are marked against these exact symbols and names — so no
+       Arabic-range characters in this file (subsetter rule). -->
+
+  <!-- cell -->
+  <g id="cell" data-hl style="stroke:var(--dg-stroke)">
+    <line x1="40" y1="45" x2="94" y2="45" style="stroke-width:2"/>
+    <line x1="106" y1="45" x2="160" y2="45" style="stroke-width:2"/>
+    <line x1="96" y1="29" x2="96" y2="61" style="stroke-width:2"/>
+    <line x1="106" y1="38" x2="106" y2="52" style="stroke-width:4.5"/>
+  </g>
+  <text class="label" x="185" y="50" text-anchor="start">Cell</text>
+
+  <!-- battery: two cells in series -->
+  <g id="battery" data-hl style="stroke:var(--dg-stroke)">
+    <line x1="40" y1="100" x2="80" y2="100" style="stroke-width:2"/>
+    <line x1="82" y1="84" x2="82" y2="116" style="stroke-width:2"/>
+    <line x1="92" y1="93" x2="92" y2="107" style="stroke-width:4.5"/>
+    <line x1="108" y1="84" x2="108" y2="116" style="stroke-width:2"/>
+    <line x1="118" y1="93" x2="118" y2="107" style="stroke-width:4.5"/>
+    <line x1="120" y1="100" x2="160" y2="100" style="stroke-width:2"/>
+  </g>
+  <text class="label" x="185" y="105" text-anchor="start">Battery</text>
+
+  <!-- bulb: circle with cross -->
+  <g id="bulb" data-hl style="stroke:var(--dg-stroke)">
+    <line x1="40" y1="155" x2="87" y2="155" style="stroke-width:2"/>
+    <line x1="113" y1="155" x2="160" y2="155" style="stroke-width:2"/>
+    <circle cx="100" cy="155" r="13" style="fill:none;stroke-width:2"/>
+    <line x1="91" y1="146" x2="109" y2="164" style="stroke-width:2"/>
+    <line x1="109" y1="146" x2="91" y2="164" style="stroke-width:2"/>
+  </g>
+  <text class="label" x="185" y="160" text-anchor="start">Bulb</text>
+
+  <!-- switch: open lever between contacts -->
+  <g id="switch" data-hl style="stroke:var(--dg-stroke)">
+    <line x1="40" y1="210" x2="78" y2="210" style="stroke-width:2"/>
+    <line x1="122" y1="210" x2="160" y2="210" style="stroke-width:2"/>
+    <circle cx="81" cy="210" r="3" style="fill:var(--dg-stroke)"/>
+    <circle cx="119" cy="210" r="3" style="fill:var(--dg-stroke)"/>
+    <line x1="81" y1="210" x2="116" y2="192" style="stroke-width:2.5"/>
+  </g>
+  <text class="label" x="185" y="215" text-anchor="start">Switch (open)</text>
+
+  <!-- wire -->
+  <line id="wire" data-hl x1="40" y1="265" x2="160" y2="265"
+        style="stroke:var(--dg-stroke);stroke-width:2"/>
+  <text class="label" x="185" y="270" text-anchor="start">Wire</text>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 310" role="img"
+     aria-label="Types of angles" data-title-en="Types of angles">
+  <title>Types of angles</title>
+  <!-- Acute / right / obtuse / straight with example measures (50°, 90°,
+       130°, 180° — all off the banned number sets). Right angle carries
+       the square marker convention. English-only file (subsetter rule). -->
+
+  <!-- acute 50° -->
+  <g id="acute" data-hl style="stroke:var(--dg-stroke)">
+    <line x1="45" y1="115" x2="140" y2="115" style="stroke-width:2.5"/>
+    <line x1="45" y1="115" x2="106" y2="42" style="stroke-width:2.5"/>
+    <path d="M75 115 A30 30 0 0 0 64.3 92" style="fill:none;stroke:var(--dg-boundary);stroke-width:2"/>
+  </g>
+  <text class="label" x="95" y="160" text-anchor="middle">Acute 50°</text>
+
+  <!-- right 90° -->
+  <g id="right" data-hl style="stroke:var(--dg-stroke)">
+    <line x1="215" y1="115" x2="310" y2="115" style="stroke-width:2.5"/>
+    <line x1="215" y1="115" x2="215" y2="30" style="stroke-width:2.5"/>
+    <path d="M215 97 L233 97 L233 115" style="fill:none;stroke:var(--dg-boundary);stroke-width:2"/>
+  </g>
+  <text class="label" x="262" y="160" text-anchor="middle">Right 90°</text>
+
+  <!-- obtuse 130° -->
+  <g id="obtuse" data-hl style="stroke:var(--dg-stroke)">
+    <line x1="95" y1="250" x2="175" y2="250" style="stroke-width:2.5"/>
+    <line x1="95" y1="250" x2="34" y2="177" style="stroke-width:2.5"/>
+    <path d="M121 250 A26 26 0 0 0 78 230" style="fill:none;stroke:var(--dg-boundary);stroke-width:2"/>
+  </g>
+  <text class="label" x="105" y="294" text-anchor="middle">Obtuse 130°</text>
+
+  <!-- straight 180° -->
+  <g id="straight" data-hl style="stroke:var(--dg-stroke)">
+    <line x1="195" y1="250" x2="335" y2="250" style="stroke-width:2.5"/>
+    <circle cx="265" cy="250" r="3" style="fill:var(--dg-stroke);stroke:none"/>
+    <path d="M287 250 A22 22 0 0 0 243 250" style="fill:none;stroke:var(--dg-boundary);stroke-width:2"/>
+  </g>
+  <text class="label" x="265" y="294" text-anchor="middle">Straight 180°</text>
+</svg>

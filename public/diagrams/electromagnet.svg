@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 320" role="img"
+     aria-label="Electromagnet" data-title-en="Electromagnet">
+  <title>Electromagnet</title>
+  <!-- The book's build-an-electromagnet activity: wire coiled around an
+       iron nail, powered by a battery, picking up clips at the point.
+       Label rule (SPEC 4): کیل and بیٹری are everyday words — bilingual.
+       Coil is English-only. -->
+
+  <!-- nail -->
+  <g id="nail" data-hl>
+    <rect x="92" y="140" width="158" height="16" rx="2"
+          style="fill:var(--dg-air);stroke:var(--dg-stroke);stroke-width:2"/>
+    <rect x="82" y="130" width="10" height="36" rx="3"
+          style="fill:var(--dg-air);stroke:var(--dg-stroke);stroke-width:2"/>
+    <path d="M250 140 L270 148 L250 156 Z"
+          style="fill:var(--dg-air);stroke:var(--dg-stroke);stroke-width:2;stroke-linejoin:round"/>
+  </g>
+
+  <!-- coil -->
+  <g id="coil" data-hl style="fill:none;stroke:var(--dg-food);stroke-width:2.5">
+    <ellipse cx="112" cy="148" rx="7" ry="19"/>
+    <ellipse cx="132" cy="148" rx="7" ry="19"/>
+    <ellipse cx="152" cy="148" rx="7" ry="19"/>
+    <ellipse cx="172" cy="148" rx="7" ry="19"/>
+    <ellipse cx="192" cy="148" rx="7" ry="19"/>
+    <ellipse cx="212" cy="148" rx="7" ry="19"/>
+  </g>
+
+  <!-- leads to the battery -->
+  <path d="M108 165 C88 204 112 236 148 240"
+        style="fill:none;stroke:var(--dg-food);stroke-width:2.5"/>
+  <path d="M218 132 C266 112 306 190 262 240 L212 240"
+        style="fill:none;stroke:var(--dg-food);stroke-width:2.5"/>
+
+  <!-- battery -->
+  <g id="battery" data-hl>
+    <rect x="150" y="222" width="60" height="36" rx="4"
+          style="fill:var(--dg-empty);stroke:var(--dg-stroke);stroke-width:2"/>
+    <line x1="160" y1="232" x2="172" y2="232" style="stroke:var(--dg-stroke);stroke-width:2"/>
+    <line x1="166" y1="226" x2="166" y2="238" style="stroke:var(--dg-stroke);stroke-width:2"/>
+    <line x1="188" y1="248" x2="200" y2="248" style="stroke:var(--dg-stroke);stroke-width:2.5"/>
+  </g>
+
+  <!-- clips at the point -->
+  <g id="clips" data-hl style="fill:none;stroke:var(--dg-stroke);stroke-width:1.8">
+    <ellipse cx="262" cy="172" rx="5" ry="9" transform="rotate(15 262 172)"/>
+    <ellipse cx="275" cy="166" rx="5" ry="9" transform="rotate(-12 275 166)"/>
+  </g>
+
+  <!-- labels -->
+  <line x1="86" y1="132" x2="62" y2="106" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="48" y="84" text-anchor="middle">
+    <tspan x="48" dy="0">Nail</tspan>
+    <tspan class="ur" x="48" dy="22">کیل</tspan>
+  </text>
+
+  <line x1="162" y1="126" x2="152" y2="92" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="148" y="82" text-anchor="middle">Coil</text>
+
+  <text class="label" x="120" y="286" text-anchor="middle">
+    <tspan x="120" dy="0">Battery</tspan>
+    <tspan class="ur" x="120" dy="22">بیٹری</tspan>
+  </text>
+</svg>

@@ -1,5 +1,16 @@
 [
   {
+    "id": "angle_types",
+    "title_en": "Types of angles",
+    "title_ur": "",
+    "highlights": [
+      "acute",
+      "obtuse",
+      "right",
+      "straight"
+    ]
+  },
+  {
     "id": "animal_cell",
     "title_en": "Animal cell",
     "title_ur": "",
@@ -47,6 +58,18 @@
     ]
   },
   {
+    "id": "bar_chart",
+    "title_en": "Bar chart",
+    "title_ur": "",
+    "highlights": [
+      "apple",
+      "axes",
+      "banana",
+      "mango",
+      "orange"
+    ]
+  },
+  {
     "id": "cell_to_organism_hierarchy",
     "title_en": "Cell to organism hierarchy",
     "title_ur": "",
@@ -82,6 +105,30 @@
       "ink_spot",
       "paper",
       "water"
+    ]
+  },
+  {
+    "id": "circuit_symbols",
+    "title_en": "Circuit symbols",
+    "title_ur": "",
+    "highlights": [
+      "battery",
+      "bulb",
+      "cell",
+      "switch",
+      "wire"
+    ]
+  },
+  {
+    "id": "cuboid_volume",
+    "title_en": "Volume of a cuboid",
+    "title_ur": "",
+    "highlights": [
+      "cuboid",
+      "height",
+      "length",
+      "volume",
+      "width"
     ]
   },
   {
@@ -121,6 +168,39 @@
     ]
   },
   {
+    "id": "earth_magnetic_field",
+    "title_en": "Earth's magnetic field",
+    "title_ur": "",
+    "highlights": [
+      "compass",
+      "earth",
+      "field_lines"
+    ]
+  },
+  {
+    "id": "electric_bell",
+    "title_en": "Electric bell",
+    "title_ur": "",
+    "highlights": [
+      "battery",
+      "coil",
+      "gong",
+      "hammer",
+      "switch"
+    ]
+  },
+  {
+    "id": "electromagnet",
+    "title_en": "Electromagnet",
+    "title_ur": "",
+    "highlights": [
+      "battery",
+      "clips",
+      "coil",
+      "nail"
+    ]
+  },
+  {
     "id": "element_vs_compound",
     "title_en": "Element vs compound",
     "title_ur": "",
@@ -148,6 +228,17 @@
       "enzyme",
       "food_molecule",
       "small_pieces"
+    ]
+  },
+  {
+    "id": "factor_tree",
+    "title_en": "Factor tree",
+    "title_ur": "",
+    "highlights": [
+      "composite",
+      "primes",
+      "result",
+      "root"
     ]
   },
   {
@@ -200,12 +291,68 @@
     ]
   },
   {
+    "id": "hcf_lcm_venn",
+    "title_en": "HCF and LCM with a Venn diagram",
+    "title_ur": "",
+    "highlights": [
+      "common",
+      "factors_34",
+      "factors_51",
+      "hcf",
+      "lcm"
+    ]
+  },
+  {
+    "id": "lines_of_symmetry",
+    "title_en": "Lines of symmetry",
+    "title_ur": "",
+    "highlights": [
+      "circle",
+      "rectangle",
+      "square",
+      "triangle"
+    ]
+  },
+  {
+    "id": "magnetic_field_bar_magnet",
+    "title_en": "Magnetic field of a bar magnet",
+    "title_ur": "",
+    "highlights": [
+      "field_lines",
+      "magnet",
+      "north",
+      "south"
+    ]
+  },
+  {
     "id": "mixture_vs_compound",
     "title_en": "Mixture vs compound",
     "title_ur": "",
     "highlights": [
       "compound",
       "mixture"
+    ]
+  },
+  {
+    "id": "number_line_integers",
+    "title_en": "Number line with integers",
+    "title_ur": "",
+    "highlights": [
+      "line",
+      "negatives",
+      "positives",
+      "zero"
+    ]
+  },
+  {
+    "id": "parallel_transversal",
+    "title_en": "Parallel lines and a transversal",
+    "title_ur": "",
+    "highlights": [
+      "alternate",
+      "corresponding",
+      "parallel_lines",
+      "transversal"
     ]
   },
   {
@@ -216,6 +363,16 @@
       "gas",
       "liquid",
       "solid"
+    ]
+  },
+  {
+    "id": "percentage_grid",
+    "title_en": "Percentage grid",
+    "title_ur": "",
+    "highlights": [
+      "grid",
+      "percent",
+      "shaded"
     ]
   },
   {
@@ -248,6 +405,21 @@
     ]
   },
   {
+    "id": "planet_comparison",
+    "title_en": "Planet comparison",
+    "title_ur": "",
+    "highlights": [
+      "earth",
+      "jupiter",
+      "mars",
+      "mercury",
+      "neptune",
+      "saturn",
+      "uranus",
+      "venus"
+    ]
+  },
+  {
     "id": "plant_cell",
     "title_en": "Plant cell",
     "title_ur": "",
@@ -272,6 +444,16 @@
     ]
   },
   {
+    "id": "ratio_bars",
+    "title_en": "Ratio bars",
+    "title_ur": "",
+    "highlights": [
+      "milk",
+      "ratio",
+      "water"
+    ]
+  },
+  {
     "id": "renewable_vs_nonrenewable",
     "title_en": "Renewable vs non-renewable energy",
     "title_ur": "",
@@ -287,6 +469,30 @@
     ]
   },
   {
+    "id": "simple_circuit",
+    "title_en": "Simple circuit",
+    "title_ur": "",
+    "highlights": [
+      "battery",
+      "bulb",
+      "switch",
+      "wire"
+    ]
+  },
+  {
+    "id": "solar_oven",
+    "title_en": "Solar oven",
+    "title_ur": "",
+    "highlights": [
+      "box",
+      "foil",
+      "glass",
+      "pot",
+      "rays",
+      "sun"
+    ]
+  },
+  {
     "id": "solar_panel",
     "title_en": "Solar panel",
     "title_ur": "",
@@ -296,6 +502,15 @@
       "sun",
       "sunlight",
       "wire"
+    ]
+  },
+  {
+    "id": "surface_area_net",
+    "title_en": "Surface area net",
+    "title_ur": "",
+    "highlights": [
+      "cube",
+      "net"
     ]
   },
   {

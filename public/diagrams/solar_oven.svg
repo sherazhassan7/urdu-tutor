@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 320" role="img"
+     aria-label="Solar oven" data-title-en="Solar oven">
+  <title>Solar oven</title>
+  <!-- The book's design-a-solar-oven activity: foil-lined lid reflects
+       sunlight through the glass into the box, heating the pot. Label rule
+       (SPEC 4): سورج، شیشہ، دیگچی، ڈبہ are everyday words — bilingual.
+       Foil lid stays English (no everyday Urdu word — close call, flagged). -->
+  <defs>
+    <marker id="so-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" style="fill:var(--dg-sun)"/>
+    </marker>
+  </defs>
+
+  <!-- sun -->
+  <g id="sun" data-hl>
+    <circle cx="54" cy="44" r="17" style="fill:var(--dg-sun);stroke:var(--dg-stroke);stroke-width:2"/>
+    <g style="stroke:var(--dg-sun);stroke-width:2.5;stroke-linecap:round">
+      <line x1="54" y1="18" x2="54" y2="24"/>
+      <line x1="28" y1="44" x2="34" y2="44"/>
+      <line x1="36" y1="26" x2="40" y2="30"/>
+      <line x1="72" y1="26" x2="68" y2="30"/>
+    </g>
+  </g>
+  <text class="label" x="36" y="106" text-anchor="middle">
+    <tspan x="36" dy="0">Sun</tspan>
+    <tspan class="ur" x="36" dy="22">سورج</tspan>
+  </text>
+
+  <!-- foil-lined lid -->
+  <path id="foil" data-hl d="M138 170 L66 76 L84 62 L156 156 Z"
+        style="fill:var(--dg-empty);stroke:var(--dg-stroke);stroke-width:2;stroke-linejoin:round"/>
+
+  <!-- reflected rays -->
+  <g id="rays" data-hl style="fill:none;stroke:var(--dg-sun);stroke-width:3">
+    <line x1="78" y1="60" x2="106" y2="98"/>
+    <line x1="106" y1="98" x2="182" y2="164" marker-end="url(#so-arrow)"/>
+    <line x1="94" y1="52" x2="126" y2="122"/>
+    <line x1="126" y1="122" x2="216" y2="164" marker-end="url(#so-arrow)"/>
+  </g>
+
+  <!-- box with glass top -->
+  <rect id="box" data-hl x="140" y="170" width="140" height="80" rx="4"
+        style="fill:var(--dg-ground);stroke:var(--dg-stroke);stroke-width:2"/>
+  <rect id="glass" data-hl x="136" y="163" width="148" height="9" rx="3"
+        style="fill:var(--dg-water);opacity:0.55;stroke:var(--dg-stroke);stroke-width:1.5"/>
+
+  <!-- pot -->
+  <g id="pot" data-hl>
+    <rect x="192" y="206" width="48" height="36" rx="6" style="fill:var(--dg-stroke)"/>
+    <line x1="204" y1="202" x2="228" y2="202" style="stroke:var(--dg-stroke);stroke-width:4;stroke-linecap:round"/>
+  </g>
+
+  <!-- labels -->
+  <line x1="96" y1="112" x2="72" y2="146" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="52" y="162" text-anchor="middle">Foil lid</text>
+
+  <line x1="276" y1="162" x2="302" y2="140" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="318" y="112" text-anchor="middle">
+    <tspan x="318" dy="0">Glass</tspan>
+    <tspan class="ur" x="318" dy="22">شیشہ</tspan>
+  </text>
+
+  <line x1="242" y1="222" x2="296" y2="218" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="322" y="212" text-anchor="middle">
+    <tspan x="322" dy="0">Pot</tspan>
+    <tspan class="ur" x="322" dy="22">دیگچی</tspan>
+  </text>
+
+  <text class="label" x="210" y="282" text-anchor="middle">
+    <tspan x="210" dy="0">Box</tspan>
+    <tspan class="ur" x="210" dy="22">ڈبہ</tspan>
+  </text>
+</svg>

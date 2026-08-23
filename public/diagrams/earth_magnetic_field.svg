@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 325" role="img"
+     aria-label="Earth's magnetic field" data-title-en="Earth's magnetic field">
+  <title>Earth's magnetic field</title>
+  <!-- Earth as a magnet: field loops around the planet (arrows run up the
+       sides — exiting near geographic S, entering near N, the direction a
+       compass needle follows), a compass pointing north. Label rule
+       (SPEC 4): زمین is everyday — bilingual; compass stays English
+       (قطب نما is bookish — close call, flagged). -->
+
+  <!-- field lines -->
+  <g id="field_lines" data-hl style="fill:none;stroke:var(--dg-stroke);stroke-width:1.5">
+    <path d="M172 82 C60 95 60 215 172 228"/>
+    <path d="M166 92 C110 105 110 205 166 218"/>
+    <path d="M188 82 C300 95 300 215 188 228"/>
+    <path d="M194 92 C250 105 250 205 194 218"/>
+  </g>
+  <g style="fill:var(--dg-stroke)">
+    <path d="M64 161 L68 149 L72 161 Z"/>
+    <path d="M296 161 L292 149 L288 161 Z"/>
+  </g>
+
+  <!-- Earth -->
+  <g id="earth" data-hl>
+    <circle cx="180" cy="155" r="70" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:2"/>
+    <path d="M140 120 C160 108 185 112 190 128 C193 142 172 150 156 146 C142 142 134 130 140 120 Z"
+          style="fill:var(--dg-leaf)"/>
+    <path d="M196 168 C216 160 234 168 232 184 C230 198 208 202 196 192 C188 184 188 174 196 168 Z"
+          style="fill:var(--dg-leaf)"/>
+  </g>
+
+  <!-- geographic poles -->
+  <text class="label" x="180" y="66" text-anchor="middle" style="font-size:16px;font-weight:700">N</text>
+  <text class="label" x="180" y="252" text-anchor="middle" style="font-size:16px;font-weight:700">S</text>
+
+  <!-- compass pointing north -->
+  <g id="compass" data-hl>
+    <circle cx="318" cy="52" r="13" style="fill:var(--dg-empty);stroke:var(--dg-stroke);stroke-width:2"/>
+    <path d="M318 42 L322 52 L318 62 L314 52 Z" style="fill:var(--dg-blood)"/>
+    <circle cx="318" cy="52" r="2" style="fill:var(--dg-stroke)"/>
+  </g>
+  <text class="label" x="318" y="88" text-anchor="middle">Compass</text>
+
+  <text class="label" x="180" y="288" text-anchor="middle">
+    <tspan x="180" dy="0">Earth</tspan>
+    <tspan class="ur" x="180" dy="22">زمین</tspan>
+  </text>
+</svg>

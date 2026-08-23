@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 320" role="img"
+     aria-label="Electric bell" data-title-en="Electric bell">
+  <title>Electric bell</title>
+  <!-- The book's assemble-an-electric-bell activity: battery and switch
+       power the coil, the coil pulls the armature, the hammer strikes the
+       gong (motion arcs). Label rule (SPEC 4): گھنٹی، ہتھوڑا، بیٹری، سوئچ
+       are everyday — bilingual; coil is English-only. -->
+
+  <!-- wiring -->
+  <g style="fill:none;stroke:var(--dg-stroke);stroke-width:2">
+    <path d="M166 139 L80 139 L80 220"/>
+    <path d="M120 236 L158 236"/>
+    <path d="M198 236 L226 236 L226 184"/>
+    <path d="M166 169 L140 169 L140 200 L110 200 L110 220"/>
+  </g>
+
+  <!-- battery -->
+  <g id="battery" data-hl>
+    <rect x="64" y="220" width="56" height="34" rx="4"
+          style="fill:var(--dg-empty);stroke:var(--dg-stroke);stroke-width:2"/>
+    <line x1="74" y1="230" x2="86" y2="230" style="stroke:var(--dg-stroke);stroke-width:2"/>
+    <line x1="80" y1="224" x2="80" y2="236" style="stroke:var(--dg-stroke);stroke-width:2"/>
+    <line x1="98" y1="246" x2="110" y2="246" style="stroke:var(--dg-stroke);stroke-width:2.5"/>
+  </g>
+
+  <!-- switch (closed) -->
+  <g id="switch" data-hl>
+    <circle cx="160" cy="236" r="3" style="fill:var(--dg-stroke)"/>
+    <circle cx="196" cy="236" r="3" style="fill:var(--dg-stroke)"/>
+    <line x1="160" y1="236" x2="196" y2="236" style="stroke:var(--dg-stroke);stroke-width:2.5"/>
+  </g>
+
+  <!-- electromagnet coils -->
+  <g id="coil" data-hl>
+    <rect x="166" y="128" width="30" height="22" rx="4" style="fill:var(--dg-food);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <rect x="166" y="158" width="30" height="22" rx="4" style="fill:var(--dg-food);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <g style="stroke:var(--dg-stroke);stroke-width:1;opacity:0.6">
+      <line x1="174" y1="128" x2="174" y2="150"/>
+      <line x1="182" y1="128" x2="182" y2="150"/>
+      <line x1="190" y1="128" x2="190" y2="150"/>
+      <line x1="174" y1="158" x2="174" y2="180"/>
+      <line x1="182" y1="158" x2="182" y2="180"/>
+      <line x1="190" y1="158" x2="190" y2="180"/>
+    </g>
+  </g>
+
+  <!-- armature + hammer -->
+  <g id="hammer" data-hl>
+    <rect x="222" y="118" width="8" height="66" rx="2" style="fill:var(--dg-air);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <line x1="226" y1="118" x2="226" y2="104" style="stroke:var(--dg-stroke);stroke-width:2"/>
+    <line x1="230" y1="140" x2="272" y2="128" style="stroke:var(--dg-stroke);stroke-width:2.5"/>
+    <circle cx="278" cy="126" r="6" style="fill:var(--dg-stroke)"/>
+  </g>
+
+  <!-- gong with strike arcs -->
+  <g id="gong" data-hl>
+    <path d="M300 92 A28 28 0 0 1 328 120 L272 120 A28 28 0 0 1 300 92 Z"
+          style="fill:var(--dg-sun);stroke:var(--dg-stroke);stroke-width:2"/>
+    <line x1="300" y1="92" x2="300" y2="80" style="stroke:var(--dg-stroke);stroke-width:2"/>
+    <path d="M286 108 C282 112 282 118 286 122" style="fill:none;stroke:var(--dg-stroke);stroke-width:1.5;stroke-dasharray:3 3"/>
+  </g>
+
+  <!-- labels -->
+  <text class="label" x="300" y="40" text-anchor="middle">
+    <tspan x="300" dy="0">Bell</tspan>
+    <tspan class="ur" x="300" dy="22">گھنٹی</tspan>
+  </text>
+
+  <line x1="182" y1="124" x2="162" y2="104" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="148" y="98" text-anchor="middle">Coil</text>
+
+  <line x1="280" y1="134" x2="296" y2="192" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="300" y="214" text-anchor="middle">
+    <tspan x="300" dy="0">Hammer</tspan>
+    <tspan class="ur" x="300" dy="22">ہتھوڑا</tspan>
+  </text>
+
+  <text class="label" x="92" y="282" text-anchor="middle">
+    <tspan x="92" dy="0">Battery</tspan>
+    <tspan class="ur" x="92" dy="22">بیٹری</tspan>
+  </text>
+
+  <text class="label" x="200" y="282" text-anchor="middle">
+    <tspan x="200" dy="0">Switch</tspan>
+    <tspan class="ur" x="200" dy="22">سوئچ</tspan>
+  </text>
+</svg>

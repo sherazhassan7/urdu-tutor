@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 150" role="img"
+     aria-label="Number line with integers" data-title-en="Number line with integers">
+  <title>Number line with integers</title>
+  <!-- BIDI-CRITICAL (review caution): the number line runs LEFT-TO-RIGHT,
+       numbers increasing rightward, exactly as Pakistani maths textbooks
+       and exams print it — even on an RTL page. Direction here is
+       STRUCTURAL (absolute ascending x coordinates), labels use the
+       ltr-isolated .label class, and every minus is a real U+2212, never a
+       hyphen, so no bidi resolution can reorder a sign. English/digits
+       only (subsetter rule). -->
+  <defs>
+    <marker id="nl-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" style="fill:var(--dg-stroke)"/>
+    </marker>
+  </defs>
+
+  <line id="line" data-hl x1="18" y1="70" x2="342" y2="70"
+        style="stroke:var(--dg-stroke);stroke-width:2.5"
+        marker-start="url(#nl-arrow)" marker-end="url(#nl-arrow)"/>
+
+  <g id="negatives" data-hl>
+    <line x1="30" y1="62" x2="30" y2="78" style="stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <text class="label" x="30" y="106" text-anchor="middle" style="font-size:13px;fill:var(--dg-blood)">−5</text>
+    <line x1="60" y1="62" x2="60" y2="78" style="stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <text class="label" x="60" y="106" text-anchor="middle" style="font-size:13px;fill:var(--dg-blood)">−4</text>
+    <line x1="90" y1="62" x2="90" y2="78" style="stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <text class="label" x="90" y="106" text-anchor="middle" style="font-size:13px;fill:var(--dg-blood)">−3</text>
+    <line x1="120" y1="62" x2="120" y2="78" style="stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <text class="label" x="120" y="106" text-anchor="middle" style="font-size:13px;fill:var(--dg-blood)">−2</text>
+    <line x1="150" y1="62" x2="150" y2="78" style="stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <text class="label" x="150" y="106" text-anchor="middle" style="font-size:13px;fill:var(--dg-blood)">−1</text>
+  </g>
+  <g id="zero" data-hl>
+    <line x1="180" y1="56" x2="180" y2="84" style="stroke:var(--dg-stroke);stroke-width:2.5"/>
+    <text class="label" x="180" y="106" text-anchor="middle" style="font-size:13px;fill:var(--dg-ink);font-weight:700">0</text>
+  </g>
+  <g id="positives" data-hl>
+    <line x1="210" y1="62" x2="210" y2="78" style="stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <text class="label" x="210" y="106" text-anchor="middle" style="font-size:13px;fill:var(--dg-leaf-dark)">1</text>
+    <line x1="240" y1="62" x2="240" y2="78" style="stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <text class="label" x="240" y="106" text-anchor="middle" style="font-size:13px;fill:var(--dg-leaf-dark)">2</text>
+    <line x1="270" y1="62" x2="270" y2="78" style="stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <text class="label" x="270" y="106" text-anchor="middle" style="font-size:13px;fill:var(--dg-leaf-dark)">3</text>
+    <line x1="300" y1="62" x2="300" y2="78" style="stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <text class="label" x="300" y="106" text-anchor="middle" style="font-size:13px;fill:var(--dg-leaf-dark)">4</text>
+    <line x1="330" y1="62" x2="330" y2="78" style="stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <text class="label" x="330" y="106" text-anchor="middle" style="font-size:13px;fill:var(--dg-leaf-dark)">5</text>
+  </g>
+</svg>

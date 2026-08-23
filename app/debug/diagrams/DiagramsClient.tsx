@@ -106,6 +106,82 @@ const DIAGRAMS: { id: string; highlights: string[] }[] = [
     id: "solar_panel",
     highlights: ["sun", "sunlight", "panel", "wire", "fan"],
   },
+  {
+    id: "simple_circuit",
+    highlights: ["battery", "bulb", "switch", "wire"],
+  },
+  {
+    id: "circuit_symbols",
+    highlights: ["cell", "battery", "bulb", "switch", "wire"],
+  },
+  {
+    id: "magnetic_field_bar_magnet",
+    highlights: ["magnet", "north", "south", "field_lines"],
+  },
+  {
+    id: "electromagnet",
+    highlights: ["nail", "coil", "battery", "clips"],
+  },
+  {
+    id: "earth_magnetic_field",
+    highlights: ["earth", "field_lines", "compass"],
+  },
+  {
+    id: "solar_oven",
+    highlights: ["sun", "foil", "rays", "glass", "pot", "box"],
+  },
+  {
+    id: "electric_bell",
+    highlights: ["battery", "switch", "coil", "hammer", "gong"],
+  },
+  {
+    id: "planet_comparison",
+    highlights: ["mercury", "venus", "earth", "mars", "jupiter", "saturn", "uranus", "neptune"],
+  },
+  {
+    id: "factor_tree",
+    highlights: ["root", "primes", "composite", "result"],
+  },
+  {
+    id: "hcf_lcm_venn",
+    highlights: ["factors_34", "factors_51", "common", "hcf", "lcm"],
+  },
+  {
+    id: "number_line_integers",
+    highlights: ["line", "negatives", "zero", "positives"],
+  },
+  {
+    id: "ratio_bars",
+    highlights: ["milk", "water", "ratio"],
+  },
+  {
+    id: "percentage_grid",
+    highlights: ["grid", "shaded", "percent"],
+  },
+  {
+    id: "cuboid_volume",
+    highlights: ["cuboid", "length", "width", "height", "volume"],
+  },
+  {
+    id: "surface_area_net",
+    highlights: ["cube", "net"],
+  },
+  {
+    id: "lines_of_symmetry",
+    highlights: ["square", "rectangle", "triangle", "circle"],
+  },
+  {
+    id: "angle_types",
+    highlights: ["acute", "right", "obtuse", "straight"],
+  },
+  {
+    id: "parallel_transversal",
+    highlights: ["parallel_lines", "transversal", "corresponding", "alternate"],
+  },
+  {
+    id: "bar_chart",
+    highlights: ["axes", "mango", "banana", "orange", "apple"],
+  },
 ];
 
 export default function DiagramsClient() {

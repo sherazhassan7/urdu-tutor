@@ -10,7 +10,7 @@
 //  - immutable build assets (/_next/static/*, hashed — cache-first)
 //  - fonts, diagram SVGs, icons, manifest (cache-first, small and stable)
 // Everything else: network, no caching.
-const VERSION = "v3";
+const VERSION = "v4";
 const SHELL_CACHE = `shell-${VERSION}`;
 const ASSET_CACHE = `assets-${VERSION}`;
 
@@ -48,6 +48,25 @@ const PRECACHE = [
   "/diagrams/energy_transfer_bouncing_ball.svg",
   "/diagrams/renewable_vs_nonrenewable.svg",
   "/diagrams/solar_panel.svg",
+  "/diagrams/simple_circuit.svg",
+  "/diagrams/circuit_symbols.svg",
+  "/diagrams/magnetic_field_bar_magnet.svg",
+  "/diagrams/electromagnet.svg",
+  "/diagrams/earth_magnetic_field.svg",
+  "/diagrams/solar_oven.svg",
+  "/diagrams/electric_bell.svg",
+  "/diagrams/planet_comparison.svg",
+  "/diagrams/factor_tree.svg",
+  "/diagrams/hcf_lcm_venn.svg",
+  "/diagrams/number_line_integers.svg",
+  "/diagrams/ratio_bars.svg",
+  "/diagrams/percentage_grid.svg",
+  "/diagrams/cuboid_volume.svg",
+  "/diagrams/surface_area_net.svg",
+  "/diagrams/lines_of_symmetry.svg",
+  "/diagrams/angle_types.svg",
+  "/diagrams/parallel_transversal.svg",
+  "/diagrams/bar_chart.svg",
 ];
 
 self.addEventListener("install", (event) => {

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" role="img"
+     aria-label="Simple circuit" data-title-en="Simple circuit">
+  <title>Simple circuit</title>
+  <!-- Closed pictorial circuit: battery, closed switch, lit bulb. Label
+       rule (SPEC 4): بیٹری، بلب، سوئچ، تار are naturalized everyday
+       loanwords students say daily — bilingual (flagged as the loanword
+       close-call class). -->
+
+  <!-- wire loop -->
+  <path id="wire" data-hl d="M90 76 L90 105 M90 155 L90 200 L150 200 M210 200 L270 200 L270 60 L196 60 M164 60 L90 60 L90 76"
+        style="fill:none;stroke:var(--dg-stroke);stroke-width:2.5;stroke-linejoin:round"/>
+
+  <!-- battery -->
+  <g id="battery" data-hl>
+    <rect x="76" y="105" width="28" height="50" rx="3"
+          style="fill:var(--dg-empty);stroke:var(--dg-stroke);stroke-width:2"/>
+    <line x1="83" y1="115" x2="97" y2="115" style="stroke:var(--dg-stroke);stroke-width:2"/>
+    <line x1="90" y1="108" x2="90" y2="122" style="stroke:var(--dg-stroke);stroke-width:2"/>
+    <line x1="83" y1="145" x2="97" y2="145" style="stroke:var(--dg-stroke);stroke-width:2.5"/>
+  </g>
+
+  <!-- lit bulb -->
+  <g id="bulb" data-hl>
+    <circle cx="180" cy="60" r="16" style="fill:var(--dg-sun);stroke:var(--dg-stroke);stroke-width:2"/>
+    <path d="M172 66 L177 54 L183 66 L188 54" style="fill:none;stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <g style="stroke:var(--dg-sun);stroke-width:2;stroke-linecap:round">
+      <line x1="180" y1="34" x2="180" y2="28"/>
+      <line x1="198" y1="42" x2="203" y2="37"/>
+      <line x1="162" y1="42" x2="157" y2="37"/>
+    </g>
+  </g>
+
+  <!-- closed switch -->
+  <g id="switch" data-hl>
+    <circle cx="150" cy="200" r="3.5" style="fill:var(--dg-stroke)"/>
+    <circle cx="210" cy="200" r="3.5" style="fill:var(--dg-stroke)"/>
+    <line x1="150" y1="200" x2="210" y2="200" style="stroke:var(--dg-stroke);stroke-width:2.5"/>
+  </g>
+
+  <!-- labels -->
+  <line x1="74" y1="128" x2="62" y2="128" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="38" y="122" text-anchor="middle">
+    <tspan x="38" dy="0">Battery</tspan>
+    <tspan class="ur" x="38" dy="22">بیٹری</tspan>
+  </text>
+
+  <line x1="196" y1="52" x2="242" y2="38" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="284" y="34" text-anchor="middle">
+    <tspan x="284" dy="0">Bulb</tspan>
+    <tspan class="ur" x="284" dy="22">بلب</tspan>
+  </text>
+
+  <line x1="180" y1="206" x2="180" y2="228" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="180" y="246" text-anchor="middle">
+    <tspan x="180" dy="0">Switch</tspan>
+    <tspan class="ur" x="180" dy="22">سوئچ</tspan>
+  </text>
+
+  <line x1="270" y1="130" x2="296" y2="128" style="stroke:var(--dg-stroke);stroke-width:1"/>
+  <text class="label" x="322" y="124" text-anchor="middle">
+    <tspan x="322" dy="0">Wire</tspan>
+    <tspan class="ur" x="322" dy="22">تار</tspan>
+  </text>
+</svg>

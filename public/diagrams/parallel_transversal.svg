@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 280" role="img"
+     aria-label="Parallel lines and a transversal" data-title-en="Parallel lines and a transversal">
+  <title>Parallel lines and a transversal</title>
+  <!-- Two parallels cut by a transversal. Green arcs mark a corresponding
+       pair (same position at each crossing); orange arcs an alternate
+       interior pair — the shared angle at the lower crossing carries both
+       marks at different radii, because it belongs to both relations.
+       English-only file (subsetter rule). -->
+
+  <!-- parallels with direction chevrons -->
+  <g id="parallel_lines" data-hl style="stroke:var(--dg-stroke)">
+    <line x1="40" y1="90" x2="320" y2="90" style="stroke-width:2.5"/>
+    <line x1="40" y1="190" x2="320" y2="190" style="stroke-width:2.5"/>
+    <path d="M282 84 L292 90 L282 96 M296 84 L306 90 L296 96" style="fill:none;stroke-width:1.8"/>
+    <path d="M282 184 L292 190 L282 196 M296 184 L306 190 L296 196" style="fill:none;stroke-width:1.8"/>
+  </g>
+
+  <!-- transversal -->
+  <line id="transversal" data-hl x1="100" y1="40" x2="260" y2="240"
+        style="stroke:var(--dg-stroke);stroke-width:2.5"/>
+
+  <!-- corresponding pair (green): upper-left at both crossings -->
+  <g id="corresponding" data-hl style="fill:none;stroke:var(--dg-leaf-dark);stroke-width:2.5">
+    <path d="M122 90 A18 18 0 0 1 128.7 76"/>
+    <path d="M202 190 A18 18 0 0 1 208.7 176"/>
+  </g>
+
+  <!-- alternate interior pair (orange) -->
+  <g id="alternate" data-hl style="fill:none;stroke:var(--dg-boundary);stroke-width:2.5">
+    <path d="M158 90 A18 18 0 0 1 151.3 104"/>
+    <path d="M194 190 A26 26 0 0 1 203.7 169.7"/>
+  </g>
+
+  <!-- labels -->
+  <text class="label" x="40" y="130" text-anchor="start" style="font-size:13px">Parallel lines</text>
+  <text class="label" x="114" y="36" text-anchor="start" style="font-size:13px">Transversal</text>
+
+  <!-- legend -->
+  <line x1="40" y1="256" x2="62" y2="256" style="stroke:var(--dg-leaf-dark);stroke-width:3"/>
+  <text class="label" x="70" y="261" text-anchor="start" style="font-weight:400">corresponding</text>
+  <line x1="210" y1="256" x2="232" y2="256" style="stroke:var(--dg-boundary);stroke-width:3"/>
+  <text class="label" x="240" y="261" text-anchor="start" style="font-weight:400">alternate</text>
+</svg>

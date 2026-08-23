@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250" role="img"
+     aria-label="Planet comparison" data-title-en="Planet comparison">
+  <title>Planet comparison</title>
+  <!-- The eight planets at compared sizes, in order from the sun. Names
+       English-only (exam convention) — no Arabic-range characters in this
+       file (subsetter rule). Distances are NOT to scale; the caption says
+       so, because the size comparison is the outcome being taught. -->
+  <circle cx="-34" cy="110" r="72" style="fill:var(--dg-sun);stroke:var(--dg-stroke);stroke-width:2"/>
+  <text class="label" x="18" y="114" text-anchor="middle" style="font-size:10px">Sun</text>
+  <g id="mercury" data-hl>
+    <circle cx="52" cy="110" r="3" style="fill:var(--dg-air);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <line x1="52" y1="118" x2="52" y2="158" style="stroke:var(--dg-line, var(--dg-empty));stroke-width:1"/>
+    <text class="label" x="52" y="170" text-anchor="middle" style="font-size:9.5px">Mercury</text>
+  </g>
+  <g id="venus" data-hl>
+    <circle cx="68" cy="110" r="5.5" style="fill:var(--dg-ground);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <line x1="68" y1="120.5" x2="68" y2="180" style="stroke:var(--dg-line, var(--dg-empty));stroke-width:1"/>
+    <text class="label" x="68" y="192" text-anchor="middle" style="font-size:9.5px">Venus</text>
+  </g>
+  <g id="earth" data-hl>
+    <circle cx="88" cy="110" r="6" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <circle cx="86" cy="108" r="2.5" style="fill:var(--dg-leaf)"/>
+    <line x1="88" y1="121" x2="88" y2="158" style="stroke:var(--dg-line, var(--dg-empty));stroke-width:1"/>
+    <text class="label" x="88" y="170" text-anchor="middle" style="font-size:9.5px">Earth</text>
+  </g>
+  <g id="mars" data-hl>
+    <circle cx="105" cy="110" r="4" style="fill:var(--dg-blood);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <line x1="105" y1="119" x2="105" y2="180" style="stroke:var(--dg-line, var(--dg-empty));stroke-width:1"/>
+    <text class="label" x="105" y="192" text-anchor="middle" style="font-size:9.5px">Mars</text>
+  </g>
+  <g id="jupiter" data-hl>
+    <circle cx="145" cy="110" r="26" style="fill:var(--dg-food);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <path d="M121 104 C135 101 155 101 169 104 M120 116 C135 119 155 119 170 116" style="fill:none;stroke:var(--dg-stroke);stroke-width:1;opacity:0.5"/>
+    <line x1="145" y1="141" x2="145" y2="158" style="stroke:var(--dg-line, var(--dg-empty));stroke-width:1"/>
+    <text class="label" x="145" y="170" text-anchor="middle" style="font-size:9.5px">Jupiter</text>
+  </g>
+  <g id="saturn" data-hl>
+    <circle cx="214" cy="110" r="22" style="fill:var(--dg-sun);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <ellipse cx="214" cy="110" rx="34" ry="8" style="fill:none;stroke:var(--dg-stroke);stroke-width:1.5" transform="rotate(-12 214 110)"/>
+    <line x1="214" y1="137" x2="214" y2="180" style="stroke:var(--dg-line, var(--dg-empty));stroke-width:1"/>
+    <text class="label" x="214" y="192" text-anchor="middle" style="font-size:9.5px">Saturn</text>
+  </g>
+  <g id="uranus" data-hl>
+    <circle cx="276" cy="110" r="11" style="fill:var(--dg-interior);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <line x1="276" y1="126" x2="276" y2="158" style="stroke:var(--dg-line, var(--dg-empty));stroke-width:1"/>
+    <text class="label" x="276" y="170" text-anchor="middle" style="font-size:9.5px">Uranus</text>
+  </g>
+  <g id="neptune" data-hl>
+    <circle cx="306" cy="110" r="10.5" style="fill:var(--dg-water);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <line x1="306" y1="125.5" x2="306" y2="180" style="stroke:var(--dg-line, var(--dg-empty));stroke-width:1"/>
+    <text class="label" x="306" y="192" text-anchor="middle" style="font-size:9.5px">Neptune</text>
+  </g>
+  <text class="label" x="180" y="232" text-anchor="middle" style="font-size:11px;font-weight:400">Sizes compared — distances not to scale</text>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250" role="img"
+     aria-label="Surface area net" data-title-en="Surface area net">
+  <title>Surface area net</title>
+  <!-- Surface area idea: unfold the cube and count the faces. No example
+       numbers — the shape itself is the teaching. English-only file
+       (subsetter rule). -->
+  <defs>
+    <marker id="sn-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" style="fill:var(--dg-stroke)"/>
+    </marker>
+  </defs>
+
+  <!-- cube -->
+  <g id="cube" data-hl>
+    <path d="M40 110 L110 110 L140 84 L70 84 Z"
+          style="fill:var(--dg-interior);stroke:var(--dg-stroke);stroke-width:2;stroke-linejoin:round"/>
+    <path d="M110 110 L140 84 L140 154 L110 180 Z"
+          style="fill:var(--dg-leaf);opacity:0.55;stroke:var(--dg-stroke);stroke-width:2;stroke-linejoin:round"/>
+    <rect x="40" y="110" width="70" height="70"
+          style="fill:var(--dg-empty);stroke:var(--dg-stroke);stroke-width:2"/>
+  </g>
+
+  <line x1="158" y1="132" x2="184" y2="132" style="stroke:var(--dg-stroke);stroke-width:2" marker-end="url(#sn-arrow)"/>
+
+  <!-- net: cross of six squares -->
+  <g id="net" data-hl style="fill:var(--dg-interior);stroke:var(--dg-stroke);stroke-width:2">
+    <rect x="231" y="40" width="38" height="38"/>
+    <rect x="231" y="78" width="38" height="38"/>
+    <rect x="231" y="116" width="38" height="38"/>
+    <rect x="231" y="154" width="38" height="38"/>
+    <rect x="193" y="78" width="38" height="38"/>
+    <rect x="269" y="78" width="38" height="38"/>
+  </g>
+
+  <text class="label" x="90" y="216" text-anchor="middle">Cube</text>
+  <text class="label" x="250" y="222" text-anchor="middle">Net — 6 faces</text>
+</svg>

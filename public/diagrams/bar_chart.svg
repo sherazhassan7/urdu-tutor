@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 270" role="img"
+     aria-label="Bar chart" data-title-en="Bar chart">
+  <title>Bar chart</title>
+  <!-- Reading a bar chart: fruit sold, values 9/6/4/2 (single digits are
+       unavoidable atoms; none of the banned composites appear). Label rule
+       (SPEC 4): آم، کیلا، مالٹا، سیب are everyday — bilingual. Digits stay
+       Western per app convention. -->
+
+  <!-- axes -->
+  <g id="axes" data-hl>
+    <line x1="60" y1="40" x2="60" y2="200" style="stroke:var(--dg-stroke);stroke-width:2"/>
+    <line x1="60" y1="200" x2="330" y2="200" style="stroke:var(--dg-stroke);stroke-width:2"/>
+    <g style="stroke:var(--dg-empty);stroke-width:1">
+      <line x1="60" y1="168" x2="330" y2="168"/>
+      <line x1="60" y1="136" x2="330" y2="136"/>
+      <line x1="60" y1="104" x2="330" y2="104"/>
+      <line x1="60" y1="72" x2="330" y2="72"/>
+      <line x1="60" y1="40" x2="330" y2="40"/>
+    </g>
+    <text class="label" x="52" y="205" text-anchor="end" style="font-size:11px;font-weight:400">0</text>
+    <text class="label" x="52" y="173" text-anchor="end" style="font-size:11px;font-weight:400">2</text>
+    <text class="label" x="52" y="141" text-anchor="end" style="font-size:11px;font-weight:400">4</text>
+    <text class="label" x="52" y="109" text-anchor="end" style="font-size:11px;font-weight:400">6</text>
+    <text class="label" x="52" y="77" text-anchor="end" style="font-size:11px;font-weight:400">8</text>
+    <text class="label" x="52" y="45" text-anchor="end" style="font-size:11px;font-weight:400">10</text>
+  </g>
+
+  <g id="mango" data-hl>
+    <rect x="78" y="56" width="44" height="144" style="fill:var(--dg-food);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <text class="label" x="100" y="48" text-anchor="middle" style="font-size:12px">9</text>
+    <text class="label" x="100" y="224" text-anchor="middle">
+      <tspan x="100" dy="0">Mango</tspan>
+      <tspan class="ur" x="100" dy="22">آم</tspan>
+    </text>
+  </g>
+
+  <g id="banana" data-hl>
+    <rect x="144" y="104" width="44" height="96" style="fill:var(--dg-sun);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <text class="label" x="166" y="96" text-anchor="middle" style="font-size:12px">6</text>
+    <text class="label" x="166" y="224" text-anchor="middle">
+      <tspan x="166" dy="0">Banana</tspan>
+      <tspan class="ur" x="166" dy="22">کیلا</tspan>
+    </text>
+  </g>
+
+  <g id="orange" data-hl>
+    <rect x="210" y="136" width="44" height="64" style="fill:var(--dg-blood);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <text class="label" x="232" y="128" text-anchor="middle" style="font-size:12px">4</text>
+    <text class="label" x="232" y="224" text-anchor="middle">
+      <tspan x="232" dy="0">Orange</tspan>
+      <tspan class="ur" x="232" dy="22">مالٹا</tspan>
+    </text>
+  </g>
+
+  <g id="apple" data-hl>
+    <rect x="276" y="168" width="44" height="32" style="fill:var(--dg-leaf);stroke:var(--dg-stroke);stroke-width:1.5"/>
+    <text class="label" x="298" y="160" text-anchor="middle" style="font-size:12px">2</text>
+    <text class="label" x="298" y="224" text-anchor="middle">
+      <tspan x="298" dy="0">Apple</tspan>
+      <tspan class="ur" x="298" dy="22">سیب</tspan>
+    </text>
+  </g>
+</svg>
