@@ -70,6 +70,11 @@ export const TOPIC_GROUPS: SubjectGroup[] = [
         id: "sci_elements",
         label: "elements & compounds", // Ch 6
         strong: true,
+        diagramIds: [
+          "atom_structure",
+          "element_vs_compound",
+          "periodic_table_first_10",
+        ],
         questions: [
           // outcome: "structure of matter as atoms and molecules" (register ex. 7)
           "atom aur molecule mein kya farq hai",
@@ -85,6 +90,10 @@ export const TOPIC_GROUPS: SubjectGroup[] = [
         id: "sci_electricity",
         label: "electricity", // Ch 9
         strong: true,
+        diagramIds: [
+          "simple_circuit",
+          "circuit_symbols",
+        ],
         questions: [
           // outcome: "series vs parallel"
           "series circuit kya hota hai",
@@ -149,6 +158,11 @@ export const TOPIC_GROUPS: SubjectGroup[] = [
         id: "sci_matter",
         label: "matter", // Ch 5
         strong: false,
+        diagramIds: [
+          "particle_model_three_states",
+          "changes_of_state",
+          "diffusion",
+        ],
         questions: [
           // outcome: "particle theory"
           "matter kya hota hai",
@@ -164,6 +178,12 @@ export const TOPIC_GROUPS: SubjectGroup[] = [
         id: "sci_mixtures",
         label: "mixtures", // Ch 7
         strong: false,
+        diagramIds: [
+          "filtration",
+          "distillation",
+          "chromatography",
+          "mixture_vs_compound",
+        ],
         questions: [
           // outcome: "mixtures form without a new substance"
           "mixture kya hota hai",
@@ -179,6 +199,11 @@ export const TOPIC_GROUPS: SubjectGroup[] = [
         id: "sci_energy",
         label: "energy", // Ch 8
         strong: false,
+        diagramIds: [
+          "energy_transfer_bouncing_ball",
+          "renewable_vs_nonrenewable",
+          "solar_panel",
+        ],
         questions: [
           // outcome: "energy as the ability to do work"
           "energy kitni tarah ki hoti hai",
@@ -194,6 +219,11 @@ export const TOPIC_GROUPS: SubjectGroup[] = [
         id: "sci_magnets",
         label: "magnets", // Ch 10
         strong: false,
+        diagramIds: [
+          "magnetic_field_bar_magnet",
+          "electromagnet",
+          "earth_magnetic_field",
+        ],
         questions: [
           // vocabulary "attractive force" / outcome "magnetic field via compass"
           "magnet cheezon ko kyun khenchta hai",
@@ -209,6 +239,10 @@ export const TOPIC_GROUPS: SubjectGroup[] = [
         id: "sci_technology",
         label: "technology in daily life", // Ch 11
         strong: false,
+        diagramIds: [
+          "solar_oven",
+          "electric_bell",
+        ],
         questions: [
           // outcome: "make yoghurt and cheese to demonstrate beneficial microorganisms"
           "dahi kaise banta hai",
@@ -224,6 +258,9 @@ export const TOPIC_GROUPS: SubjectGroup[] = [
         id: "sci_solar_system",
         label: "solar system", // Ch 12
         strong: false,
+        diagramIds: [
+          "planet_comparison",
+        ],
         questions: [
           // outcome: "characteristics of the planets"
           "solar system mein kitne planets hain",
@@ -245,6 +282,10 @@ export const TOPIC_GROUPS: SubjectGroup[] = [
         id: "math_factors",
         label: "factor · multiple · HCF", // sub-domain 1
         strong: true,
+        diagramIds: [
+          "factor_tree",
+          "hcf_lcm_venn",
+        ],
         questions: [
           // outcome: "factors of numbers up to 3 digits"
           "sir factor kya hota hai",
@@ -260,7 +301,11 @@ export const TOPIC_GROUPS: SubjectGroup[] = [
         id: "math_area",
         label: "area · perimeter · volume", // sub-domain 8
         strong: true,
-        diagramIds: ["area_perimeter_rectangle"],
+        diagramIds: [
+          "area_perimeter_rectangle",
+          "cuboid_volume",
+          "surface_area_net",
+        ],
         questions: [
           // outcome: "state and differentiate between area and perimeter"
           "area aur perimeter mein farq kya hai",
@@ -277,6 +322,9 @@ export const TOPIC_GROUPS: SubjectGroup[] = [
         id: "math_integers",
         label: "integers", // sub-domain 2
         strong: false,
+        diagramIds: [
+          "number_line_integers",
+        ],
         questions: [
           // outcome: "negative numbers"
           "negative numbers kya hote hain",
@@ -303,6 +351,10 @@ export const TOPIC_GROUPS: SubjectGroup[] = [
         id: "math_ratio",
         label: "ratio & percentage", // sub-domain 4
         strong: false,
+        diagramIds: [
+          "ratio_bars",
+          "percentage_grid",
+        ],
         questions: [
           // outcome: "percentage"
           "percentage kaise nikalte hain",
@@ -355,6 +407,11 @@ export const TOPIC_GROUPS: SubjectGroup[] = [
         id: "math_symmetry",
         label: "symmetry", // sub-domain 9
         strong: false,
+        diagramIds: [
+          "lines_of_symmetry",
+          "angle_types",
+          "parallel_transversal",
+        ],
         questions: [
           // outcome: "rotational symmetry / 2D and 3D shapes" [gender?]
           "symmetry kya hoti hai",
@@ -381,6 +438,9 @@ export const TOPIC_GROUPS: SubjectGroup[] = [
         id: "math_data",
         label: "data & charts", // sub-domain 11
         strong: false,
+        diagramIds: [
+          "bar_chart",
+        ],
         questions: [
           // outcome: "representing data"
           "bar chart kaise parhte hain",
