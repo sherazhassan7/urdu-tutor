@@ -3,6 +3,7 @@
     "id": "angle_types",
     "title_en": "Types of angles",
     "title_ur": "",
+    "viewBox": "0 0 360 310",
     "highlights": [
       "acute",
       "obtuse",
@@ -14,6 +15,7 @@
     "id": "animal_cell",
     "title_en": "Animal cell",
     "title_ur": "",
+    "viewBox": "0 0 360 320",
     "highlights": [
       "cell_membrane",
       "cell_wall",
@@ -27,6 +29,7 @@
     "id": "area_perimeter_rectangle",
     "title_en": "Area &amp; perimeter",
     "title_ur": "رقبہ اور محیط",
+    "viewBox": "0 0 360 250",
     "highlights": [
       "boundary",
       "interior"
@@ -36,6 +39,7 @@
     "id": "asexual_propagation_methods",
     "title_en": "Asexual propagation methods",
     "title_ur": "",
+    "viewBox": "0 0 360 420",
     "highlights": [
       "bulb",
       "cutting",
@@ -49,6 +53,7 @@
     "id": "atom_structure",
     "title_en": "Atom structure",
     "title_ur": "",
+    "viewBox": "0 0 360 300",
     "highlights": [
       "electron",
       "neutron",
@@ -61,6 +66,7 @@
     "id": "bar_chart",
     "title_en": "Bar chart",
     "title_ur": "",
+    "viewBox": "0 0 360 270",
     "highlights": [
       "apple",
       "axes",
@@ -73,6 +79,7 @@
     "id": "cell_to_organism_hierarchy",
     "title_en": "Cell to organism hierarchy",
     "title_ur": "",
+    "viewBox": "0 0 360 400",
     "highlights": [
       "cell",
       "organ",
@@ -85,6 +92,7 @@
     "id": "changes_of_state",
     "title_en": "Changes of state",
     "title_ur": "",
+    "viewBox": "0 0 360 340",
     "highlights": [
       "condensation",
       "evaporation",
@@ -100,6 +108,7 @@
     "id": "chromatography",
     "title_en": "Chromatography",
     "title_ur": "",
+    "viewBox": "0 0 360 300",
     "highlights": [
       "colours",
       "ink_spot",
@@ -111,6 +120,7 @@
     "id": "circuit_symbols",
     "title_en": "Circuit symbols",
     "title_ur": "",
+    "viewBox": "0 0 360 300",
     "highlights": [
       "battery",
       "bulb",
@@ -123,6 +133,7 @@
     "id": "cuboid_volume",
     "title_en": "Volume of a cuboid",
     "title_ur": "",
+    "viewBox": "0 0 360 330",
     "highlights": [
       "cuboid",
       "height",
@@ -135,6 +146,7 @@
     "id": "diffusion",
     "title_en": "Diffusion",
     "title_ur": "",
+    "viewBox": "0 0 360 250",
     "highlights": [
       "after",
       "before"
@@ -144,6 +156,7 @@
     "id": "digestive_system",
     "title_en": "Human digestive system",
     "title_ur": "نظام ہضم",
+    "viewBox": "0 0 360 420",
     "highlights": [
       "anus",
       "large_intestine",
@@ -158,6 +171,7 @@
     "id": "distillation",
     "title_en": "Distillation",
     "title_ur": "",
+    "viewBox": "0 0 360 322",
     "highlights": [
       "condenser",
       "flask",
@@ -171,6 +185,7 @@
     "id": "earth_magnetic_field",
     "title_en": "Earth's magnetic field",
     "title_ur": "",
+    "viewBox": "0 0 360 325",
     "highlights": [
       "compass",
       "earth",
@@ -181,6 +196,7 @@
     "id": "electric_bell",
     "title_en": "Electric bell",
     "title_ur": "",
+    "viewBox": "0 0 360 320",
     "highlights": [
       "battery",
       "coil",
@@ -193,6 +209,7 @@
     "id": "electromagnet",
     "title_en": "Electromagnet",
     "title_ur": "",
+    "viewBox": "0 0 360 320",
     "highlights": [
       "battery",
       "clips",
@@ -204,6 +221,7 @@
     "id": "element_vs_compound",
     "title_en": "Element vs compound",
     "title_ur": "",
+    "viewBox": "0 0 360 220",
     "highlights": [
       "compound",
       "element"
@@ -213,6 +231,7 @@
     "id": "energy_transfer_bouncing_ball",
     "title_en": "Energy transfer: bouncing ball",
     "title_ur": "",
+    "viewBox": "0 0 360 290",
     "highlights": [
       "bounce",
       "kinetic",
@@ -224,6 +243,7 @@
     "id": "enzyme_action",
     "title_en": "Enzyme action",
     "title_ur": "",
+    "viewBox": "0 0 360 210",
     "highlights": [
       "enzyme",
       "food_molecule",
@@ -234,6 +254,7 @@
     "id": "factor_tree",
     "title_en": "Factor tree",
     "title_ur": "",
+    "viewBox": "0 0 360 260",
     "highlights": [
       "composite",
       "primes",
@@ -245,6 +266,7 @@
     "id": "filtration",
     "title_en": "Filtration",
     "title_ur": "",
+    "viewBox": "0 0 360 320",
     "highlights": [
       "filter_paper",
       "filtrate",
@@ -257,6 +279,7 @@
     "id": "flower_parts",
     "title_en": "Parts of a flower",
     "title_ur": "پھول کے حصے",
+    "viewBox": "0 0 360 340",
     "highlights": [
       "anther",
       "carpel",
@@ -273,6 +296,7 @@
     "id": "food_groups",
     "title_en": "Food groups",
     "title_ur": "",
+    "viewBox": "0 0 360 350",
     "highlights": [
       "carbohydrates",
       "fats",
@@ -285,6 +309,7 @@
     "id": "fraction_bars",
     "title_en": "Fraction bars",
     "title_ur": "کسر کی پٹیاں",
+    "viewBox": "0 0 360 210",
     "highlights": [
       "three_quarters",
       "two_thirds"
@@ -294,6 +319,7 @@
     "id": "hcf_lcm_venn",
     "title_en": "HCF and LCM with a Venn diagram",
     "title_ur": "",
+    "viewBox": "0 0 360 290",
     "highlights": [
       "common",
       "factors_34",
@@ -306,6 +332,7 @@
     "id": "lines_of_symmetry",
     "title_en": "Lines of symmetry",
     "title_ur": "",
+    "viewBox": "0 0 360 300",
     "highlights": [
       "circle",
       "rectangle",
@@ -317,6 +344,7 @@
     "id": "magnetic_field_bar_magnet",
     "title_en": "Magnetic field of a bar magnet",
     "title_ur": "",
+    "viewBox": "0 0 360 310",
     "highlights": [
       "field_lines",
       "magnet",
@@ -328,6 +356,7 @@
     "id": "mixture_vs_compound",
     "title_en": "Mixture vs compound",
     "title_ur": "",
+    "viewBox": "0 0 360 220",
     "highlights": [
       "compound",
       "mixture"
@@ -337,6 +366,7 @@
     "id": "number_line_integers",
     "title_en": "Number line with integers",
     "title_ur": "",
+    "viewBox": "0 0 360 150",
     "highlights": [
       "line",
       "negatives",
@@ -348,6 +378,7 @@
     "id": "parallel_transversal",
     "title_en": "Parallel lines and a transversal",
     "title_ur": "",
+    "viewBox": "0 0 360 280",
     "highlights": [
       "alternate",
       "corresponding",
@@ -359,6 +390,7 @@
     "id": "particle_model_three_states",
     "title_en": "Particle model: three states",
     "title_ur": "",
+    "viewBox": "0 0 360 240",
     "highlights": [
       "gas",
       "liquid",
@@ -369,6 +401,7 @@
     "id": "percentage_grid",
     "title_en": "Percentage grid",
     "title_ur": "",
+    "viewBox": "0 0 360 340",
     "highlights": [
       "grid",
       "percent",
@@ -379,6 +412,7 @@
     "id": "periodic_table_first_10",
     "title_en": "Periodic table: first 10 elements",
     "title_ur": "",
+    "viewBox": "0 0 360 290",
     "highlights": [
       "b",
       "be",
@@ -396,6 +430,7 @@
     "id": "photosynthesis_basic",
     "title_en": "Photosynthesis",
     "title_ur": "ضیائی تالیف",
+    "viewBox": "0 0 360 280",
     "highlights": [
       "air",
       "food",
@@ -408,6 +443,7 @@
     "id": "planet_comparison",
     "title_en": "Planet comparison",
     "title_ur": "",
+    "viewBox": "0 0 360 250",
     "highlights": [
       "earth",
       "jupiter",
@@ -423,6 +459,7 @@
     "id": "plant_cell",
     "title_en": "Plant cell",
     "title_ur": "",
+    "viewBox": "0 0 360 320",
     "highlights": [
       "cell_membrane",
       "cell_wall",
@@ -436,6 +473,7 @@
     "id": "pollination",
     "title_en": "Pollination",
     "title_ur": "",
+    "viewBox": "0 0 360 260",
     "highlights": [
       "anther",
       "bee",
@@ -447,6 +485,7 @@
     "id": "ratio_bars",
     "title_en": "Ratio bars",
     "title_ur": "",
+    "viewBox": "0 0 360 230",
     "highlights": [
       "milk",
       "ratio",
@@ -457,6 +496,7 @@
     "id": "renewable_vs_nonrenewable",
     "title_en": "Renewable vs non-renewable energy",
     "title_ur": "",
+    "viewBox": "0 0 360 340",
     "highlights": [
       "coal",
       "gas",
@@ -472,6 +512,7 @@
     "id": "simple_circuit",
     "title_en": "Simple circuit",
     "title_ur": "",
+    "viewBox": "0 0 360 300",
     "highlights": [
       "battery",
       "bulb",
@@ -483,6 +524,7 @@
     "id": "solar_oven",
     "title_en": "Solar oven",
     "title_ur": "",
+    "viewBox": "0 0 360 320",
     "highlights": [
       "box",
       "foil",
@@ -496,6 +538,7 @@
     "id": "solar_panel",
     "title_en": "Solar panel",
     "title_ur": "",
+    "viewBox": "0 0 360 280",
     "highlights": [
       "fan",
       "panel",
@@ -508,6 +551,7 @@
     "id": "surface_area_net",
     "title_en": "Surface area net",
     "title_ur": "",
+    "viewBox": "0 0 360 250",
     "highlights": [
       "cube",
       "net"
@@ -517,6 +561,7 @@
     "id": "tissue_types",
     "title_en": "Types of tissue",
     "title_ur": "",
+    "viewBox": "0 0 360 330",
     "highlights": [
       "blood",
       "epithelial_tissue",
@@ -528,6 +573,7 @@
     "id": "xylem_phloem",
     "title_en": "Xylem and phloem",
     "title_ur": "",
+    "viewBox": "0 0 360 320",
     "highlights": [
       "food",
       "leaf",

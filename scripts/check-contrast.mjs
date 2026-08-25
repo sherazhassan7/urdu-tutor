@@ -21,6 +21,7 @@ const CANDIDATE = {
     amberInk: "#6e5310",
     danger: "#a93226",
     white: "#ffffff",
+    accentText: "#ffffff",
   },
   dark: {
     page: "#1b1b1e",
@@ -37,6 +38,7 @@ const CANDIDATE = {
     amberInk: "#e5d391",
     danger: "#e58a80",
     white: "#ffffff",
+    accentText: "#ffffff",
   },
 };
 
@@ -59,7 +61,7 @@ const PAIRS = [
   ["tutor bubble text + check question", "ink", "paper"],
   ["captions, secondary icons on page", "ink2", "page"],
   ["loading text, action icons on paper", "ink2", "paper"],
-  ["student bubble / send / CTA text", "white", "accent"],
+  ["student bubble / send / CTA text", "accentText", "accent"],
   ["links on page (نیا سوال)", "accentInk", "page"],
   ["play button on tutor bubble", "accentInk", "paper"],
   ["chip pressed / MCQ selected text", "accentInk", "accentTint"],
@@ -93,10 +95,13 @@ function parseCss(path) {
   const light = grab(css.slice(0, darkStart));
   const darkBlockEnd = css.indexOf("@font-face");
   const dark = grab(css.slice(darkStart, darkBlockEnd));
+  // --ui-accent-text is optional: the colour that sits ON the accent
+  // (white for deep accents, ink for warm/light ones). Defaults to white.
   const norm = (p) => ({
     ...p,
     ink2: p.ink2 ?? p["ink2"],
     white: "#ffffff",
+    accentText: p.accentText ?? "#ffffff",
   });
   return { light: norm(light), dark: norm(dark) };
 }

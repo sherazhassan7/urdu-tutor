@@ -35,6 +35,9 @@ const manifest = readdirSync(diagramsDir)
       id: path.basename(file, ".svg"),
       title_en: attr(svg, "data-title-en"),
       title_ur: attr(svg, "data-title-ur"),
+      // The inline renderer reserves the diagram's exact aspect before the
+      // SVG arrives, so the check question below never shifts.
+      viewBox: attr(svg, "viewBox"),
       highlights: ids,
     };
   });

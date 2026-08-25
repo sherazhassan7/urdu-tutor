@@ -5,7 +5,7 @@ import { flushSync } from "react-dom";
 // `import type` is erased at build time — zod stays out of the client bundle.
 import type { TutorResponse } from "@/lib/schema";
 import BidiText from "./BidiText";
-import DiagramPanel from "@/components/DiagramPanel";
+import InlineDiagram from "@/components/InlineDiagram";
 import Quiz, { QUIZ_CHAPTER } from "./Quiz";
 import TopicBrowser from "@/components/TopicBrowser";
 import LearnedView from "@/components/LearnedView";
@@ -30,6 +30,9 @@ type Message = {
   // The interactions row id for this turn — used to mark audio_played=true
   // when the student presses play.
   interactionId?: string;
+  // The diagram this message illustrates with (response contract
+  // diagram_id + highlight). Rendered inline, under the message text.
+  diagram?: { id: string; highlight: string[] };
   // Arrived during THIS session (not restored): renders a visually-hidden
   // copy that the role="log" region announces once. Never persisted.
   live?: boolean;
@@ -133,12 +136,11 @@ const WELCOME_KEY = "welcome_seen_v1";
 // Conversation persistence: a refresh on a cheap phone with a flaky
 // connection must not lose the session. Keyed by the anonymous sessionId,
 // capped at the last 50 messages. lastConceptTag rides along (the server
-// needs it to classify digit-free maths follow-ups), as does the pinned
-// diagram so the panel survives the reload too.
+// needs it to classify digit-free maths follow-ups). Diagrams ride inside
+// their messages.
 type StoredConversation = {
   messages: Message[];
   lastConceptTag?: string;
-  pinned: { id: string; highlight: string[] } | null;
   // A message typed while offline, waiting for reconnect (capacity one).
   queued?: { id: string; text: string } | null;
   // Consecutive-correct streak on the current concept (rule 8's signal) —
@@ -194,10 +196,6 @@ export default function Home() {
   const [gloss, setGloss] = useState<{ term: string; text: string; x: number; y: number } | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const [pinnedDiagram, setPinnedDiagram] = useState<{
-    id: string;
-    highlight: string[];
-  } | null>(null);
   // Polish-pass state.
   const [fontStep, setFontStep] = useState(0);
   const [online, setOnline] = useState(true);
@@ -375,7 +373,6 @@ export default function Home() {
           setMessages(stored.messages);
           lastConceptTag.current = stored.lastConceptTag;
           setFollowUps(followUpsFor(stored.lastConceptTag));
-          if (stored.pinned?.id) setPinnedDiagram(stored.pinned);
           if (stored.queued?.text) setQueued(stored.queued);
           if (stored.streak) {
             streakRef.current = stored.streak;
@@ -402,7 +399,6 @@ export default function Home() {
       const stored: StoredConversation = {
         messages: messages.slice(-50).map((m) => ({ ...m, live: undefined })),
         lastConceptTag: lastConceptTag.current,
-        pinned: pinnedDiagram,
         queued,
         streak: streakRef.current.count > 0 ? streakRef.current : undefined,
       };
@@ -410,7 +406,7 @@ export default function Home() {
     } catch {
       // Quota/unavailable — persistence is best-effort.
     }
-  }, [messages, pinnedDiagram, queued, busy]);
+  }, [messages, queued, busy]);
 
   // Reconnect flush: when the connection returns with a message queued,
   // send it. Sends are blocked while a message is queued, so the queued
@@ -449,7 +445,6 @@ export default function Home() {
     if (messages.length > 1 && !window.confirm("نیا سوال شروع کریں؟")) return;
     abortRef.current?.abort();
     setMessages([{ id: "greeting", sender: "tutor", text: GREETING }]);
-    setPinnedDiagram(null);
     setFollowUps([]);
     setQueued(null);
     setPracticeOffer(null);
@@ -516,16 +511,14 @@ export default function Home() {
           ? bankForConcept(streakRef.current.tag)
           : undefined;
       setPracticeOffer(offer ? offer.id : null);
-      // Update the pinned panel only when this turn names a diagram. On a
-      // follow-up with an empty diagram_id the previous diagram stays pinned.
-      if (data.diagram_id) {
-        setPinnedDiagram({ id: data.diagram_id, highlight: data.highlight });
-      }
       const finalFields = {
         text: data.display,
         checkQuestion: data.check_question,
         speech: data.speech,
         interactionId,
+        diagram: data.diagram_id
+          ? { id: data.diagram_id, highlight: data.highlight }
+          : undefined,
         live: true,
       };
       if (tutorId) {
@@ -978,17 +971,6 @@ export default function Home() {
           </div>
         )}
 
-        {pinnedDiagram && (
-          <DiagramPanel
-            diagramId={pinnedDiagram.id}
-            highlight={pinnedDiagram.highlight}
-            onExpandedChange={(open) => {
-              // The expanding panel steals scroll height; keep the newest
-              // message (usually the check question) in view.
-              if (open && nearBottomRef.current) jumpToBottom();
-            }}
-          />
-        )}
 
         <div className="relative min-h-0 flex-1">
           <div
@@ -1114,6 +1096,12 @@ export default function Home() {
                           <span className="sr-only">{QUEUED_MESSAGE}</span>
                         )}
                       </p>
+                    )}
+                    {message.diagram && (
+                      <InlineDiagram
+                        diagramId={message.diagram.id}
+                        highlight={message.diagram.highlight}
+                      />
                     )}
                     {message.checkQuestion && (
                       <p className="mt-3 border-t border-[var(--ui-line)] pt-3 font-semibold leading-loose text-[var(--ui-ink)]">

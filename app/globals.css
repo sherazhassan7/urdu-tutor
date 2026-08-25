@@ -254,19 +254,20 @@ body {
 }
 
 /*
- * Pinned-panel sizing (DiagramPanel). The expanded body caps the SVG's
- * rendered height so the panel can never dominate a 640px-tall phone
- * viewport; width follows aspect, centred. Declared after .diagram-card so
- * it wins the equal-specificity tie against `.diagram-card svg`.
+ * Inline diagram (InlineDiagram): the button box carries the exact aspect
+ * ratio from the manifest, so the card fills it edge to edge with no
+ * padding — the SVG's own margins are its breathing room. Full-screen
+ * viewer: width follows aspect, capped to the viewport height.
  */
-.dg-panel-body .diagram-card svg {
+.dg-inline .diagram-card {
+  padding: 0;
+  border-radius: 0;
+}
+.dg-full .diagram-card svg {
   width: auto;
   max-width: 100%;
-  max-height: min(34dvh, 288px);
+  max-height: 80dvh;
   margin-inline: auto;
-}
-.dg-panel-body .diagram-card {
-  padding: 0 0.5rem 0.5rem;
 }
 /* Strip thumbnail: a miniature of the same cached SVG. */
 .dg-thumb .diagram-card {
