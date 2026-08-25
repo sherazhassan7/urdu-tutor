@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 // `import type` is erased at build time — zod stays out of the client bundle.
 import type { TutorResponse } from "@/lib/schema";
 import BidiText from "./BidiText";
@@ -29,6 +30,9 @@ type Message = {
   // The interactions row id for this turn — used to mark audio_played=true
   // when the student presses play.
   interactionId?: string;
+  // Arrived during THIS session (not restored): renders a visually-hidden
+  // copy that the role="log" region announces once. Never persisted.
+  live?: boolean;
 };
 
 // The greeting renders as heading + subline on the empty state and as one
@@ -48,6 +52,15 @@ const RATE_MESSAGE =
 // Slow-connection feedback: after 15s the loading line acknowledges the
 // wait — 45s of unchanging dots reads as broken. Proposal A, pending review.
 const SLOW_MESSAGE = "تھوڑا وقت لگ رہا ہے…";
+// Queued-message status (also the offline banner's short line) — an
+// approved string, reused as the screen-reader text on the queued bubble.
+const QUEUED_MESSAGE = "انٹرنیٹ نہیں چل رہا — واپس آتے ہی بھیج دوں گا";
+// Slots wired but EMPTY until native review approves the strings (standing
+// rule: no unreviewed Urdu ships). Proposals are in the harden report:
+//   COPIED_STATUS       → «کاپی ہو گیا»
+//   AUDIO_FAILED_MESSAGE → «آواز ابھی نہیں آ سکی — دوبارہ کوشش کرو»
+const COPIED_STATUS = "";
+const AUDIO_FAILED_MESSAGE = "";
 
 // Empty-state starter questions, drawn from the diagram manifest's concepts.
 // The first two are word-for-word the pre-generated canonical questions, so
@@ -165,6 +178,9 @@ export default function Home() {
   // are the slow path — the server acks immediately so we can say so.
   const [mathWorking, setMathWorking] = useState(false);
   const [audioLoadingId, setAudioLoadingId] = useState<string | null>(null);
+  // The message whose audio last failed to load — the سنیں button shows a
+  // muted icon and stays tappable so the student can retry.
+  const [audioFailedId, setAudioFailedId] = useState<string | null>(null);
   const [quizPhase, setQuizPhase] = useState<"pre" | "post" | null>(null);
   const [showWelcome, setShowWelcome] = useState(false);
   const [showTopics, setShowTopics] = useState(false);
@@ -177,6 +193,7 @@ export default function Home() {
   // prose, positioned near the pressed term.
   const [gloss, setGloss] = useState<{ term: string; text: string; x: number; y: number } | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [pinnedDiagram, setPinnedDiagram] = useState<{
     id: string;
     highlight: string[];
@@ -279,6 +296,19 @@ export default function Home() {
     if (el && nearBottomRef.current) el.scrollTop = el.scrollHeight;
   }, [messages, loading, followUps]);
 
+  // Escape closes the menu and hands focus back to the button that opened it.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
+
   useEffect(() => {
     // The quiz no longer walls the front door (a first-time student facing
     // five maths questions is a bounce, and a confusion-dismissal corrupts
@@ -370,7 +400,7 @@ export default function Home() {
     if (!hydrated.current || busy) return;
     try {
       const stored: StoredConversation = {
-        messages: messages.slice(-50),
+        messages: messages.slice(-50).map((m) => ({ ...m, live: undefined })),
         lastConceptTag: lastConceptTag.current,
         pinned: pinnedDiagram,
         queued,
@@ -496,6 +526,7 @@ export default function Home() {
         checkQuestion: data.check_question,
         speech: data.speech,
         interactionId,
+        live: true,
       };
       if (tutorId) {
         const id = tutorId;
@@ -561,11 +592,19 @@ export default function Home() {
             if (!tutorId) {
               tutorId = newId();
               const id = tutorId;
-              setMessages((prev) => [
-                ...prev,
-                { id, sender: "tutor", text: "" },
-              ]);
-              setLoading(false);
+              // flushSync: the EMPTY bubble must reach the DOM before any
+              // text does. Batched with the first delta, the node would be
+              // inserted with text inside it — and an insertion into the
+              // role="log" region is announceable even though the node is
+              // aria-live="off". Inserted empty, every character afterwards
+              // is a mutation inside the off subtree: silent by spec.
+              flushSync(() => {
+                setMessages((prev) => [
+                  ...prev,
+                  { id, sender: "tutor", text: "" },
+                ]);
+                setLoading(false);
+              });
             }
             const id = tutorId;
             const t = streamed;
@@ -603,6 +642,7 @@ export default function Home() {
             text: message,
             isError: true,
             retryText: text,
+            live: true,
           },
         ]);
       }
@@ -669,6 +709,7 @@ export default function Home() {
     let url = audioUrls.current.get(message.id);
     if (!url) {
       setAudioLoadingId(message.id);
+      setAudioFailedId(null);
       try {
         const res = await fetch("/api/speak", {
           method: "POST",
@@ -680,7 +721,10 @@ export default function Home() {
         audioUrls.current.set(message.id, url);
         if (message.interactionId) logAudioPlayed(message.interactionId);
       } catch {
-        return; // silent — the text is already on screen
+        // Not silent any more: the button flips to a muted icon (and the
+        // message slot, once its string is approved) and stays tappable.
+        setAudioFailedId(message.id);
+        return;
       } finally {
         setAudioLoadingId(null);
       }
@@ -784,7 +828,16 @@ export default function Home() {
       {/* Phone-width column on mobile; wider, bordered column on desktop so
           the layout doesn't look stranded — mobile stays the primary target. */}
       <div className="flex h-full w-full max-w-md flex-col bg-[var(--ui-page)] min-[28rem]:border-x min-[28rem]:border-[var(--ui-line)] min-[28rem]:shadow-sm md:max-w-xl lg:max-w-2xl">
-        <header className="relative z-20 shrink-0 border-b border-[var(--ui-line)] px-4 py-3 text-center">
+        <header
+          className="relative z-20 shrink-0 border-b border-[var(--ui-line)] px-4 py-3 text-center"
+          onBlur={(e) => {
+            // Focus leaving the header (past the last item, or into the
+            // chat) closes the menu — the keyboard equivalent of tapping away.
+            if (menuOpen && !e.currentTarget.contains(e.relatedTarget as Node | null)) {
+              setMenuOpen(false);
+            }
+          }}
+        >
           <h1 className="text-lg font-semibold text-[var(--ui-ink)]">
             اردو ٹیوٹر
           </h1>
@@ -812,6 +865,7 @@ export default function Home() {
             </button>
           </div>
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={() => setMenuOpen((o) => !o)}
             aria-label="مینیو"
@@ -833,11 +887,6 @@ export default function Home() {
           </button>
           {menuOpen && (
             <>
-              <div
-                className="fixed inset-0 z-10"
-                onClick={() => setMenuOpen(false)}
-                aria-hidden="true"
-              />
               <div
                 dir="rtl"
                 className="absolute right-2 top-full z-20 mt-1 w-60 rounded-xl border border-[var(--ui-line)] bg-[var(--ui-page)] py-1 text-right shadow-lg"
@@ -906,6 +955,14 @@ export default function Home() {
                   </div>
                 </div>
               </div>
+              {/* Backdrop close: a real button, after the items in DOM order,
+                  so Tab reaches it and a screen reader names it. */}
+              <button
+                type="button"
+                aria-label="بند کریں"
+                onClick={() => setMenuOpen(false)}
+                className="fixed inset-0 z-10 cursor-default"
+              />
             </>
           )}
         </header>
@@ -917,7 +974,7 @@ export default function Home() {
           >
             {messages.length === 1
               ? "ابھی انٹرنیٹ نہیں ہے۔ topics دیکھ لو، سوال لکھ لو — نیٹ آتے ہی بھیج دوں گا۔"
-              : "انٹرنیٹ نہیں چل رہا — واپس آتے ہی بھیج دوں گا"}
+              : QUEUED_MESSAGE}
           </div>
         )}
 
@@ -947,6 +1004,9 @@ export default function Home() {
             onContextMenu={(e) => {
               if ((e.target as HTMLElement).closest?.(".ltn")) e.preventDefault();
             }}
+            role="log"
+            aria-live="polite"
+            aria-relevant="additions"
             className={`h-full overflow-y-auto overscroll-contain p-4 ${textSize}`}
           >
             {showStarters ? (
@@ -1010,6 +1070,7 @@ export default function Home() {
                 >
                   <div
                     dir="rtl"
+                    aria-live={message.sender === "tutor" ? "off" : undefined}
                     className={`max-w-[85%] rounded-2xl px-4 py-2.5 md:max-w-[75%] ${
                       message.sender === "student"
                         ? "rounded-br-md bg-[var(--ui-accent)] text-white"
@@ -1048,6 +1109,9 @@ export default function Home() {
                           <circle cx="12" cy="12" r="9" />
                           <path d="M12 7v5l3 2" />
                         </svg>
+                        )}
+                        {queued?.id === message.id && (
+                          <span className="sr-only">{QUEUED_MESSAGE}</span>
                         )}
                       </p>
                     )}
@@ -1096,6 +1160,21 @@ export default function Home() {
                                   className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
                                   aria-hidden="true"
                                 />
+                              ) : audioFailedId === message.id ? (
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  className="h-4 w-4 text-[var(--ui-danger)]"
+                                  aria-hidden="true"
+                                >
+                                  <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+                                  <path d="m22 9-6 6M16 9l6 6" />
+                                </svg>
                               ) : (
                                 <svg
                                   xmlns="http://www.w3.org/2000/svg"
@@ -1147,14 +1226,29 @@ export default function Home() {
                               </svg>
                             )}
                           </button>
+                          {audioFailedId === message.id && AUDIO_FAILED_MESSAGE && (
+                            <span className="text-sm text-[var(--ui-danger)]">
+                              {AUDIO_FAILED_MESSAGE}
+                            </span>
+                          )}
                         </span>
                       )}
                   </div>
+                  {/* The tutor bubble above is aria-live="off" (streaming
+                      deltas must not re-announce). This hidden copy is added
+                      ONCE when the turn settles, so the log announces it
+                      exactly once — and never for restored history. */}
+                  {message.sender === "tutor" && message.live && (
+                    <p className="sr-only">
+                      {message.text}
+                      {message.checkQuestion ? ` ${message.checkQuestion}` : ""}
+                    </p>
+                  )}
                 </div>
               ))}
 
               {(followUps.length > 0 || practiceOffer) && !busy && (
-                <div className="flex flex-wrap gap-2" dir="ltr">
+                <div className="flex flex-wrap gap-2" dir="ltr" aria-live="off">
                   {practiceOffer && (
                     <button
                       type="button"
@@ -1212,6 +1306,13 @@ export default function Home() {
               )}
             </div>
             )}
+          </div>
+
+          {/* Status announcements that live outside the log: copied and
+              audio-failed. Text arrives from constants that stay empty until
+              their strings clear native review. */}
+          <div role="status" aria-live="polite" className="sr-only">
+            {copiedId ? COPIED_STATUS : audioFailedId ? AUDIO_FAILED_MESSAGE : ""}
           </div>
 
           {gloss && (
