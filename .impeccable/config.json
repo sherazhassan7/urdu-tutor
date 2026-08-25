@@ -4,6 +4,13 @@
     "ignoreFiles": [
       "public/diagrams/**"
     ],
-    "ignoreValues": []
+    "ignoreValues": [
+      {
+        "rule": "bounce-easing",
+        "value": "animate-bounce",
+        "createdAt": "2026-08-23T13:20:46.435Z",
+        "reason": "Chat typing indicator: the bounce IS the indicator (three staggered dots), not an easing on a UI transition — domain-appropriate motion; ruled a false positive in the 2026-08-23 critique"
+      }
+    ]
   }
 }
