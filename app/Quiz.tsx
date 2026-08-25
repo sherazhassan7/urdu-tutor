@@ -278,7 +278,7 @@ export default function Quiz({
           type="button"
           onClick={handleSubmit}
           disabled={!allAnswered || submitting}
-          className="h-11 w-full rounded-full bg-[var(--ui-accent)] text-white disabled:bg-[var(--ui-line)] disabled:text-[var(--ui-ink-2)]"
+          className="tap h-11 w-full rounded-full bg-[var(--ui-accent)] text-[var(--ui-accent-text)] disabled:bg-[var(--ui-line)] disabled:text-[var(--ui-ink-2)]"
         >
           {submitting ? "…" : "جمع کروائیں"}
         </button>

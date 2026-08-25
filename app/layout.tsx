@@ -27,8 +27,8 @@ export const metadata: Metadata = {
 // over the neutral header would reintroduce green as a surface.
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#1b1b1e" },
+    { media: "(prefers-color-scheme: light)", color: "#fffaf2" },
+    { media: "(prefers-color-scheme: dark)", color: "#1e1814" },
   ],
 };
 

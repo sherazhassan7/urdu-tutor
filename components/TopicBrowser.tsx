@@ -123,7 +123,7 @@ function TopicRow({
                 key={q}
                 type="button"
                 onClick={() => onPick(q)}
-                className="min-h-11 rounded-lg border border-[var(--ui-line)] bg-[var(--ui-page)] px-3 py-2 text-left text-sm leading-snug text-[var(--ui-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)]"
+                className="tap min-h-11 rounded-lg border border-[var(--ui-line)] bg-[var(--ui-page)] px-3 py-2 text-left text-sm leading-snug text-[var(--ui-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)]"
               >
                 {q}
               </button>
@@ -133,7 +133,7 @@ function TopicRow({
                 type="button"
                 dir="rtl"
                 onClick={() => onPractice(practiceBank.id)}
-                className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-[var(--ui-line)] bg-[var(--ui-page)] px-3 py-2 text-sm font-medium text-[var(--ui-accent-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)]"
+                className="tap flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-[var(--ui-line)] bg-[var(--ui-page)] px-3 py-2 text-sm font-medium text-[var(--ui-accent-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)]"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"

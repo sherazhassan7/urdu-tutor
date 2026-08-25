@@ -158,7 +158,7 @@ function TypingDots() {
       {[0, 1, 2].map((i) => (
         <span
           key={i}
-          className="h-2 w-2 animate-bounce rounded-full bg-[var(--ui-ink-2)]"
+          className="dot h-2 w-2 rounded-full bg-[var(--ui-ink-2)]"
           style={{ animationDelay: `${i * 150}ms` }}
         />
       ))}
@@ -180,6 +180,10 @@ export default function Home() {
   // are the slow path — the server acks immediately so we can say so.
   const [mathWorking, setMathWorking] = useState(false);
   const [audioLoadingId, setAudioLoadingId] = useState<string | null>(null);
+  // The tutor bubble currently being streamed into (writing caret), and a
+  // one-shot flag that fires the send button's press animation.
+  const [streamingId, setStreamingId] = useState<string | null>(null);
+  const [sendPop, setSendPop] = useState(false);
   // The message whose audio last failed to load — the سنیں button shows a
   // muted icon and stays tappable so the student can retry.
   const [audioFailedId, setAudioFailedId] = useState<string | null>(null);
@@ -597,6 +601,7 @@ export default function Home() {
                   { id, sender: "tutor", text: "" },
                 ]);
                 setLoading(false);
+                setStreamingId(id);
               });
             }
             const id = tutorId;
@@ -642,6 +647,7 @@ export default function Home() {
     } finally {
       clearTimeout(slowTimer);
       setSlowWait(false);
+      setStreamingId(null);
       abortRef.current = null;
       setLoading(false);
       setMathWorking(false);
@@ -655,6 +661,8 @@ export default function Home() {
     const withStudent = [...messages, studentMessage];
     setMessages(withStudent);
     setInput("");
+    setSendPop(true);
+    setTimeout(() => setSendPop(false), 340);
     nearBottomRef.current = true;
     if (!navigator.onLine) {
       // Offline: park it as a queued bubble; the reconnect effect sends it.
@@ -786,7 +794,7 @@ export default function Home() {
           className="w-full max-w-md rounded-2xl bg-[var(--ui-page)] p-6 text-center shadow-sm ring-1 ring-[var(--ui-line)]"
         >
           <div
-            className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--ui-accent)] text-3xl font-bold text-white"
+            className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--ui-accent)] text-3xl font-bold text-[var(--ui-accent-text)]"
             aria-hidden="true"
           >
             اُ
@@ -804,7 +812,7 @@ export default function Home() {
           <button
             type="button"
             onClick={dismissWelcome}
-            className="h-12 w-full rounded-full bg-[var(--ui-accent)] text-base font-semibold text-white active:opacity-90"
+            className="tap h-12 w-full rounded-full bg-[var(--ui-accent)] text-base font-semibold text-[var(--ui-accent-text)]"
           >
             چلو شروع کرتے ہیں
           </button>
@@ -820,7 +828,7 @@ export default function Home() {
     <div className="flex h-dvh justify-center bg-[var(--ui-page-dim)]">
       {/* Phone-width column on mobile; wider, bordered column on desktop so
           the layout doesn't look stranded — mobile stays the primary target. */}
-      <div className="flex h-full w-full max-w-md flex-col bg-[var(--ui-page)] min-[28rem]:border-x min-[28rem]:border-[var(--ui-line)] min-[28rem]:shadow-sm md:max-w-xl lg:max-w-2xl">
+      <div className="ui-ground flex h-full w-full max-w-md flex-col min-[28rem]:border-x min-[28rem]:border-[var(--ui-line)] min-[28rem]:shadow-sm md:max-w-xl lg:max-w-2xl">
         <header
           className="relative z-20 shrink-0 border-b border-[var(--ui-line)] px-4 py-3 text-center"
           onBlur={(e) => {
@@ -1012,7 +1020,7 @@ export default function Home() {
                       key={q}
                       type="button"
                       onClick={() => sendMessage(q)}
-                      className="rounded-xl border border-[var(--ui-line)] bg-[var(--ui-paper)] px-3 py-3 text-left text-sm leading-snug text-[var(--ui-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)]"
+                      className="tap rounded-xl border border-[var(--ui-line)] bg-[var(--ui-paper)] px-3 py-3 text-left text-sm leading-snug text-[var(--ui-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)]"
                     >
                       {q}
                     </button>
@@ -1020,7 +1028,7 @@ export default function Home() {
                   <button
                     type="button"
                     onClick={() => setShowTopics(true)}
-                    className="col-span-2 flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--ui-line)] bg-[var(--ui-paper)] px-4 py-3 text-sm font-medium text-[var(--ui-accent-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)]"
+                    className="tap col-span-2 flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--ui-line)] bg-[var(--ui-paper)] px-4 py-3 text-sm font-medium text-[var(--ui-accent-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)]"
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
@@ -1046,8 +1054,10 @@ export default function Home() {
               {messages.map((message) => (
                 <div
                   key={message.id}
-                  className={`msg-enter flex ${
-                    message.sender === "student" ? "justify-end" : "justify-start"
+                  className={`flex ${
+                    message.sender === "student"
+                      ? "msg-student justify-end"
+                      : "msg-tutor justify-start"
                   }`}
                 >
                   <div
@@ -1055,8 +1065,10 @@ export default function Home() {
                     aria-live={message.sender === "tutor" ? "off" : undefined}
                     className={`max-w-[85%] rounded-2xl px-4 py-2.5 md:max-w-[75%] ${
                       message.sender === "student"
-                        ? "rounded-br-md bg-[var(--ui-accent)] text-white"
-                        : "rounded-bl-md border border-[var(--ui-line)] bg-[var(--ui-paper)] text-[var(--ui-ink)]"
+                        ? "rounded-br-md bg-[var(--ui-accent)] text-[var(--ui-accent-text)]"
+                        : `rounded-bl-md border border-[var(--ui-line)] bg-[var(--ui-paper)] text-[var(--ui-ink)]${
+                            message.id === streamingId ? " streaming" : ""
+                          }`
                     }`}
                   >
                     {message.sender === "tutor" ? (
@@ -1065,11 +1077,11 @@ export default function Home() {
                       message.text.split(/\n{2,}/).map((para, i, all) => (
                         <p
                           key={i}
-                          className={
+                          className={`para${i === all.length - 1 ? " para-last" : ""}${
                             i === all.length - 1 && para.startsWith("یاد رکھ")
-                              ? "para para-remember"
-                              : "para"
-                          }
+                              ? " para-remember"
+                              : ""
+                          }`}
                         >
                           <BidiText text={para} />
                         </p>
@@ -1113,7 +1125,7 @@ export default function Home() {
                         type="button"
                         onClick={() => retryTurn(message.id)}
                         disabled={busy}
-                        className="mt-2 flex h-11 items-center gap-2 rounded-lg bg-[var(--ui-accent)] px-4 text-sm font-semibold text-white disabled:opacity-60"
+                        className="tap mt-2 flex h-11 items-center gap-2 rounded-lg bg-[var(--ui-accent)] px-4 text-sm font-semibold text-[var(--ui-accent-text)] disabled:opacity-60"
                       >
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
@@ -1243,7 +1255,7 @@ export default function Home() {
                       dir="rtl"
                       onClick={() => setPracticeBankId(practiceOffer)}
                       disabled={!!queued}
-                      className="flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--ui-line)] bg-[var(--ui-paper)] px-4 py-2 text-sm font-medium text-[var(--ui-accent-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)] disabled:opacity-40"
+                      className="tap flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--ui-line)] bg-[var(--ui-paper)] px-4 py-2 text-sm font-medium text-[var(--ui-accent-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)] disabled:opacity-40"
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -1267,7 +1279,7 @@ export default function Home() {
                       type="button"
                       onClick={() => sendMessage(q)}
                       disabled={!!queued}
-                      className="min-h-11 rounded-full border border-[var(--ui-line)] bg-[var(--ui-paper)] px-4 py-2 text-left text-sm leading-snug text-[var(--ui-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)] disabled:opacity-40"
+                      className="tap min-h-11 rounded-full border border-[var(--ui-line)] bg-[var(--ui-paper)] px-4 py-2 text-left text-sm leading-snug text-[var(--ui-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)] disabled:opacity-40"
                     >
                       {q}
                     </button>
@@ -1276,7 +1288,7 @@ export default function Home() {
               )}
 
               {loading && (
-                <div className="msg-enter flex justify-start">
+                <div className="msg-tutor flex justify-start">
                   <div
                     dir="rtl"
                     className="rounded-2xl rounded-bl-md border border-[var(--ui-line)] bg-[var(--ui-paper)] px-4 py-3"
@@ -1358,7 +1370,7 @@ export default function Home() {
               <button
                 type="button"
                 onClick={promptInstall}
-                className="h-11 shrink-0 rounded-full bg-[var(--ui-accent)] px-4 text-sm font-semibold text-white"
+                className="tap h-11 shrink-0 rounded-full bg-[var(--ui-accent)] px-4 text-sm font-semibold text-[var(--ui-accent-text)]"
               >
                 رکھ لو
               </button>
@@ -1416,7 +1428,7 @@ export default function Home() {
                 type="submit"
                 aria-label="بھیجیں"
                 disabled={!!queued}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--ui-accent)] text-white disabled:bg-[var(--ui-line)] disabled:text-[var(--ui-ink-2)]"
+                className={`tap flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--ui-accent)] text-[var(--ui-accent-text)] disabled:bg-[var(--ui-line)] disabled:text-[var(--ui-ink-2)]${sendPop ? " send-fire" : ""}`}
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"

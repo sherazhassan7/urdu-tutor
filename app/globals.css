@@ -1,29 +1,33 @@
 @import "tailwindcss";
 
 /*
- * Design-rework palette. Light: ink on a warm book page (kept). Dark: a true
- * NEUTRAL zinc scale — the earlier green-black board made every surface sit
- * in the accent's own hue family, so nothing separated. The green (#0A6A52
- * family) is accent ONLY: student bubble, send, links, focus, press/selected
- * states. It is never a surface tint and never body text; tutor surfaces are
- * neutral and separate by elevation (paper vs page) plus a 1px line.
- * Every text/surface pair is verified >= 4.5:1 by scripts/check-contrast
- * (see the checkpoint table); body text lands >= 7:1 in both modes.
+ * Kesar palette (chosen 2026-08-24). The accent is marigold — the colour
+ * of gaindā garlands — and it MEANS "you / something you can tap": student
+ * bubble, send, links, press and selected states. Never a tutor surface,
+ * never body text. Text ON the accent is dark ink (--ui-accent-text), not
+ * white: dark-on-marigold is the pairing that survives direct sunlight on a
+ * cheap panel. Surfaces are warm and carry a faint top glow (--ui-glow,
+ * used by .ui-ground) instead of a flat fill; both glow endpoints are in
+ * the checker. Every text/surface pair is verified >= 4.5:1 in both modes
+ * by scripts/check-contrast.mjs; body text lands >= 12:1.
  */
 :root {
-  --ui-page: #ffffff;
-  --ui-page-dim: #edeae2; /* desktop backdrop — one clear step off the column */
-  --ui-paper: #f7f4ec; /* elevated surface: tutor bubble, cards, chips, input */
-  --ui-line: #e3ddcd;
-  --ui-ink: #262521; /* 15.3:1 on page */
-  --ui-ink-2: #615d51; /* 6.6:1 on page, 6.0:1 on paper */
-  --ui-accent: #0a6a52; /* white on it 6.6:1 */
-  --ui-accent-ink: #0a5b46; /* 8.1:1 on page, 7.4:1 on paper */
-  --ui-accent-tint: #e7f2ec; /* press/selected feedback ONLY — never resting */
-  --ui-math-tint: #eeeade; /* neutral warm, de-greened */
-  --ui-amber-bg: #fbf1d8;
-  --ui-amber-ink: #6e5310; /* 6.4:1 */
-  --ui-danger: #a93226; /* 6.6:1 */
+  --ui-page: #fffaf2;
+  --ui-page-dim: #f1e6d2; /* desktop backdrop */
+  --ui-paper: #fbf3e4; /* elevated: tutor bubble, cards, chips, input */
+  --ui-line: #e6d5b8;
+  --ui-ink: #2a2117; /* 15.2:1 on page */
+  --ui-ink-2: #6b5a45; /* 6.4:1 on page, 6.0:1 on paper */
+  --ui-accent: #e8890c; /* marigold */
+  --ui-accent-text: #2a2117; /* ink on marigold, 6.0:1 */
+  --ui-accent-ink: #a34d08; /* links: 5.6:1 on page */
+  --ui-accent-tint: #fde6c4; /* press/selected feedback ONLY */
+  --ui-math-tint: #f3e8d5;
+  --ui-amber-bg: #f7dfa3; /* pushed toward yellow, away from the accent */
+  --ui-amber-ink: #5c4506; /* 7.0:1 */
+  --ui-danger: #a83224; /* brick, not orange: 6.4:1 */
+  --ui-glow: #fff3df; /* top of the page radial */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --background: var(--ui-page);
   --foreground: var(--ui-ink);
 }
@@ -35,20 +39,29 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --ui-page: #1b1b1e;
-    --ui-page-dim: #0f0f11;
-    --ui-paper: #26262b; /* 12.9:1 under ink */
-    --ui-line: #3a3a41;
-    --ui-ink: #ededf0;
-    --ui-ink-2: #a9a9b4; /* 6.5:1 on paper */
-    --ui-accent: #0c7258; /* white on it 5.9:1 */
-    --ui-accent-ink: #5ecfa6; /* 7.9:1 on paper */
-    --ui-accent-tint: #24352d; /* press/selected feedback only */
-    --ui-math-tint: #32323a;
-    --ui-amber-bg: #3b3420;
-    --ui-amber-ink: #e5d391; /* 8.3:1 */
-    --ui-danger: #e58a80;
+    --ui-page: #1e1814;
+    --ui-page-dim: #120e0b;
+    --ui-paper: #2a2420; /* 13.0:1 under ink */
+    --ui-line: #40372f;
+    --ui-ink: #f3ebe0;
+    --ui-ink-2: #b3a692; /* 6.4:1 on paper */
+    --ui-accent: #f0942a;
+    --ui-accent-text: #1e1814; /* 7.5:1 */
+    --ui-accent-ink: #ffb35c; /* 9.9:1 on page */
+    --ui-accent-tint: #4a3319;
+    --ui-math-tint: #3a322b;
+    --ui-amber-bg: #423416;
+    --ui-amber-ink: #f0d58a; /* 8.4:1 */
+    --ui-danger: #f08c7e;
+    --ui-glow: #2a1f16;
   }
+}
+
+/* The warm ground: a faint radial glow at the top of the column, fading
+ * into the page colour. Static (no scroll repaint — the column is fixed
+ * height and scrolls inside). */
+.ui-ground {
+  background: radial-gradient(120% 60% at 50% 0%, var(--ui-glow), var(--ui-page) 58%);
 }
 
 /*
@@ -144,24 +157,83 @@ body {
   margin-top: 8px;
 }
 
-/* Message entry: 180ms rise-and-fade, ease-out, nothing bouncy. */
-@keyframes ui-enter {
-  from {
-    opacity: 0;
-    transform: translateY(2px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+/*
+ * Motion, with intent. One easing (--ease-out, exponential, nothing
+ * bouncy), transform/opacity/filter only so a cheap Android keeps 60fps,
+ * and a complete prefers-reduced-motion path at the end of this block.
+ *
+ *  - A tutor message enters from the tutor's side (left, in this RTL
+ *    layout) with a soft blur-in, and its staged paragraphs arrive one
+ *    after another: it should feel like someone speaking, not a div
+ *    appearing. A student message lifts up from the input.
+ *  - While streaming, the last paragraph carries a writing caret.
+ *  - Send: the button compresses once on fire.
+ *  - Chips and buttons compress on press (.tap).
+ */
+@keyframes msg-tutor {
+  from { opacity: 0; transform: translate(-10px, 6px) scale(0.98); filter: blur(2px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
 }
-.msg-enter {
-  animation: ui-enter 180ms ease-out;
+@keyframes msg-student {
+  from { opacity: 0; transform: translate(6px, 12px) scale(0.96); }
+  to { opacity: 1; transform: none; }
 }
+@keyframes para-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.msg-tutor { animation: msg-tutor 320ms var(--ease-out) both; }
+.msg-student { animation: msg-student 260ms var(--ease-out) both; }
+.msg-tutor .para { animation: para-in 360ms var(--ease-out) both; }
+.msg-tutor .para:nth-child(2) { animation-delay: 70ms; }
+.msg-tutor .para:nth-child(3) { animation-delay: 140ms; }
+.msg-tutor .para:nth-child(4) { animation-delay: 210ms; }
+.msg-tutor .para:nth-child(n + 5) { animation-delay: 280ms; }
+
+/* Writing caret on the paragraph being streamed. */
+.streaming .para-last::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-inline-start: 3px;
+  vertical-align: -0.15em;
+  background: var(--ui-ink-2);
+  animation: caret 900ms steps(2, jump-none) infinite;
+}
+@keyframes caret { 50% { opacity: 0; } }
+
+/* Presses: a real compress, then release. */
+.tap { transition: transform 140ms var(--ease-out), background-color 140ms, border-color 140ms; }
+.tap:active { transform: scale(0.96); }
+@keyframes send-fire {
+  0% { transform: scale(1); }
+  35% { transform: scale(0.86); }
+  100% { transform: scale(1); }
+}
+.send-fire { animation: send-fire 320ms var(--ease-out); }
+
+/* Thinking dots: a soft wave, not a bounce. */
+@keyframes dot-wave {
+  0%, 100% { transform: scale(0.7); opacity: 0.4; }
+  50% { transform: scale(1); opacity: 1; }
+}
+.dot { animation: dot-wave 1100ms ease-in-out infinite; }
+
+/* Inline diagram arrives a beat after the text it illustrates. */
+@keyframes dg-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.dg-inline { animation: dg-in 420ms var(--ease-out) 120ms both; }
+
 @media (prefers-reduced-motion: reduce) {
-  .msg-enter {
-    animation: none;
+  .msg-tutor, .msg-student, .msg-tutor .para, .dg-inline, .send-fire, .dot,
+  .streaming .para-last::after {
+    animation: none !important;
   }
+  .tap { transition: none; }
+  .tap:active { transform: none; }
 }
 
 /* ------------------------------------------------------------------ */
@@ -236,7 +308,7 @@ body {
 
 /* Fixed light card so the palette stays legible in dark mode too. In dark
  * mode the card dims one step — full white is ~55% of the screen flashing
- * in a dark room; #e8e8e4 keeps every --dg-* pair comfortably legible
+ * in a dark room; #ede7dc keeps every --dg-* pair comfortably legible
  * (ink #1f2937 on it is ~12:1). */
 .diagram-card {
   background: #ffffff;
@@ -244,7 +316,7 @@ body {
 }
 @media (prefers-color-scheme: dark) {
   .diagram-card {
-    background: #e8e8e4;
+    background: #ede7dc;
   }
 }
 .diagram-card svg {
@@ -280,26 +352,26 @@ body {
 
 /*
  * highlight from the response contract: Diagram.tsx adds .dg-active to
- * every element whose id is in the highlight array. A pulsing coloured
- * stroke, applied directly to the shape (not a group) so it inherits
- * nowhere unexpected.
+ * every element whose id is in the highlight array. The highlight is a
+ * teacher POINTING: the outline draws itself in, swells once, then settles
+ * as a steady thick stroke. Plays once — a pointer doesn't keep tapping.
+ * (Groups can't take the stroke, their children carry inline strokes, so
+ * the same keyframes fade the group up as well.)
  */
-.diagram-card .dg-active {
+.diagram-card .dg-active:not(.dg-absent) {
   stroke: var(--dg-highlight);
   stroke-width: 4;
-  animation: dg-pulse 1.3s ease-in-out infinite;
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 0;
+  animation: dg-point 1100ms var(--ease-out) both;
 }
-@keyframes dg-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.5;
-  }
+@keyframes dg-point {
+  0% { stroke-dashoffset: 1200; stroke-width: 2; opacity: 0.55; }
+  60% { stroke-dashoffset: 0; stroke-width: 7; opacity: 1; }
+  100% { stroke-dashoffset: 0; stroke-width: 4; opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .diagram-card .dg-active {
+  .diagram-card .dg-active:not(.dg-absent) {
     animation: none;
   }
 }
