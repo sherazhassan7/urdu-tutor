@@ -71,6 +71,12 @@ const PAIRS = [
   ["stop button glyph (page-on-ink2)", "page", "ink2"],
   ["danger text on page", "danger", "page"],
   ["starter/follow-up card text", "ink", "paper"],
+  ["science text on page", "sciInk", "page"],
+  ["science text on science tint", "sciInk", "sciBg"],
+  ["maths text on page", "mathInk", "page"],
+  ["maths text on maths tint", "mathInk", "mathBg"],
+  ["accent text on gradient top", "accentText", "accentHi"],
+  ["ink on the ground's glow", "ink", "glow"],
 ];
 
 // Non-text separation checks (informational, 3:1 UI-component target).
