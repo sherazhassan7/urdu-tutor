@@ -6,18 +6,23 @@ import RegisterSW from "./RegisterSW";
 // a bare untitled link looks untrustworthy. The OG image is the app's own
 // mark on the paper background (public/og-image.png).
 export const metadata: Metadata = {
-  title: "اردو ٹیوٹر",
+  metadataBase: new URL("https://rehnuma.study"),
+  title: "Rehnuma — رہنما",
+  // WhatsApp preview text — leads with the name (identity review, D1);
+  // "apni kitab ke mutabiq" is the approved phrase, kept.
   description:
-    "Science aur maths ka tutor — apni kitab ke mutabiq, Urdu mein samjhata hai.",
+    "Rehnuma — science aur maths ka tutor, apni kitab ke mutabiq, Urdu mein.",
   manifest: "/manifest.json",
   icons: {
     icon: "/icons/icon-192.png",
     apple: "/icons/icon-192.png",
   },
   openGraph: {
-    title: "اردو ٹیوٹر",
+    title: "Rehnuma — رہنما",
     description:
-      "Science aur maths ka tutor — apni kitab ke mutabiq, Urdu mein samjhata hai.",
+      "Rehnuma — science aur maths ka tutor, apni kitab ke mutabiq, Urdu mein.",
+    url: "https://rehnuma.study",
+    siteName: "Rehnuma",
     images: [{ url: "/og-image.png", width: 1200, height: 630 }],
     type: "website",
   },

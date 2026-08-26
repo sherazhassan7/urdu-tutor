@@ -6,6 +6,9 @@ import { flushSync } from "react-dom";
 import type { TutorResponse } from "@/lib/schema";
 import BidiText from "./BidiText";
 import InlineDiagram from "@/components/InlineDiagram";
+import Diagram from "@/components/Diagram";
+import AppMark from "@/components/AppMark";
+import Wordmark from "@/components/Wordmark";
 import Quiz, { QUIZ_CHAPTER } from "./Quiz";
 import TopicBrowser from "@/components/TopicBrowser";
 import LearnedView from "@/components/LearnedView";
@@ -68,12 +71,16 @@ const AUDIO_FAILED_MESSAGE = "";
 // Empty-state starter questions, drawn from the diagram manifest's concepts.
 // The first two are word-for-word the pre-generated canonical questions, so
 // tapping them answers instantly from the canned set.
-const STARTERS = [
-  "sir plant cell aur animal cell mein kya farq hai",
-  "area aur perimeter mein farq kya hai",
-  "photosynthesis kya hota hai",
-  "sir 3/4 aur 2/3 mein se bara kon sa hai",
+// Each starter carries its subject (tint) and the diagram it leads to (a
+// live thumbnail on the card) — the empty state shows real illustration
+// from the diagram set, not four identical boxes of text.
+const STARTERS: { q: string; subject: "science" | "maths"; diagramId: string }[] = [
+  { q: "sir plant cell aur animal cell mein kya farq hai", subject: "science", diagramId: "plant_cell" },
+  { q: "area aur perimeter mein farq kya hai", subject: "maths", diagramId: "area_perimeter_rectangle" },
+  { q: "photosynthesis kya hota hai", subject: "science", diagramId: "photosynthesis_basic" },
+  { q: "sir 3/4 aur 2/3 mein se bara kon sa hai", subject: "maths", diagramId: "fraction_bars" },
 ];
+const subjectClass = (s: "science" | "maths") => (s === "science" ? "sci" : "math-t");
 
 // Three text sizes for the bubble text — Nastaliq at 16px is hard for many
 // readers; 12-year-olds on small screens get up to 20px. Persisted.
@@ -793,17 +800,13 @@ export default function Home() {
           dir="rtl"
           className="w-full max-w-md rounded-2xl bg-[var(--ui-page)] p-6 text-center shadow-sm ring-1 ring-[var(--ui-line)]"
         >
-          <div
-            className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--ui-accent)] text-3xl font-bold text-[var(--ui-accent-text)]"
-            aria-hidden="true"
-          >
-            اُ
-          </div>
-          <h1 className="mb-3 text-2xl font-bold text-[var(--ui-ink)]">
-            اردو ٹیوٹر
+          <h1 className="mb-4 flex justify-center">
+            <Wordmark size="lg" />
           </h1>
+          {/* Identity review 2026-08-24 (W2): only «یہ ٹیوٹر» → «رہنما» in the
+              already-reviewed sentence; no new sentence added. */}
           <p className="mb-2 leading-loose text-[var(--ui-ink)]">
-            سائنس یا maths میں کچھ سمجھ نہ آئے تو یہاں پوچھ لو۔ یہ ٹیوٹر تمہاری
+            سائنس یا maths میں کچھ سمجھ نہ آئے تو یہاں پوچھ لو۔ رہنما تمہاری
             کتاب کے حساب سے سمجھاتا ہے۔
           </p>
           <p className="mb-6 leading-loose text-[var(--ui-ink)]">
@@ -839,8 +842,8 @@ export default function Home() {
             }
           }}
         >
-          <h1 className="text-lg font-semibold text-[var(--ui-ink)]">
-            اردو ٹیوٹر
+          <h1 className="inline-flex items-center text-lg font-semibold text-[var(--ui-ink)]">
+            <Wordmark size="sm" />
           </h1>
           <div className="absolute inset-y-0 left-2 my-auto flex items-center">
             <button
@@ -1006,8 +1009,9 @@ export default function Home() {
                  message stays in state; it renders as a bubble only once
                  a conversation exists. */
               <div dir="rtl" className="flex min-h-full flex-col justify-center gap-7 py-4">
-                <div className="text-center">
-                  <h2 className="text-2xl font-bold leading-relaxed text-[var(--ui-ink)]">
+                <div className="flex flex-col items-center text-center">
+                  <AppMark size={72} />
+                  <h2 className="mt-3 text-2xl font-bold leading-relaxed text-[var(--ui-ink)]">
                     {GREETING_HEAD}
                   </h2>
                   <p className="mt-1 text-base leading-loose text-[var(--ui-ink-2)]">
@@ -1015,20 +1019,26 @@ export default function Home() {
                   </p>
                 </div>
                 <div className="grid grid-cols-2 gap-2" dir="ltr">
-                  {STARTERS.map((q) => (
+                  {STARTERS.map((s) => (
                     <button
-                      key={q}
+                      key={s.q}
                       type="button"
-                      onClick={() => sendMessage(q)}
-                      className="tap rounded-xl border border-[var(--ui-line)] bg-[var(--ui-paper)] px-3 py-3 text-left text-sm leading-snug text-[var(--ui-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)]"
+                      onClick={() => sendMessage(s.q)}
+                      className={`tap card flex flex-col items-start gap-2 rounded-2xl p-3 text-left text-sm font-medium leading-snug active:ring-2 active:ring-[var(--ui-accent)] ${subjectClass(s.subject)}`}
                     >
-                      {q}
+                      <span
+                        className="dg-thumb block h-12 w-12 overflow-hidden rounded-xl bg-white ring-1 ring-black/10"
+                        aria-hidden="true"
+                      >
+                        <Diagram diagramId={s.diagramId} highlight={[]} />
+                      </span>
+                      {s.q}
                     </button>
                   ))}
                   <button
                     type="button"
                     onClick={() => setShowTopics(true)}
-                    className="tap col-span-2 flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--ui-line)] bg-[var(--ui-paper)] px-4 py-3 text-sm font-medium text-[var(--ui-accent-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)]"
+                    className="tap card col-span-2 flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-[var(--ui-paper)] px-4 py-3 text-sm font-medium text-[var(--ui-accent-ink)] active:bg-[var(--ui-accent-tint)]"
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
@@ -1065,8 +1075,8 @@ export default function Home() {
                     aria-live={message.sender === "tutor" ? "off" : undefined}
                     className={`max-w-[85%] rounded-2xl px-4 py-2.5 md:max-w-[75%] ${
                       message.sender === "student"
-                        ? "rounded-br-md bg-[var(--ui-accent)] text-[var(--ui-accent-text)]"
-                        : `rounded-bl-md border border-[var(--ui-line)] bg-[var(--ui-paper)] text-[var(--ui-ink)]${
+                        ? "bub-student card rounded-br-md bg-[var(--ui-accent)] text-[var(--ui-accent-text)]"
+                        : `card rounded-bl-md border border-[var(--ui-line)] bg-[var(--ui-paper)] text-[var(--ui-ink)]${
                             message.id === streamingId ? " streaming" : ""
                           }`
                     }`}
@@ -1279,7 +1289,9 @@ export default function Home() {
                       type="button"
                       onClick={() => sendMessage(q)}
                       disabled={!!queued}
-                      className="tap min-h-11 rounded-full border border-[var(--ui-line)] bg-[var(--ui-paper)] px-4 py-2 text-left text-sm leading-snug text-[var(--ui-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)] disabled:opacity-40"
+                      className={`tap min-h-11 rounded-full px-4 py-2 text-left text-sm font-medium leading-snug active:ring-2 active:ring-[var(--ui-accent)] disabled:opacity-40 ${
+                        lastConceptTag.current?.startsWith("math") ? "math-t" : "sci"
+                      }`}
                     >
                       {q}
                     </button>
@@ -1291,7 +1303,7 @@ export default function Home() {
                 <div className="msg-tutor flex justify-start">
                   <div
                     dir="rtl"
-                    className="rounded-2xl rounded-bl-md border border-[var(--ui-line)] bg-[var(--ui-paper)] px-4 py-3"
+                    className="card rounded-2xl rounded-bl-md border border-[var(--ui-line)] bg-[var(--ui-paper)] px-4 py-3"
                   >
                     <span className="flex items-center gap-2 text-base text-[var(--ui-ink-2)]">
                       <TypingDots />
@@ -1402,7 +1414,7 @@ export default function Home() {
         >
           {/* One rounded field with the send button flush inside it; the
               whole container takes the accent focus ring. */}
-          <div className="flex items-center gap-1 rounded-full border border-[var(--ui-line)] bg-[var(--ui-paper)] p-1 focus-within:border-[var(--ui-accent)]">
+          <div className="card flex items-center gap-1 rounded-full border border-[var(--ui-line)] bg-[var(--ui-paper)] p-1 focus-within:border-[var(--ui-accent)]">
             <input
               type="text"
               dir="rtl"

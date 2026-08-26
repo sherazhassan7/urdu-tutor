@@ -21,7 +21,7 @@ Languages: **N** = Nastaliq · **R** = Roman Urdu · **E** = English.
 
 | String | Lang | Role |
 |---|---|---|
-| اردو ٹیوٹر | N | app title (also metadata + manifest name) |
+| رہنما / REHNUMA (bilingual lockup) | N+E | app name — Rehnuma (identity review 2026-08-24); metadata + manifest lead with the Latin |
 | نیا سوال | N | new-chat action (icon + label) |
 | نیا سوال شروع کریں؟ | N | new-chat confirm |
 | مینیو | N | aria: menu button |
@@ -92,8 +92,8 @@ via lib/learned.ts labelFor).
 
 ## Metadata (app/layout.tsx, public/manifest.json)
 
-Title/name اردو ٹیوٹر (N); description "Science aur maths ka tutor — apni
-kitab ke mutabiq, Urdu mein samjhata hai." (R — approved).
+Title/name "Rehnuma — رہنما" (E+N); description "Rehnuma — science aur maths
+ka tutor, apni kitab ke mutabiq, Urdu mein." (R — identity review D1).
 
 ## Diagram labels (public/diagrams/)
 

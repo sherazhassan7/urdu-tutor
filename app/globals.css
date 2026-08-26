@@ -1,32 +1,42 @@
 @import "tailwindcss";
 
 /*
- * Kesar palette (chosen 2026-08-24). The accent is marigold — the colour
- * of gaindā garlands — and it MEANS "you / something you can tap": student
- * bubble, send, links, press and selected states. Never a tutor surface,
- * never body text. Text ON the accent is dark ink (--ui-accent-text), not
- * white: dark-on-marigold is the pairing that survives direct sunlight on a
- * cheap panel. Surfaces are warm and carry a faint top glow (--ui-glow,
- * used by .ui-ground) instead of a flat fill; both glow endpoints are in
- * the checker. Every text/surface pair is verified >= 4.5:1 in both modes
- * by scripts/check-contrast.mjs; body text lands >= 12:1.
+ * Kesar palette, second pass — a FULL palette, not an accent.
+ *  - Ground: warm sand, deep enough that the cream paper cards actually
+ *    pop (light) / a deep plum, not brown-grey (dark). .ui-ground adds a
+ *    top glow and paper grain.
+ *  - Accent (marigold): still the ONE colour that means "you / tappable" —
+ *    student bubble, send, links, press/selected. Dark ink sits on it.
+ *  - Subject colours: science teal and maths indigo. They tint chips,
+ *    starter cards and browser rows so the two subjects read apart at a
+ *    glance. Subject text inks are contrast-checked on page AND on their
+ *    own tints (scripts/check-contrast.mjs).
+ * Nastaliq never sits below 7:1 on any tinted surface.
  */
 :root {
-  --ui-page: #fffaf2;
-  --ui-page-dim: #f1e6d2; /* desktop backdrop */
-  --ui-paper: #fbf3e4; /* elevated: tutor bubble, cards, chips, input */
-  --ui-line: #e6d5b8;
-  --ui-ink: #2a2117; /* 15.2:1 on page */
-  --ui-ink-2: #6b5a45; /* 6.4:1 on page, 6.0:1 on paper */
+  --ui-page: #f9e6c8;
+  --ui-page-dim: #efd6ae; /* desktop backdrop */
+  --ui-paper: #fffaf0; /* cards, tutor bubble, chips, input */
+  --ui-line: #ecd5ad;
+  --ui-ink: #2b2118; /* 12.9:1 on page, 15:1 on paper */
+  --ui-ink-2: #6a5741; /* 5.6:1 on page, 6.5:1 on paper */
   --ui-accent: #e8890c; /* marigold */
-  --ui-accent-text: #2a2117; /* ink on marigold, 6.0:1 */
-  --ui-accent-ink: #a34d08; /* links: 5.6:1 on page */
+  --ui-accent-hi: #f5a03a; /* top of the student bubble's gradient */
+  --ui-accent-text: #2b2118;
+  --ui-accent-ink: #964606; /* links: 5.4:1 on page */
   --ui-accent-tint: #fde6c4; /* press/selected feedback ONLY */
-  --ui-math-tint: #f3e8d5;
-  --ui-amber-bg: #f7dfa3; /* pushed toward yellow, away from the accent */
-  --ui-amber-ink: #5c4506; /* 7.0:1 */
-  --ui-danger: #a83224; /* brick, not orange: 6.4:1 */
-  --ui-glow: #fff3df; /* top of the page radial */
+  --ui-math-tint: #f3e8d5; /* inline maths expressions in tutor prose */
+  --ui-sci: #1c8a7e; /* science graphics */
+  --ui-sci-ink: #0b5f56; /* science text: 6.1:1 on page, 6.4:1 on its tint */
+  --ui-sci-bg: #d9f2ec;
+  --ui-math: #5b4bd6; /* maths graphics */
+  --ui-math-ink: #3f2fb5; /* maths text: 7.5:1 on page, 7.4:1 on its tint */
+  --ui-math-bg: #e8e5fb;
+  --ui-amber-bg: #f7dfa3;
+  --ui-amber-ink: #5c4506;
+  --ui-danger: #a83224;
+  --ui-glow: #fff1dc;
+  --ui-shadow: 0 2px 12px -4px rgba(96, 52, 0, 0.28);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --background: var(--ui-page);
   --foreground: var(--ui-ink);
@@ -39,30 +49,47 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --ui-page: #1e1814;
-    --ui-page-dim: #120e0b;
-    --ui-paper: #2a2420; /* 13.0:1 under ink */
-    --ui-line: #40372f;
-    --ui-ink: #f3ebe0;
-    --ui-ink-2: #b3a692; /* 6.4:1 on paper */
+    --ui-page: #1e1628;
+    --ui-page-dim: #120c18;
+    --ui-paper: #2c2236;
+    --ui-line: #463a52;
+    --ui-ink: #f4ecf6;
+    --ui-ink-2: #b8a9c4;
     --ui-accent: #f0942a;
-    --ui-accent-text: #1e1814; /* 7.5:1 */
-    --ui-accent-ink: #ffb35c; /* 9.9:1 on page */
+    --ui-accent-hi: #f6a648;
+    --ui-accent-text: #1e1628;
+    --ui-accent-ink: #ffb35c;
     --ui-accent-tint: #4a3319;
-    --ui-math-tint: #3a322b;
+    --ui-math-tint: #3a3048;
+    --ui-sci: #2cc4b8;
+    --ui-sci-ink: #7fe0cf;
+    --ui-sci-bg: #173d3a;
+    --ui-math: #8f84ff;
+    --ui-math-ink: #bcb3ff;
+    --ui-math-bg: #2e2a5e;
     --ui-amber-bg: #423416;
-    --ui-amber-ink: #f0d58a; /* 8.4:1 */
+    --ui-amber-ink: #f0d58a;
     --ui-danger: #f08c7e;
-    --ui-glow: #2a1f16;
+    --ui-glow: #2a1f3a;
+    --ui-shadow: 0 2px 14px -4px rgba(0, 0, 0, 0.55);
   }
 }
 
-/* The warm ground: a faint radial glow at the top of the column, fading
- * into the page colour. Static (no scroll repaint — the column is fixed
- * height and scrolls inside). */
+/* The ground: paper grain (a 5%-alpha noise tile, static — no repaint on
+ * scroll since the column is fixed height) over a top glow that fades into
+ * the page colour. */
 .ui-ground {
-  background: radial-gradient(120% 60% at 50% 0%, var(--ui-glow), var(--ui-page) 58%);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(120% 60% at 50% 0%, var(--ui-glow), var(--ui-page) 58%);
 }
+/* Elevated card: warm shadow with offset + blur (never a flat halo). */
+.card { box-shadow: var(--ui-shadow); }
+/* Student bubble: a lit top edge, so the accent isn't a flat fill. */
+.bub-student { background-image: linear-gradient(180deg, var(--ui-accent-hi), var(--ui-accent)); }
+/* Subject tints. */
+.sci { background: var(--ui-sci-bg); color: var(--ui-sci-ink); }
+.math-t { background: var(--ui-math-bg); color: var(--ui-math-ink); }
 
 /*
  * Only the Arabic-script slice of Noto Nastaliq Urdu is self-hosted here —

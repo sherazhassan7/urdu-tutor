@@ -54,14 +54,30 @@ function StrongMarker() {
   );
 }
 
+function SubjectIcon({ subject }: { subject: "science" | "maths" }) {
+  return subject === "science" ? (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+      <path d="M9 3h6M10 3v6l-5 8.5A2 2 0 0 0 6.7 21h10.6a2 2 0 0 0 1.7-3.5L14 9V3" />
+      <path d="M8 15h8" />
+    </svg>
+  ) : (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+      <rect x="4" y="4" width="16" height="16" rx="3" />
+      <path d="M8 9h8M8 13h3M13 13h3M8 17h3M13 17h3" />
+    </svg>
+  );
+}
+
 function TopicRow({
   topic,
+  subject,
   expanded,
   onToggle,
   onPick,
   onPractice,
 }: {
   topic: Topic;
+  subject: "science" | "maths";
   expanded: boolean;
   onToggle: () => void;
   onPick: (ask: string) => void;
@@ -69,21 +85,31 @@ function TopicRow({
 }) {
   const practiceBank = bankForTopic(topic.id);
   return (
-    <div className="overflow-hidden rounded-xl border border-[var(--ui-line)] bg-[var(--ui-paper)]">
+    <div className={`card overflow-hidden rounded-2xl ${subject === "science" ? "sci" : "math-t"}`}>
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={expanded}
-        className="flex min-h-12 w-full items-center gap-2 px-3 py-2 text-right"
+        className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-right"
       >
-        <span className="min-w-0 flex-1 text-sm font-medium text-[var(--ui-ink)]">
+        {/* The row's first diagram, live — illustration in the list itself,
+            so twelve chapters never read as twelve identical pills. */}
+        {topic.diagramIds?.[0] && (
+          <span
+            className="dg-thumb block h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-white ring-1 ring-black/10"
+            aria-hidden="true"
+          >
+            <Diagram diagramId={topic.diagramIds[0]} highlight={[]} />
+          </span>
+        )}
+        <span className="min-w-0 flex-1 text-sm font-semibold">
           {/* Topic names are English/Roman (register rule 2) inside an RTL
               row — isolate so they don't reorder. */}
           <span dir="ltr" className="ltn">
             {topic.label}
           </span>
         </span>
-        <span className="flex shrink-0 items-center gap-1.5 text-[var(--ui-ink-2)]">
+        <span className="flex shrink-0 items-center gap-1.5 opacity-70">
           {topic.strong && <StrongMarker />}
           {topic.diagramIds && topic.diagramIds.length > 0 && <DiagramMarker />}
           <svg
@@ -103,7 +129,7 @@ function TopicRow({
       </button>
 
       {expanded && (
-        <div className="border-t border-[var(--ui-line)] p-2">
+        <div className="border-t border-black/10 p-2">
           {topic.diagramIds && topic.diagramIds.length > 0 && (
             <div className="mb-2 flex flex-wrap gap-2" dir="ltr">
               {topic.diagramIds.map((id) => (
@@ -123,7 +149,7 @@ function TopicRow({
                 key={q}
                 type="button"
                 onClick={() => onPick(q)}
-                className="tap min-h-11 rounded-lg border border-[var(--ui-line)] bg-[var(--ui-page)] px-3 py-2 text-left text-sm leading-snug text-[var(--ui-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)]"
+                className="tap min-h-11 rounded-lg bg-[var(--ui-paper)] px-3 py-2 text-left text-sm leading-snug text-[var(--ui-ink)] active:ring-2 active:ring-[var(--ui-accent)]"
               >
                 {q}
               </button>
@@ -133,7 +159,7 @@ function TopicRow({
                 type="button"
                 dir="rtl"
                 onClick={() => onPractice(practiceBank.id)}
-                className="tap flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-[var(--ui-line)] bg-[var(--ui-page)] px-3 py-2 text-sm font-medium text-[var(--ui-accent-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)]"
+                className="tap flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-[var(--ui-paper)] px-3 py-2 text-sm font-medium text-[var(--ui-accent-ink)] active:ring-2 active:ring-[var(--ui-accent)]"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -171,7 +197,7 @@ export default function TopicBrowser({
 
   return (
     <div className="flex h-dvh justify-center bg-[var(--ui-page-dim)]">
-      <div className="flex h-full w-full max-w-md flex-col bg-[var(--ui-page)] min-[28rem]:border-x min-[28rem]:border-[var(--ui-line)] min-[28rem]:shadow-sm md:max-w-xl lg:max-w-2xl">
+      <div className="ui-ground flex h-full w-full max-w-md flex-col min-[28rem]:border-x min-[28rem]:border-[var(--ui-line)] min-[28rem]:shadow-sm md:max-w-xl lg:max-w-2xl">
         <header className="relative shrink-0 border-b border-[var(--ui-line)] px-4 py-3 text-center">
           <h1 className="text-lg font-semibold text-[var(--ui-ink)]">
             سب topics
@@ -204,8 +230,11 @@ export default function TopicBrowser({
             <section key={group.subject} className="mb-6 last:mb-2">
               <h2
                 dir="rtl"
-                className="mb-3 text-base font-bold text-[var(--ui-ink)]"
+                className={`mb-3 flex items-center gap-2 text-base font-bold ${
+                  group.key === "science" ? "text-[var(--ui-sci-ink)]" : "text-[var(--ui-math-ink)]"
+                }`}
               >
+                <SubjectIcon subject={group.key} />
                 {group.subject}
               </h2>
               <div className="flex flex-col gap-2" dir="rtl">
@@ -213,6 +242,7 @@ export default function TopicBrowser({
                   <TopicRow
                     key={t.id}
                     topic={t}
+                    subject={group.key}
                     expanded={expandedId === t.id}
                     onToggle={() =>
                       setExpandedId((cur) => (cur === t.id ? null : t.id))

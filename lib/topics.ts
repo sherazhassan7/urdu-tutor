@@ -34,12 +34,14 @@ export type Topic = {
 
 export type SubjectGroup = {
   subject: string;
+  key: "science" | "maths"; // drives the subject tint + icon
   topics: Topic[]; // strong topics first, then book order
 };
 
 export const TOPIC_GROUPS: SubjectGroup[] = [
   {
     subject: "سائنس",
+    key: "science",
     topics: [
       // — strong first —
       {
@@ -276,6 +278,7 @@ export const TOPIC_GROUPS: SubjectGroup[] = [
   },
   {
     subject: "maths",
+    key: "maths",
     topics: [
       // — strong first —
       {
