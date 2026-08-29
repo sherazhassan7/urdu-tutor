@@ -88,6 +88,29 @@ const subjectClass = (s: "science" | "maths") => (s === "science" ? "sci" : "mat
 const TEXT_SIZES = ["text-base", "text-lg", "text-xl"];
 const TEXT_SIZE_KEY = "text_size";
 
+// Theme switch (menu «رنگ»): «روشن» / «گہرا» (review 2026-08-29: two
+// options only, no "follow the phone" item). Until the student taps one,
+// the app follows the phone setting and the row shows which is in effect;
+// a tap makes it stick. A stored choice is applied before first paint by
+// the inline script in app/layout.tsx; here it is mirrored into state for
+// the menu and into the theme-color metas so the Android status bar
+// follows the page, not the phone setting.
+const THEME_KEY = "ui_theme";
+type Theme = "light" | "dark";
+const THEME_OPTIONS: [Theme, string][] = [
+  ["light", "روشن"],
+  ["dark", "گہرا"],
+];
+const THEME_PAGE = { light: "#fff3d6", dark: "#14183a" };
+function applyTheme(t: Theme) {
+  document.documentElement.dataset.theme = t;
+  document
+    .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+    .forEach((m) => {
+      m.content = THEME_PAGE[t];
+    });
+}
+
 function newId(): string {
   return typeof crypto.randomUUID === "function"
     ? crypto.randomUUID()
@@ -210,6 +233,7 @@ export default function Home() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   // Polish-pass state.
   const [fontStep, setFontStep] = useState(0);
+  const [theme, setThemeState] = useState<Theme>("light");
   const [online, setOnline] = useState(true);
   const [followUps, setFollowUps] = useState<string[]>([]);
   const [showJump, setShowJump] = useState(false);
@@ -307,6 +331,25 @@ export default function Home() {
     // (medallion first), never pinned to the bottom of a tall hero.
     if (el && nearBottomRef.current && messages.length > 1) el.scrollTop = el.scrollHeight;
   }, [messages, loading, followUps]);
+
+  // Theme: a stored choice wins; otherwise mirror the phone setting into the
+  // menu's pressed state and keep mirroring it until the student chooses.
+  useEffect(() => {
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem(THEME_KEY);
+    } catch {}
+    if (stored === "light" || stored === "dark") {
+      setThemeState(stored);
+      applyTheme(stored);
+      return;
+    }
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const follow = () => setThemeState(mq.matches ? "dark" : "light");
+    follow();
+    mq.addEventListener("change", follow);
+    return () => mq.removeEventListener("change", follow);
+  }, []);
 
   // Escape closes the menu and hands focus back to the button that opened it.
   useEffect(() => {
@@ -444,6 +487,14 @@ export default function Home() {
     setFontStep(step);
     try {
       localStorage.setItem(TEXT_SIZE_KEY, String(step));
+    } catch {}
+  }
+
+  function setTheme(t: Theme) {
+    setThemeState(t);
+    applyTheme(t);
+    try {
+      localStorage.setItem(THEME_KEY, t);
     } catch {}
   }
 
@@ -962,6 +1013,24 @@ export default function Home() {
                         aria-pressed={fontStep === i}
                         className={`h-11 min-w-0 flex-1 rounded-lg border text-sm ${
                           fontStep === i
+                            ? "border-[var(--ui-accent)] bg-[var(--ui-accent-tint)] font-semibold text-[var(--ui-accent-ink)]"
+                            : "border-[var(--ui-line)] text-[var(--ui-ink)]"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-3 text-xs text-[var(--ui-ink-2)]">رنگ</p>
+                  <div className="mt-2 flex gap-1.5">
+                    {THEME_OPTIONS.map(([value, label]) => (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => setTheme(value)}
+                        aria-pressed={theme === value}
+                        className={`h-11 min-w-0 flex-1 rounded-lg border text-sm ${
+                          theme === value
                             ? "border-[var(--ui-accent)] bg-[var(--ui-accent-tint)] font-semibold text-[var(--ui-accent-ink)]"
                             : "border-[var(--ui-line)] text-[var(--ui-ink)]"
                         }`}

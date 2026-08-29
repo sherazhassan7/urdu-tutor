@@ -52,8 +52,12 @@
   --color-foreground: var(--foreground);
 }
 
+/* Dark — the phone's setting unless the student chose «روشن» in the menu
+ * («رنگ»); a chosen theme is stamped on <html data-theme> before first
+ * paint by the inline script in app/layout.tsx. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
     --ui-page: #14183a;
     --ui-page-dim: #0b0d24;
     --ui-paper: #222a5a;
@@ -79,6 +83,38 @@
     --ui-glow: #232a66;
     --ui-shadow: 0 3px 0 #4a52a0, 0 8px 18px -8px rgba(0, 0, 0, 0.6);
   }
+}
+/* Chosen dark. The same declarations as the block above — lib/theme.test.ts
+ * fails if the two ever drift. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+    --ui-page: #14183a;
+    --ui-page-dim: #0b0d24;
+    --ui-paper: #222a5a;
+    --ui-line: #4a52a0;
+    --ui-ink: #fff4dc;
+    --ui-ink-2: #c9c4ea;
+    --ui-accent: #ff2f8f;
+    --ui-accent-hi: #ff5ea6;
+    --ui-accent-text: #14183a;
+    --ui-accent-ink: #ff8fc2;
+    --ui-accent-tint: #4a1a3a;
+    --ui-math-tint: #2a3270;
+    --ui-sci: #34d399;
+    --ui-sci-ink: #7ff0c1;
+    --ui-sci-bg: #0f3d2c;
+    --ui-math: #7c9cff;
+    --ui-math-ink: #b5c6ff;
+    --ui-math-bg: #1e2d6e;
+    --ui-gold: #ffd166;
+    --ui-amber-bg: #4a3b0a;
+    --ui-amber-ink: #ffd766;
+    --ui-danger: #ff8a80;
+    --ui-glow: #232a66;
+    --ui-shadow: 0 3px 0 #4a52a0, 0 8px 18px -8px rgba(0, 0, 0, 0.6);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
 /* The ground: the painter's diamond lattice (ink at 10%, a static tile —
@@ -380,9 +416,12 @@ body {
   border-radius: 0.75rem;
 }
 @media (prefers-color-scheme: dark) {
-  .diagram-card {
+  :root:not([data-theme="light"]) .diagram-card {
     background: #ede7dc;
   }
+}
+:root[data-theme="dark"] .diagram-card {
+  background: #ede7dc;
 }
 .diagram-card svg {
   display: block;

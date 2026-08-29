@@ -30,6 +30,7 @@ Languages: **N** = Nastaliq · **R** = Roman Urdu · **E** = English.
 | اب تک کیا سیکھا | N | menu item + view title (renamed from «میں نے کیا سیکھا») |
 | یہ کیا ہے | N | menu item (welcome) |
 | حروف کا سائز · چھوٹا · درمیانہ · بڑا | N | text-size control + options |
+| رنگ · روشن · گہرا | N | theme control + options (light / dark; follows the phone until tapped) — approved 2026-08-29 |
 
 ## Chat surface (app/page.tsx)
 

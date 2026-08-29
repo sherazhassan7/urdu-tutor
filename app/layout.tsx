@@ -2,6 +2,13 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import RegisterSW from "./RegisterSW";
 
+// Theme boot: a chosen theme (menu «رنگ», localStorage ui_theme) is stamped
+// on <html> before first paint so a dark-choosing student never sees an
+// ivory flash. Absent or invalid = follow the phone. The attribute is set
+// client-side only, hence suppressHydrationWarning on <html>.
+const THEME_BOOT =
+  'try{var t=localStorage.getItem("ui_theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}';
+
 // Metadata + Open Graph: WhatsApp is how this link travels in Pakistan, and
 // a bare untitled link looks untrustworthy. The OG image is the app's own
 // mark on the paper background (public/og-image.png).
@@ -28,8 +35,8 @@ export const metadata: Metadata = {
   },
 };
 
-// Browser chrome matches the page surface per mode — an accent-green bar
-// over the neutral header would reintroduce green as a surface.
+// Browser chrome matches the page surface per mode (a chosen theme rewrites
+// these metas at runtime — applyTheme in app/page.tsx).
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#fff3d6" },
@@ -43,7 +50,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ur-PK" dir="rtl">
+    <html lang="ur-PK" dir="rtl" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
+      </head>
       <body className="antialiased">
         {children}
         <RegisterSW />
