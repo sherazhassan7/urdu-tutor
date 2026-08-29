@@ -10,6 +10,15 @@
         "value": "animate-bounce",
         "createdAt": "2026-08-23T13:20:46.435Z",
         "reason": "Chat typing indicator: the bounce IS the indicator (three staggered dots), not an easing on a UI transition — domain-appropriate motion; ruled a false positive in the 2026-08-23 critique"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "app/globals.css"
+        ],
+        "createdAt": "2026-08-29T07:35:34.549Z",
+        "reason": "Truck Art world (chosen 2026-08-29): the 6px marigold scalloped trim along the TOP of the tutor panel (.bub-tutor::before) is the painted-panel edge ornament the direction was selected on — full width, top edge only, reads as trim, never as a category tab. side-tab has no extractable value, so this is file-scoped to the one stylesheet; a genuine side-tab in globals.css would need eyes."
       }
     ]
   }
