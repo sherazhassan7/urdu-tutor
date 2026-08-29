@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 // `import type` is erased at build time — zod stays out of the client bundle.
 import type { TutorResponse } from "@/lib/schema";
@@ -218,6 +218,8 @@ export default function Home() {
   // The message whose audio last failed to load — the سنیں button shows a
   // muted icon and stays tappable so the student can retry.
   const [audioFailedId, setAudioFailedId] = useState<string | null>(null);
+  // The message whose voice is playing right now — its button reads «روکیں».
+  const [playingId, setPlayingId] = useState<string | null>(null);
   const [quizPhase, setQuizPhase] = useState<"pre" | "post" | null>(null);
   const [showWelcome, setShowWelcome] = useState(false);
   const [showTopics, setShowTopics] = useState(false);
@@ -515,6 +517,10 @@ export default function Home() {
     // Proposal string pending native review — matches the «نیا سوال» label.
     if (messages.length > 1 && !window.confirm("نیا سوال شروع کریں؟")) return;
     abortRef.current?.abort();
+    stopAudio();
+    // The cached voice clips belong to the cleared conversation.
+    audioUrls.current.forEach((u) => URL.revokeObjectURL(u));
+    audioUrls.current.clear();
     setMessages([{ id: "greeting", sender: "tutor", text: GREETING }]);
     setFollowUps([]);
     setQueued(null);
@@ -769,10 +775,37 @@ export default function Home() {
     }
   }
 
+  // Stop the voice. A bubble's «روکیں» is the only stop control, so this is
+  // also the cleanup for every path that takes the bubble off screen — the
+  // voice must never outlive the button that can stop it.
+  const stopAudio = useCallback(() => {
+    const a = currentAudio.current;
+    if (a) {
+      a.onended = null;
+      a.onerror = null;
+      a.pause();
+      currentAudio.current = null;
+    }
+    setPlayingId(null);
+  }, []);
+
+  // Leaving the conversation — quiz, welcome, topics, learned, practice —
+  // hides the playing bubble, so it stops the voice.
+  useEffect(() => {
+    if (quizPhase || showWelcome || showTopics || showLearned || practiceBankId) {
+      stopAudio();
+    }
+  }, [quizPhase, showWelcome, showTopics, showLearned, practiceBankId, stopAudio]);
+
   async function handlePlay(message: Message) {
     if (!message.speech || audioLoadingId) return;
 
-    currentAudio.current?.pause();
+    // Second tap on the bubble that is speaking = stop.
+    if (playingId === message.id) {
+      stopAudio();
+      return;
+    }
+    stopAudio();
 
     let url = audioUrls.current.get(message.id);
     if (!url) {
@@ -800,7 +833,21 @@ export default function Home() {
 
     const audio = new Audio(url);
     currentAudio.current = audio;
-    void audio.play();
+    setPlayingId(message.id);
+    const done = () => {
+      if (currentAudio.current !== audio) return;
+      currentAudio.current = null;
+      setPlayingId(null);
+    };
+    audio.onended = done;
+    audio.onerror = () => {
+      done();
+      setAudioFailedId(message.id);
+    };
+    audio.play().catch(() => {
+      done();
+      setAudioFailedId(message.id);
+    });
   }
 
   if (quizPhase) {
@@ -1269,6 +1316,16 @@ export default function Home() {
                                   <path d="M11 5 6 9H2v6h4l5 4V5Z" />
                                   <path d="m22 9-6 6M16 9l6 6" />
                                 </svg>
+                              ) : playingId === message.id ? (
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  viewBox="0 0 24 24"
+                                  fill="currentColor"
+                                  className="h-4 w-4"
+                                  aria-hidden="true"
+                                >
+                                  <rect x="5" y="5" width="14" height="14" rx="2.5" />
+                                </svg>
                               ) : (
                                 <svg
                                   xmlns="http://www.w3.org/2000/svg"
@@ -1280,7 +1337,7 @@ export default function Home() {
                                   <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z" />
                                 </svg>
                               )}
-                              سنیں
+                              {playingId === message.id ? "روکیں" : "سنیں"}
                             </button>
                           )}
                           <button

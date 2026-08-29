@@ -44,7 +44,7 @@ Languages: **N** = Nastaliq · **R** = Roman Urdu · **E** = English.
 | دوبارہ بھیجیں | N | retry button |
 | offline banners (2 variants) | N (+"topics" E) | tutor voice (frozen) |
 | یہ app فون پر رکھ لو — اگلی بار سیدھا کھلے گی / رکھ لو | N | install banner + CTA |
-| سنیں | N | play audio |
+| سنیں / روکیں | N | play voice / stop voice — one button, label flips while speaking («روکیں» reuses the approved stop label; 2026-08-29) |
 | کاپی کریں / بند کریں / روکیں / بھیجیں / نیچے جائیں / سوچ رہا ہوں | N | aria labels |
 | اپنا سوال یہاں لکھیں... | N | input placeholder |
 | مشق | N | earned practice chip |
