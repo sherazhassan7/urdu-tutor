@@ -71,6 +71,9 @@ export default function PracticeQuiz({
   function handleSubmit() {
     if (!allAnswered || submitted) return;
     setSubmitted(true);
+    try {
+      navigator.vibrate?.(10);
+    } catch {}
     const loggedAnswers = bank.questions.map((q, i) =>
       q.type === "numeric"
         ? normalizeDigits(String(answers[i] ?? ""))
@@ -119,10 +122,15 @@ export default function PracticeQuiz({
         {submitted && (
           <div
             dir="rtl"
-            className="shrink-0 border-b border-[var(--ui-line)] bg-[var(--ui-paper)] px-4 py-3 text-center font-semibold text-[var(--ui-ink)]"
+            className="result-panel shrink-0 border-b border-[var(--ui-line)] bg-[var(--ui-paper)] px-4 pb-3 pt-4 text-center font-semibold text-[var(--ui-ink)]"
           >
             <span className="math">{bank.questions.length}</span> میں سے{" "}
-            <span className="math">{score}</span> درست
+            <span
+              className={`math${score === bank.questions.length ? " score-full" : ""}`}
+            >
+              {score}
+            </span>{" "}
+            درست
           </div>
         )}
 

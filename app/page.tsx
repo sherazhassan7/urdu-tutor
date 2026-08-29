@@ -1377,15 +1377,11 @@ export default function Home() {
                                   <path d="m22 9-6 6M16 9l6 6" />
                                 </svg>
                               ) : playingId === message.id ? (
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  viewBox="0 0 24 24"
-                                  fill="currentColor"
-                                  className="h-4 w-4"
-                                  aria-hidden="true"
-                                >
-                                  <rect x="5" y="5" width="14" height="14" rx="2.5" />
-                                </svg>
+                                <span className="bars" aria-hidden="true">
+                                  <i />
+                                  <i />
+                                  <i />
+                                </span>
                               ) : (
                                 <svg
                                   xmlns="http://www.w3.org/2000/svg"
@@ -1466,7 +1462,7 @@ export default function Home() {
                       dir="rtl"
                       onClick={() => setPracticeBankId(practiceOffer)}
                       disabled={!!queued}
-                      className="tap chip-in flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--ui-line)] bg-[var(--ui-paper)] px-4 py-2 text-sm font-medium text-[var(--ui-accent-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)] disabled:opacity-40"
+                      className="tap chip-in chip-earned flex min-h-11 items-center gap-1.5 rounded-full bg-[var(--ui-paper)] px-4 py-2 text-sm font-medium text-[var(--ui-accent-ink)] active:bg-[var(--ui-accent-tint)] disabled:opacity-40"
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
