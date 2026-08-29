@@ -99,7 +99,8 @@ function parseCss(path) {
   };
   const darkStart = css.indexOf("prefers-color-scheme: dark");
   const light = grab(css.slice(0, darkStart));
-  const darkBlockEnd = css.indexOf("@font-face");
+  const ff = css.indexOf("@font-face");
+  const darkBlockEnd = ff > darkStart ? ff : css.length;
   const dark = grab(css.slice(darkStart, darkBlockEnd));
   // --ui-accent-text is optional: the colour that sits ON the accent
   // (white for deep accents, ink for warm/light ones). Defaults to white.
@@ -112,7 +113,8 @@ function parseCss(path) {
   return { light: norm(light), dark: norm(dark) };
 }
 
-const palette = process.argv[2] ? parseCss(process.argv[2]) : CANDIDATE;
+const cssPath = process.argv[2];
+const palette = cssPath ? parseCss(cssPath) : CANDIDATE;
 
 let failures = 0;
 for (const mode of ["light", "dark"]) {

@@ -7,11 +7,11 @@ import AppMark from "./AppMark";
 // launcher label. The Nastaliq is live text in the font the app already
 // loads (weight 400 — the self-hosted subset has no bold, and synthetic
 // bold ruins Nastaliq); the caption is the system sans, deliberately small.
-export default function Wordmark({ size = "sm" }: { size?: "sm" | "lg" }) {
+export default function Wordmark({ size = "sm", mark = true }: { size?: "sm" | "lg"; mark?: boolean }) {
   const big = size === "lg";
   return (
     <span className="inline-flex items-center gap-2" dir="rtl">
-      <AppMark size={big ? 64 : 30} />
+      {mark && <AppMark size={big ? 64 : 30} />}
       <span className="flex flex-col items-center">
         <span
           className={`text-[var(--ui-ink)] ${big ? "text-4xl" : "text-[22px]"}`}

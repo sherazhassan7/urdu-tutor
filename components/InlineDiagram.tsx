@@ -79,7 +79,7 @@ export default function InlineDiagram({
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="absolute right-3 top-3 h-11 rounded-full bg-[var(--ui-page)] px-4 text-sm font-medium text-[var(--ui-ink)] ring-1 ring-[var(--ui-line)]"
+              className="card absolute right-3 top-3 h-11 rounded-full bg-[var(--ui-paper)] px-4 text-sm font-medium text-[var(--ui-ink)]"
             >
               بند کریں
             </button>

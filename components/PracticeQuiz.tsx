@@ -1,5 +1,7 @@
 "use client";
 
+import TruckBand from "./TruckBands";
+
 import { Fragment, useState } from "react";
 import { normalizeDigits } from "@/lib/digits";
 import type { PracticeBank, PracticeQuestion } from "@/lib/practice";
@@ -89,7 +91,7 @@ export default function PracticeQuiz({
 
   return (
     <div className="flex h-dvh justify-center bg-[var(--ui-page-dim)]">
-      <div className="flex h-full w-full max-w-md flex-col bg-[var(--ui-page)] min-[28rem]:border-x min-[28rem]:border-[var(--ui-line)] min-[28rem]:shadow-sm md:max-w-xl lg:max-w-2xl">
+      <div className="ui-ground flex h-full w-full max-w-md flex-col min-[28rem]:border-x min-[28rem]:border-[var(--ui-line)] min-[28rem]:shadow-sm md:max-w-xl lg:max-w-2xl">
         <header className="relative shrink-0 border-b border-[var(--ui-line)] p-4 text-center">
           {/* px keeps the centered title clear of the absolutely-positioned
               بند کریں button on a 360px screen. */}
@@ -112,6 +114,7 @@ export default function PracticeQuiz({
             بند کریں
           </button>
         </header>
+        <TruckBand />
 
         {submitted && (
           <div
@@ -264,7 +267,7 @@ export default function PracticeQuiz({
               type="button"
               onClick={handleSubmit}
               disabled={!allAnswered}
-              className="tap h-11 w-full rounded-full bg-[var(--ui-accent)] text-[var(--ui-accent-text)] disabled:bg-[var(--ui-line)] disabled:text-[var(--ui-ink-2)]"
+              className="tap h-11 w-full rounded-full bg-[var(--ui-accent)] text-[var(--ui-accent-text)] disabled:bg-[var(--ui-page-dim)] disabled:text-[var(--ui-ink-2)]"
             >
               جمع کروائیں
             </button>

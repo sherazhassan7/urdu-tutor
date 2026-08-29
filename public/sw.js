@@ -10,7 +10,7 @@
 //  - immutable build assets (/_next/static/*, hashed — cache-first)
 //  - fonts, diagram SVGs, icons, manifest (cache-first, small and stable)
 // Everything else: network, no caching.
-const VERSION = "v5";
+const VERSION = "v6";
 const SHELL_CACHE = `shell-${VERSION}`;
 const ASSET_CACHE = `assets-${VERSION}`;
 

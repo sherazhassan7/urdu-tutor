@@ -1,5 +1,7 @@
 "use client";
 
+import TruckBand from "./TruckBands";
+
 import { useState } from "react";
 import Diagram from "./Diagram";
 import { TOPIC_GROUPS, type Topic } from "@/lib/topics";
@@ -224,6 +226,7 @@ export default function TopicBrowser({
             </svg>
           </button>
         </header>
+        <TruckBand />
 
         <div className="flex-1 overflow-y-auto overscroll-contain p-4">
           {TOPIC_GROUPS.map((group) => (

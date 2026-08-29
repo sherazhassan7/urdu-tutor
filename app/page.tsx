@@ -9,6 +9,7 @@ import InlineDiagram from "@/components/InlineDiagram";
 import Diagram from "@/components/Diagram";
 import AppMark from "@/components/AppMark";
 import Wordmark from "@/components/Wordmark";
+import TruckBand from "@/components/TruckBands";
 import Quiz, { QUIZ_CHAPTER } from "./Quiz";
 import TopicBrowser from "@/components/TopicBrowser";
 import LearnedView from "@/components/LearnedView";
@@ -302,7 +303,9 @@ export default function Home() {
 
   useEffect(() => {
     const el = scrollRef.current;
-    if (el && nearBottomRef.current) el.scrollTop = el.scrollHeight;
+    // Greeting-only conversation = the empty state: it opens at the top
+    // (medallion first), never pinned to the bottom of a tall hero.
+    if (el && nearBottomRef.current && messages.length > 1) el.scrollTop = el.scrollHeight;
   }, [messages, loading, followUps]);
 
   // Escape closes the menu and hands focus back to the button that opened it.
@@ -332,6 +335,12 @@ export default function Home() {
     } else if (!localStorage.getItem(WELCOME_KEY)) {
       setShowWelcome(true);
     }
+    // The design-direction switch from the review round is retired: clear
+    // anything a phone kept from opening a ?dir= link.
+    try {
+      delete document.documentElement.dataset.dir;
+      localStorage.removeItem("ui_dir");
+    } catch {}
     const stored = Number(localStorage.getItem(TEXT_SIZE_KEY));
     if (stored >= 0 && stored < TEXT_SIZES.length) setFontStep(stored);
     setOnline(navigator.onLine);
@@ -798,10 +807,13 @@ export default function Home() {
       <div className="flex h-dvh items-center justify-center bg-[var(--ui-page-dim)] p-4">
         <div
           dir="rtl"
-          className="w-full max-w-md rounded-2xl bg-[var(--ui-page)] p-6 text-center shadow-sm ring-1 ring-[var(--ui-line)]"
+          className="card w-full max-w-md rounded-2xl bg-[var(--ui-paper)] p-6 text-center"
         >
+          <span className="medallion" aria-hidden="true">
+            <AppMark size={64} />
+          </span>
           <h1 className="mb-4 flex justify-center">
-            <Wordmark size="lg" />
+            <Wordmark size="lg" mark={false} />
           </h1>
           {/* Identity review 2026-08-24 (W2): only «یہ ٹیوٹر» → «رہنما» in the
               already-reviewed sentence; no new sentence added. */}
@@ -831,7 +843,8 @@ export default function Home() {
     <div className="flex h-dvh justify-center bg-[var(--ui-page-dim)]">
       {/* Phone-width column on mobile; wider, bordered column on desktop so
           the layout doesn't look stranded — mobile stays the primary target. */}
-      <div className="ui-ground flex h-full w-full max-w-md flex-col min-[28rem]:border-x min-[28rem]:border-[var(--ui-line)] min-[28rem]:shadow-sm md:max-w-xl lg:max-w-2xl">
+      <div className="ui-ground relative flex h-full w-full max-w-md flex-col overflow-hidden min-[28rem]:border-x min-[28rem]:border-[var(--ui-line)] min-[28rem]:shadow-sm md:max-w-xl lg:max-w-2xl">
+        <TruckBand />
         <header
           className="relative z-20 shrink-0 border-b border-[var(--ui-line)] px-4 py-3 text-center"
           onBlur={(e) => {
@@ -893,7 +906,7 @@ export default function Home() {
             <>
               <div
                 dir="rtl"
-                className="absolute right-2 top-full z-20 mt-1 w-60 rounded-xl border border-[var(--ui-line)] bg-[var(--ui-page)] py-1 text-right shadow-lg"
+                className="card absolute right-2 top-full z-20 mt-1 w-60 rounded-xl bg-[var(--ui-paper)] py-1 text-right"
               >
                 <button
                   type="button"
@@ -983,7 +996,7 @@ export default function Home() {
         )}
 
 
-        <div className="relative min-h-0 flex-1">
+        <div className="relative z-10 min-h-0 flex-1">
           <div
             ref={scrollRef}
             onScroll={() => {
@@ -1008,10 +1021,12 @@ export default function Home() {
                  product convention, not a stacked form. The greeting
                  message stays in state; it renders as a bubble only once
                  a conversation exists. */
-              <div dir="rtl" className="flex min-h-full flex-col justify-center gap-7 py-4">
+              <div dir="rtl" className="flex min-h-full flex-col gap-7 py-4 [justify-content:safe_center]">
                 <div className="flex flex-col items-center text-center">
-                  <AppMark size={72} />
-                  <h2 className="mt-3 text-2xl font-bold leading-relaxed text-[var(--ui-ink)]">
+                  <span className="medallion" aria-hidden="true">
+                    <AppMark size={64} />
+                  </span>
+                  <h2 className="mt-5 text-2xl font-bold leading-relaxed text-[var(--ui-ink)]">
                     {GREETING_HEAD}
                   </h2>
                   <p className="mt-1 text-base leading-loose text-[var(--ui-ink-2)]">
@@ -1076,7 +1091,7 @@ export default function Home() {
                     className={`max-w-[85%] rounded-2xl px-4 py-2.5 md:max-w-[75%] ${
                       message.sender === "student"
                         ? "bub-student card rounded-br-md bg-[var(--ui-accent)] text-[var(--ui-accent-text)]"
-                        : `card rounded-bl-md border border-[var(--ui-line)] bg-[var(--ui-paper)] text-[var(--ui-ink)]${
+                        : `card bub-tutor rounded-bl-md border border-[var(--ui-line)] bg-[var(--ui-paper)] text-[var(--ui-ink)]${
                             message.id === streamingId ? " streaming" : ""
                           }`
                     }`}
@@ -1126,7 +1141,7 @@ export default function Home() {
                       />
                     )}
                     {message.checkQuestion && (
-                      <p className="mt-3 border-t border-[var(--ui-line)] pt-3 font-semibold leading-loose text-[var(--ui-ink)]">
+                      <p className="cq mt-3 border-t border-[var(--ui-line)] pt-3 font-semibold leading-loose text-[var(--ui-ink)]">
                         <BidiText text={message.checkQuestion} />
                       </p>
                     )}
@@ -1410,7 +1425,7 @@ export default function Home() {
 
         <form
           onSubmit={handleSubmit}
-          className="shrink-0 border-t border-[var(--ui-line)] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+          className="relative z-10 shrink-0 border-t border-[var(--ui-line)] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
         >
           {/* One rounded field with the send button flush inside it; the
               whole container takes the accent focus ring. */}
@@ -1440,7 +1455,7 @@ export default function Home() {
                 type="submit"
                 aria-label="بھیجیں"
                 disabled={!!queued}
-                className={`tap flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--ui-accent)] text-[var(--ui-accent-text)] disabled:bg-[var(--ui-line)] disabled:text-[var(--ui-ink-2)]${sendPop ? " send-fire" : ""}`}
+                className={`tap flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--ui-accent)] text-[var(--ui-accent-text)] disabled:bg-[var(--ui-page-dim)] disabled:text-[var(--ui-ink-2)]${sendPop ? " send-fire" : ""}`}
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -1455,6 +1470,7 @@ export default function Home() {
             )}
           </div>
         </form>
+        <TruckBand />
       </div>
     </div>
   );

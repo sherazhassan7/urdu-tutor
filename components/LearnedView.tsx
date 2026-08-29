@@ -1,5 +1,7 @@
 "use client";
 
+import TruckBand from "./TruckBands";
+
 import { readLearned, labelFor, subjectOf, type LearnedEntry } from "@/lib/learned";
 
 // «اب تک کیا سیکھا» — the local progress view. Entirely localStorage, no
@@ -15,7 +17,7 @@ export default function LearnedView({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="flex h-dvh justify-center bg-[var(--ui-page-dim)]">
-      <div className="flex h-full w-full max-w-md flex-col bg-[var(--ui-page)] min-[28rem]:border-x min-[28rem]:border-[var(--ui-line)] md:max-w-xl lg:max-w-2xl">
+      <div className="ui-ground flex h-full w-full max-w-md flex-col min-[28rem]:border-x min-[28rem]:border-[var(--ui-line)] md:max-w-xl lg:max-w-2xl">
         <header className="relative shrink-0 border-b border-[var(--ui-line)] px-4 py-3 text-center">
           <h1 className="text-lg font-semibold text-[var(--ui-ink)]">
             اب تک کیا سیکھا
@@ -41,6 +43,7 @@ export default function LearnedView({ onClose }: { onClose: () => void }) {
             </svg>
           </button>
         </header>
+        <TruckBand />
 
         <div className="flex-1 overflow-y-auto overscroll-contain p-4">
           {empty ? (

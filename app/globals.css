@@ -1,42 +1,47 @@
 @import "tailwindcss";
 
 /*
- * Kesar palette, second pass — a FULL palette, not an accent.
- *  - Ground: warm sand, deep enough that the cream paper cards actually
- *    pop (light) / a deep plum, not brown-grey (dark). .ui-ground adds a
- *    top glow and paper grain.
- *  - Accent (marigold): still the ONE colour that means "you / tappable" —
- *    student bubble, send, links, press/selected. Dark ink sits on it.
- *  - Subject colours: science teal and maths indigo. They tint chips,
- *    starter cards and browser rows so the two subjects read apart at a
- *    glance. Subject text inks are contrast-checked on page AND on their
- *    own tints (scripts/check-contrast.mjs).
- * Nastaliq never sits below 7:1 on any tinted surface.
+ * TRUCK ART (ٹرک آرٹ) — the chosen world (review, 2026-08-26). The visual
+ * language of Pakistani buses and rickshaws: ivory ground under an ink
+ * lattice, jewel tones — hot pink, emerald, cobalt, marigold — ornamental
+ * bands top and bottom, painted panels with black outlines and gold
+ * scalloped edges. Dark mode is the same ornament lit against deep indigo:
+ * a truck at night.
+ *
+ * Colour roles (a full palette, not one accent):
+ *  - hot pink   = the ONE colour that means "you / tappable" (student
+ *                 bubble, send, links, press/selected)
+ *  - emerald    = science · cobalt = maths (cards, chips, browser rows)
+ *  - marigold   = ornament (medallion, scallops, bands) and the warning
+ *                 banner family; brick red = errors
+ * Every text/surface pair is verified >= 4.5:1 in both modes by
+ * scripts/check-contrast.mjs; Nastaliq body sits at 12:1+ on the panels.
  */
 :root {
-  --ui-page: #f9e6c8;
-  --ui-page-dim: #efd6ae; /* desktop backdrop */
-  --ui-paper: #fffaf0; /* cards, tutor bubble, chips, input */
-  --ui-line: #ecd5ad;
-  --ui-ink: #2b2118; /* 12.9:1 on page, 15:1 on paper */
-  --ui-ink-2: #6a5741; /* 5.6:1 on page, 6.5:1 on paper */
-  --ui-accent: #e8890c; /* marigold */
-  --ui-accent-hi: #f5a03a; /* top of the student bubble's gradient */
-  --ui-accent-text: #2b2118;
-  --ui-accent-ink: #964606; /* links: 5.4:1 on page */
-  --ui-accent-tint: #fde6c4; /* press/selected feedback ONLY */
-  --ui-math-tint: #f3e8d5; /* inline maths expressions in tutor prose */
-  --ui-sci: #1c8a7e; /* science graphics */
-  --ui-sci-ink: #0b5f56; /* science text: 6.1:1 on page, 6.4:1 on its tint */
-  --ui-sci-bg: #d9f2ec;
-  --ui-math: #5b4bd6; /* maths graphics */
-  --ui-math-ink: #3f2fb5; /* maths text: 7.5:1 on page, 7.4:1 on its tint */
-  --ui-math-bg: #e8e5fb;
-  --ui-amber-bg: #f7dfa3;
-  --ui-amber-ink: #5c4506;
-  --ui-danger: #a83224;
-  --ui-glow: #fff1dc;
-  --ui-shadow: 0 2px 12px -4px rgba(96, 52, 0, 0.28);
+  --ui-page: #fff3d6;
+  --ui-page-dim: #f5e2b8;
+  --ui-paper: #fffdf5;
+  --ui-line: #2a2550; /* the painter's black outline */
+  --ui-ink: #1c1a2e;
+  --ui-ink-2: #5a4a7a;
+  --ui-accent: #d10d6e;
+  --ui-accent-hi: #dc1877;
+  --ui-accent-text: #ffffff;
+  --ui-accent-ink: #a5085a;
+  --ui-accent-tint: #fbd9e8;
+  --ui-math-tint: #fdf0c8;
+  --ui-sci: #0e8a4f;
+  --ui-sci-ink: #0a6a3d;
+  --ui-sci-bg: #d8f3e3;
+  --ui-math: #1f4fd8;
+  --ui-math-ink: #1a3fb0;
+  --ui-math-bg: #dde5ff;
+  --ui-gold: #f2b632;
+  --ui-amber-bg: #ffe38a;
+  --ui-amber-ink: #5a4300;
+  --ui-danger: #b3122a;
+  --ui-glow: #ffe9a8;
+  --ui-shadow: 0 3px 0 #2a2550, 0 8px 18px -8px rgba(42, 37, 80, 0.45);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --background: var(--ui-page);
   --foreground: var(--ui-ink);
@@ -49,47 +54,80 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --ui-page: #1e1628;
-    --ui-page-dim: #120c18;
-    --ui-paper: #2c2236;
-    --ui-line: #463a52;
-    --ui-ink: #f4ecf6;
-    --ui-ink-2: #b8a9c4;
-    --ui-accent: #f0942a;
-    --ui-accent-hi: #f6a648;
-    --ui-accent-text: #1e1628;
-    --ui-accent-ink: #ffb35c;
-    --ui-accent-tint: #4a3319;
-    --ui-math-tint: #3a3048;
-    --ui-sci: #2cc4b8;
-    --ui-sci-ink: #7fe0cf;
-    --ui-sci-bg: #173d3a;
-    --ui-math: #8f84ff;
-    --ui-math-ink: #bcb3ff;
-    --ui-math-bg: #2e2a5e;
-    --ui-amber-bg: #423416;
-    --ui-amber-ink: #f0d58a;
-    --ui-danger: #f08c7e;
-    --ui-glow: #2a1f3a;
-    --ui-shadow: 0 2px 14px -4px rgba(0, 0, 0, 0.55);
+    --ui-page: #14183a;
+    --ui-page-dim: #0b0d24;
+    --ui-paper: #222a5a;
+    --ui-line: #4a52a0;
+    --ui-ink: #fff4dc;
+    --ui-ink-2: #c9c4ea;
+    --ui-accent: #ff2f8f;
+    --ui-accent-hi: #ff5ea6;
+    --ui-accent-text: #14183a;
+    --ui-accent-ink: #ff8fc2;
+    --ui-accent-tint: #4a1a3a;
+    --ui-math-tint: #2a3270;
+    --ui-sci: #34d399;
+    --ui-sci-ink: #7ff0c1;
+    --ui-sci-bg: #0f3d2c;
+    --ui-math: #7c9cff;
+    --ui-math-ink: #b5c6ff;
+    --ui-math-bg: #1e2d6e;
+    --ui-gold: #ffd166;
+    --ui-amber-bg: #4a3b0a;
+    --ui-amber-ink: #ffd766;
+    --ui-danger: #ff8a80;
+    --ui-glow: #232a66;
+    --ui-shadow: 0 3px 0 #4a52a0, 0 8px 18px -8px rgba(0, 0, 0, 0.6);
   }
 }
 
-/* The ground: paper grain (a 5%-alpha noise tile, static — no repaint on
- * scroll since the column is fixed height) over a top glow that fades into
- * the page colour. */
+/* The ground: the painter's diamond lattice (ink at 10%, a static tile —
+ * no repaint on scroll) over a glow that fades into the page colour. */
 .ui-ground {
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M14 0 L28 14 L14 28 L0 14 Z' fill='none' stroke='%232a2550' stroke-opacity='0.10' stroke-width='1'/%3E%3C/svg%3E"),
     radial-gradient(120% 60% at 50% 0%, var(--ui-glow), var(--ui-page) 58%);
 }
-/* Elevated card: warm shadow with offset + blur (never a flat halo). */
-.card { box-shadow: var(--ui-shadow); }
-/* Student bubble: a lit top edge, so the accent isn't a flat fill. */
-.bub-student { background-image: linear-gradient(180deg, var(--ui-accent-hi), var(--ui-accent)); }
-/* Subject tints. */
-.sci { background: var(--ui-sci-bg); color: var(--ui-sci-ink); }
-.math-t { background: var(--ui-math-bg); color: var(--ui-math-ink); }
+/* Ornament band (TruckBands): pink ground, marigold and cobalt roundels,
+ * an emerald diamond, ivory rails, ink rules. One 72px tile. */
+.band {
+  height: 18px;
+  flex-shrink: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='18' viewBox='0 0 72 18'%3E%3Crect width='72' height='18' fill='%23d10d6e'/%3E%3Ccircle cx='18' cy='9' r='5' fill='%23f2b632'/%3E%3Ccircle cx='18' cy='9' r='2' fill='%231c1a2e'/%3E%3Cpath d='M36 2 L43 9 L36 16 L29 9 Z' fill='%230e8a4f'/%3E%3Ccircle cx='54' cy='9' r='5' fill='%231f4fd8'/%3E%3Ccircle cx='54' cy='9' r='2' fill='%23fff3d6'/%3E%3Cpath d='M0 0 H72 V2 H0 Z M0 16 H72 V18 H0 Z' fill='%23fff3d6'/%3E%3C/svg%3E");
+  background-size: 72px 18px;
+  border-top: 2px solid var(--ui-line);
+  border-bottom: 2px solid var(--ui-line);
+}
+/* Painted panel: black outline, hard ink drop + soft shadow (the world's
+ * own depth — a painted panel casts a painted shadow). */
+.card { border: 2px solid var(--ui-line); box-shadow: var(--ui-shadow); }
+/* The tutor's panel wears a marigold scalloped edge along its top. */
+.bub-tutor { position: relative; }
+.bub-tutor::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 6px;
+  background: radial-gradient(circle at 6px 0, var(--ui-gold) 4px, transparent 4.5px) 0 0 / 12px 6px repeat-x;
+  opacity: 0.9;
+  pointer-events: none;
+}
+/* The student's panel: lit pink with a gold inner stroke. */
+.bub-student {
+  background-image: linear-gradient(180deg, var(--ui-accent-hi), var(--ui-accent));
+  box-shadow: inset 0 0 0 2px var(--ui-gold), var(--ui-shadow);
+}
+/* Subject panels: emerald for science, cobalt for maths, outlined in
+ * their own ink. */
+.sci { background: var(--ui-sci-bg); color: var(--ui-sci-ink); border: 2px solid currentColor; }
+.math-t { background: var(--ui-math-bg); color: var(--ui-math-ink); border: 2px solid currentColor; }
+/* The hero medallion: gold disc ringed in ink, emerald, ink. */
+.medallion {
+  display: flex; width: 104px; height: 104px; align-items: center; justify-content: center;
+  margin: 14px auto; /* clearance for the 13px of rings drawn as shadow */
+  border-radius: 50%; background: var(--ui-gold);
+  box-shadow: 0 0 0 4px var(--ui-line), 0 0 0 10px var(--ui-sci), 0 0 0 13px var(--ui-line);
+}
 
 /*
  * Only the Arabic-script slice of Noto Nastaliq Urdu is self-hosted here —
@@ -397,8 +435,24 @@ body {
   60% { stroke-dashoffset: 0; stroke-width: 7; opacity: 1; }
   100% { stroke-dashoffset: 0; stroke-width: 4; opacity: 1; }
 }
+/* Text targets (a result line, a label): a 4px stroke would bloat the
+ * glyphs into a smear, so a pointed-at label turns rose instead, with the
+ * same one-shot swell (in opacity). Deeper rose than the shape stroke so
+ * 15px text clears 4.5:1 on the dimmed dark-mode card. */
+.diagram-card text.dg-active:not(.dg-absent) {
+  stroke: none;
+  stroke-dasharray: none;
+  fill: #be123c;
+  animation: dg-point-text 1100ms var(--ease-out) both;
+}
+@keyframes dg-point-text {
+  0% { opacity: 0.4; }
+  60% { opacity: 1; }
+  100% { opacity: 1; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .diagram-card .dg-active:not(.dg-absent) {
+  .diagram-card .dg-active:not(.dg-absent),
+  .diagram-card text.dg-active:not(.dg-absent) {
     animation: none;
   }
 }
