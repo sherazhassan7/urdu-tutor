@@ -67,7 +67,7 @@ export default function InlineDiagram({
             aria-modal="true"
             aria-label="خاکہ"
             onClick={() => setOpen(false)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--ui-page-dim)]/95 p-4"
+            className="viewer-bg fixed inset-0 z-50 flex items-center justify-center bg-[var(--ui-page-dim)]/95 p-4"
           >
             <div
               dir="ltr"

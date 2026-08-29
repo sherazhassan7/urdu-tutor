@@ -259,17 +259,25 @@ body {
 }
 
 /*
- * Motion, with intent. One easing (--ease-out, exponential, nothing
- * bouncy), transform/opacity/filter only so a cheap Android keeps 60fps,
- * and a complete prefers-reduced-motion path at the end of this block.
+ * Motion, with intent — the truck-art round (2026-08-29). One easing
+ * (--ease-out, exponential, nothing bouncy); transform, opacity, clip-path
+ * and a 2px entry blur only, so a cheap Android keeps 60fps; a complete
+ * prefers-reduced-motion path at the end of this block.
  *
- *  - A tutor message enters from the tutor's side (left, in this RTL
- *    layout) with a soft blur-in, and its staged paragraphs arrive one
- *    after another: it should feel like someone speaking, not a div
- *    appearing. A student message lifts up from the input.
- *  - While streaming, the last paragraph carries a writing caret.
- *  - Send: the button compresses once on fire.
- *  - Chips and buttons compress on press (.tap).
+ * THE FOCAL MOMENT — the tutor begins to speak. The thinking panel (dots)
+ * and the answer are the same panel: a live-streamed bubble (.msg-live)
+ * does not re-enter, the words simply begin where the dots were, and the
+ * marigold trim paints itself along the panel's top edge, right to left
+ * (reading direction), as the first words arrive. Staged paragraphs step
+ * in one after another. A bubble restored from storage enters from the
+ * tutor's side with the same trim sweep.
+ *
+ * SUPPORTING — a send that feels pressed: the button compresses, the
+ * plane hops off, a marigold ring expands once (and Android ticks). The
+ * student's panel rises from the input. Chips arrive as a list (short,
+ * capped stagger). The menu opens from the button that opened it; the
+ * jump button and the check question fade up; the full-screen diagram
+ * viewer grows from the card.
  */
 @keyframes msg-tutor {
   from { opacity: 0; transform: translate(-10px, 6px) scale(0.98); filter: blur(2px); }
@@ -283,6 +291,10 @@ body {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: none; }
 }
+@keyframes trim-in {
+  from { clip-path: inset(0 0 0 100%); }
+  to { clip-path: inset(0); }
+}
 .msg-tutor { animation: msg-tutor 320ms var(--ease-out) both; }
 .msg-student { animation: msg-student 260ms var(--ease-out) both; }
 .msg-tutor .para { animation: para-in 360ms var(--ease-out) both; }
@@ -290,6 +302,22 @@ body {
 .msg-tutor .para:nth-child(3) { animation-delay: 140ms; }
 .msg-tutor .para:nth-child(4) { animation-delay: 210ms; }
 .msg-tutor .para:nth-child(n + 5) { animation-delay: 280ms; }
+/* Streamed live: the panel is already on screen (it was the thinking
+ * panel) — no re-entry; each new stage still steps in. */
+.msg-live { animation: none; }
+.msg-live .para { animation: para-in 260ms var(--ease-out) both; }
+/* The trim paints itself along the top edge as the panel speaks. */
+.bub-tutor::before { animation: trim-in 520ms var(--ease-out) 60ms both; }
+/* A restored conversation animates only its last few panels: the rest are
+ * above the fold and 150 simultaneous animations is how a cheap phone
+ * drops frames on open. */
+.msg-tutor:nth-last-child(n + 6),
+.msg-student:nth-last-child(n + 6),
+.msg-tutor:nth-last-child(n + 6) .para,
+.msg-tutor:nth-last-child(n + 6) .bub-tutor::before,
+.msg-tutor:nth-last-child(n + 6) .cq {
+  animation: none;
+}
 
 /* Writing caret on the paragraph being streamed. */
 .streaming .para-last::after {
@@ -304,15 +332,42 @@ body {
 }
 @keyframes caret { 50% { opacity: 0; } }
 
+/* The tutor pauses, then asks. */
+@keyframes cq-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.cq { animation: cq-in 420ms var(--ease-out) 180ms both; }
+
 /* Presses: a real compress, then release. */
 .tap { transition: transform 140ms var(--ease-out), background-color 140ms, border-color 140ms; }
 .tap:active { transform: scale(0.96); }
+/* Send: compress, the plane hops off, one marigold ring. */
 @keyframes send-fire {
   0% { transform: scale(1); }
   35% { transform: scale(0.86); }
   100% { transform: scale(1); }
 }
-.send-fire { animation: send-fire 320ms var(--ease-out); }
+@keyframes send-ring {
+  from { transform: scale(0.85); opacity: 0.95; }
+  to { transform: scale(1.8); opacity: 0; }
+}
+@keyframes send-plane {
+  0% { transform: none; }
+  40% { transform: translate(4px, -4px); }
+  100% { transform: none; }
+}
+.send-fire { position: relative; animation: send-fire 320ms var(--ease-out); }
+.send-fire::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 9999px;
+  border: 3px solid var(--ui-gold);
+  pointer-events: none;
+  animation: send-ring 460ms var(--ease-out) both;
+}
+.send-fire svg { animation: send-plane 320ms var(--ease-out); }
 
 /* Thinking dots: a soft wave, not a bounce. */
 @keyframes dot-wave {
@@ -321,18 +376,53 @@ body {
 }
 .dot { animation: dot-wave 1100ms ease-in-out infinite; }
 
-/* Inline diagram arrives a beat after the text it illustrates. */
+/* Follow-up chips arrive as a list: 45ms apart, at most four. */
+@keyframes chip-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.chip-in { animation: chip-in 280ms var(--ease-out) both; }
+
+/* The menu opens from the button that opened it (top right). */
+@keyframes menu-in {
+  from { opacity: 0; transform: scale(0.94) translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+.menu-in { transform-origin: top right; animation: menu-in 180ms var(--ease-out) both; }
+
+/* Jump-to-latest fades up when the reader has scrolled away. */
+@keyframes jump-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.jump-in { animation: jump-in 200ms var(--ease-out) both; }
+
+/* Inline diagram arrives a beat after the text it illustrates; the
+ * full-screen viewer grows from the card over a fading ground. */
 @keyframes dg-in {
   from { opacity: 0; transform: translateY(6px) scale(0.97); }
   to { opacity: 1; transform: none; }
 }
 .dg-inline { animation: dg-in 420ms var(--ease-out) 120ms both; }
+@keyframes viewer-in {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.dg-full { animation: viewer-in 280ms var(--ease-out) both; }
+.viewer-bg { animation: fade-in 200ms var(--ease-out) both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .msg-tutor, .msg-student, .msg-tutor .para, .dg-inline, .send-fire, .dot,
-  .streaming .para-last::after {
+  .msg-tutor, .msg-student, .msg-tutor .para, .msg-live .para, .bub-tutor::before,
+  .cq, .dg-inline, .send-fire, .send-fire::after, .send-fire svg, .dot,
+  .streaming .para-last::after, .chip-in, .menu-in, .jump-in {
     animation: none !important;
   }
+  /* The one transition kept: something opened over the page. Opacity only. */
+  .dg-full, .viewer-bg { animation: fade-in 150ms both !important; }
   .tap { transition: none; }
   .tap:active { transform: none; }
 }
@@ -489,11 +579,39 @@ body {
   60% { opacity: 1; }
   100% { opacity: 1; }
 }
+/* The teacher TAPS the part before tracing it: Diagram.tsx drops one
+ * ring (dg-ping) at each highlighted part's centre; it expands and fades,
+ * then the outline draws. In a message the sequence waits for the card to
+ * arrive (dg-in) — picture, tap, trace — three beats, not one blur. The
+ * full-screen viewer, already on screen, starts sooner. */
+.dg-ping {
+  fill: none;
+  stroke: var(--dg-highlight);
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: dg-ping 640ms var(--ease-out) both;
+  animation-delay: var(--ping-delay, 0ms);
+}
+@keyframes dg-ping {
+  from { transform: scale(0.2); opacity: 0.95; }
+  to { transform: scale(1.3); opacity: 0; }
+}
+.dg-inline .diagram-card { --ping-delay: 560ms; }
+.dg-inline .dg-active:not(.dg-absent),
+.dg-inline text.dg-active:not(.dg-absent) { animation-delay: 700ms; }
+.dg-full .diagram-card { --ping-delay: 240ms; }
+.dg-full .dg-active:not(.dg-absent),
+.dg-full text.dg-active:not(.dg-absent) { animation-delay: 380ms; }
 @media (prefers-reduced-motion: reduce) {
   .diagram-card .dg-active:not(.dg-absent),
   .diagram-card text.dg-active:not(.dg-absent) {
     animation: none;
   }
+  .dg-ping { display: none; }
 }
 
 /*

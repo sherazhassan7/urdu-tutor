@@ -100,6 +100,71 @@ export default function Diagram({
       const el = host.querySelector(`[id="${CSS.escape(id)}"]`);
       if (el) el.classList.add("dg-active");
     }
+
+    // A teacher taps the part before tracing it: one ring (dg-ping) per
+    // highlighted part, dropped at its centre in root coordinates, expands
+    // and fades ahead of the outline draw (timing in globals.css). Three at
+    // most, 160ms apart. Skipped under reduced motion and for anything
+    // unrendered (getBBox throws) — the highlight itself never depends on
+    // it.
+    host.querySelectorAll(".dg-ping").forEach((n) => n.remove());
+    const svg = host.querySelector("svg");
+    if (
+      !svg ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    let i = 0;
+    for (const id of highlight.slice(0, 3)) {
+      const el = host.querySelector<SVGGraphicsElement>(
+        `[id="${CSS.escape(id)}"]`,
+      );
+      if (!el) continue;
+      try {
+        const box = el.getBBox();
+        const rootCtm = svg.getScreenCTM();
+        const elCtm = el.getScreenCTM();
+        if (!rootCtm || !elCtm || box.width + box.height === 0) continue;
+        const toRoot = rootCtm.inverse().multiply(elCtm);
+        const c = new DOMPoint(
+          box.x + box.width / 2,
+          box.y + box.height / 2,
+        ).matrixTransform(toRoot);
+        const k = Math.hypot(toRoot.a, toRoot.b);
+        // Finger-sized: a tap marks a part's centre, it does not outline
+        // the part (the outline draw that follows does that). Capped at
+        // 18% of the drawing's short side so a large group still gets a
+        // tap, not a halo around the whole picture.
+        const vb = svg.viewBox.baseVal;
+        const cap = 0.18 * Math.min(vb.width || 320, vb.height || 320);
+        const half = (Math.max(box.width, box.height) / 2) * k;
+        const r = Math.min(half + 6, cap);
+        // A finger lands ON the part. For a part bigger than the finger —
+        // a wall, a membrane, a whole organ — the centre of its box is
+        // usually empty space (the middle of the cell, not its wall), so
+        // the tap moves to the top-centre of the part's outline instead.
+        const at =
+          half > cap
+            ? new DOMPoint(box.x + box.width / 2, box.y).matrixTransform(
+                toRoot,
+              )
+            : c;
+        const ring = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          "circle",
+        );
+        ring.setAttribute("class", "dg-ping");
+        ring.setAttribute("cx", String(at.x));
+        ring.setAttribute("cy", String(at.y));
+        ring.setAttribute("r", String(r));
+        ring.style.animationDelay = `calc(var(--ping-delay, 0ms) + ${i * 160}ms)`;
+        svg.appendChild(ring);
+        i++;
+      } catch {
+        // unrendered — no ring
+      }
+    }
   }, [mountedId, diagramId, highlight]);
 
   if (failed) {

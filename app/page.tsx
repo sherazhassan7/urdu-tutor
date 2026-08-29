@@ -215,6 +215,9 @@ export default function Home() {
   // one-shot flag that fires the send button's press animation.
   const [streamingId, setStreamingId] = useState<string | null>(null);
   const [sendPop, setSendPop] = useState(false);
+  // Messages streamed live in this session: they took over the thinking
+  // panel in place, so they must not play the entry animation (.msg-live).
+  const liveIds = useRef<Set<string>>(new Set());
   // The message whose audio last failed to load — the سنیں button shows a
   // muted icon and stays tappable so the student can retry.
   const [audioFailedId, setAudioFailedId] = useState<string | null>(null);
@@ -562,6 +565,53 @@ export default function Home() {
     // event for a maths turn) and mutated in place as more text arrives.
     let tutorId: string | null = null;
     let streamed = "";
+    // Speaking pace. The model lands display text in bursts (~50
+    // characters every half second); shown as it lands, the panel
+    // stutters. The burst is buffered and released a WORD at a time at a
+    // steady ~140 characters/s (above the model's average, so the buffer
+    // never grows) — whole words, so Nastaliq glyphs never reshape under
+    // the reader's eye. Reduced-motion readers get text as it arrives;
+    // `final` flushes whatever is left.
+    let shown = 0;
+    let credit = 0;
+    let lastTick = 0;
+    let lastShow = 0;
+    let raf = 0;
+    const paced = !window.matchMedia("(prefers-reduced-motion: reduce)")
+      .matches;
+    const show = (upto: number) => {
+      shown = upto;
+      const id = tutorId;
+      const t = streamed.slice(0, upto);
+      setMessages((prev) =>
+        prev.map((m) => (m.id === id ? { ...m, text: t } : m)),
+      );
+    };
+    const pump = (now: number) => {
+      raf = 0;
+      const dt = lastTick ? Math.min(now - lastTick, 50) : 16;
+      lastTick = now;
+      credit = Math.min(credit + (dt / 1000) * 140, 80);
+      // Furthest word boundary the credit reaches; a trailing partial word
+      // waits for its next delta (or the final flush).
+      const rest = streamed.slice(shown);
+      let next = shown;
+      const re = /\s+/g;
+      let m: RegExpExecArray | null;
+      while ((m = re.exec(rest))) {
+        const boundary = shown + m.index + m[0].length;
+        if (boundary - shown > credit) break;
+        next = boundary;
+      }
+      // At most ~16 updates a second: each one re-renders the list, and a
+      // cheap phone should spend its frames on the words, not on React.
+      if (next > shown && now - lastShow >= 60) {
+        credit -= next - shown;
+        lastShow = now;
+        show(next);
+      }
+      if (shown < streamed.length) raf = requestAnimationFrame(pump);
+    };
     const applyFinal = (data: TutorResponse, interactionId?: string) => {
       lastConceptTag.current = data.concept_tag;
       recordLearned(data.concept_tag);
@@ -668,6 +718,7 @@ export default function Home() {
               // role="log" region is announceable even though the node is
               // aria-live="off". Inserted empty, every character afterwards
               // is a mutation inside the off subtree: silent by spec.
+              liveIds.current.add(id);
               flushSync(() => {
                 setMessages((prev) => [
                   ...prev,
@@ -677,12 +728,15 @@ export default function Home() {
                 setStreamingId(id);
               });
             }
-            const id = tutorId;
-            const t = streamed;
-            setMessages((prev) =>
-              prev.map((m) => (m.id === id ? { ...m, text: t } : m)),
-            );
+            if (paced) {
+              if (!raf) raf = requestAnimationFrame(pump);
+            } else {
+              show(streamed.length);
+            }
           } else if (ev.t === "final" && ev.data) {
+            if (raf) cancelAnimationFrame(raf);
+            raf = 0;
+            if (tutorId && shown < streamed.length) show(streamed.length);
             applyFinal(ev.data, ev.interactionId ?? undefined);
             setLoading(false);
             setMathWorking(false);
@@ -720,6 +774,7 @@ export default function Home() {
     } finally {
       clearTimeout(slowTimer);
       setSlowWait(false);
+      if (raf) cancelAnimationFrame(raf);
       setStreamingId(null);
       abortRef.current = null;
       setLoading(false);
@@ -736,6 +791,11 @@ export default function Home() {
     setInput("");
     setSendPop(true);
     setTimeout(() => setSendPop(false), 340);
+    // A physical tick under the thumb on phones that have one (Android);
+    // a no-op elsewhere.
+    try {
+      navigator.vibrate?.(10);
+    } catch {}
     nearBottomRef.current = true;
     if (!navigator.onLine) {
       // Offline: park it as a queued bubble; the reconnect effect sends it.
@@ -1004,7 +1064,7 @@ export default function Home() {
             <>
               <div
                 dir="rtl"
-                className="card absolute right-2 top-full z-20 mt-1 w-60 rounded-xl bg-[var(--ui-paper)] py-1 text-right"
+                className="card menu-in absolute right-2 top-full z-20 mt-1 w-60 rounded-xl bg-[var(--ui-paper)] py-1 text-right"
               >
                 <button
                   type="button"
@@ -1058,7 +1118,7 @@ export default function Home() {
                         type="button"
                         onClick={() => setFontSize(i)}
                         aria-pressed={fontStep === i}
-                        className={`h-11 min-w-0 flex-1 rounded-lg border text-sm ${
+                        className={`tap h-11 min-w-0 flex-1 rounded-lg border text-sm ${
                           fontStep === i
                             ? "border-[var(--ui-accent)] bg-[var(--ui-accent-tint)] font-semibold text-[var(--ui-accent-ink)]"
                             : "border-[var(--ui-line)] text-[var(--ui-ink)]"
@@ -1076,7 +1136,7 @@ export default function Home() {
                         type="button"
                         onClick={() => setTheme(value)}
                         aria-pressed={theme === value}
-                        className={`h-11 min-w-0 flex-1 rounded-lg border text-sm ${
+                        className={`tap h-11 min-w-0 flex-1 rounded-lg border text-sm ${
                           theme === value
                             ? "border-[var(--ui-accent)] bg-[var(--ui-accent-tint)] font-semibold text-[var(--ui-accent-ink)]"
                             : "border-[var(--ui-line)] text-[var(--ui-ink)]"
@@ -1198,7 +1258,7 @@ export default function Home() {
                   className={`flex ${
                     message.sender === "student"
                       ? "msg-student justify-end"
-                      : "msg-tutor justify-start"
+                      : `msg-tutor justify-start${liveIds.current.has(message.id) ? " msg-live" : ""}`
                   }`}
                 >
                   <div
@@ -1294,7 +1354,7 @@ export default function Home() {
                               type="button"
                               onClick={() => handlePlay(message)}
                               disabled={audioLoadingId !== null}
-                              className="flex h-11 items-center gap-2 text-sm font-medium text-[var(--ui-accent-ink)] disabled:opacity-60"
+                              className="tap flex h-11 items-center gap-2 text-sm font-medium text-[var(--ui-accent-ink)] disabled:opacity-60"
                             >
                               {audioLoadingId === message.id ? (
                                 <span
@@ -1344,7 +1404,7 @@ export default function Home() {
                             type="button"
                             onClick={() => handleCopy(message)}
                             aria-label="کاپی کریں"
-                            className="flex h-11 w-11 items-center justify-center text-[var(--ui-ink-2)]"
+                            className="tap flex h-11 w-11 items-center justify-center text-[var(--ui-ink-2)]"
                           >
                             {copiedId === message.id ? (
                               <svg
@@ -1406,7 +1466,7 @@ export default function Home() {
                       dir="rtl"
                       onClick={() => setPracticeBankId(practiceOffer)}
                       disabled={!!queued}
-                      className="tap flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--ui-line)] bg-[var(--ui-paper)] px-4 py-2 text-sm font-medium text-[var(--ui-accent-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)] disabled:opacity-40"
+                      className="tap chip-in flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--ui-line)] bg-[var(--ui-paper)] px-4 py-2 text-sm font-medium text-[var(--ui-accent-ink)] active:border-[var(--ui-accent)] active:bg-[var(--ui-accent-tint)] disabled:opacity-40"
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -1424,13 +1484,14 @@ export default function Home() {
                       مشق
                     </button>
                   )}
-                  {followUps.map((q) => (
+                  {followUps.map((q, i) => (
                     <button
                       key={q}
                       type="button"
                       onClick={() => sendMessage(q)}
                       disabled={!!queued}
-                      className={`tap min-h-11 rounded-full px-4 py-2 text-left text-sm font-medium leading-snug active:ring-2 active:ring-[var(--ui-accent)] disabled:opacity-40 ${
+                      style={{ animationDelay: `${(practiceOffer ? i + 1 : i) * 45}ms` }}
+                      className={`tap chip-in min-h-11 rounded-full px-4 py-2 text-left text-sm font-medium leading-snug active:ring-2 active:ring-[var(--ui-accent)] disabled:opacity-40 ${
                         lastConceptTag.current?.startsWith("math") ? "math-t" : "sci"
                       }`}
                     >
@@ -1492,7 +1553,7 @@ export default function Home() {
               type="button"
               onClick={jumpToBottom}
               aria-label="نیچے جائیں"
-              className="absolute bottom-3 left-1/2 flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-full bg-[var(--ui-ink)]/90 text-[var(--ui-page)] shadow-lg"
+              className="jump-in absolute bottom-3 left-1/2 flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-full bg-[var(--ui-ink)]/90 text-[var(--ui-page)] shadow-lg"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -1564,7 +1625,9 @@ export default function Home() {
               placeholder="اپنا سوال یہاں لکھیں..."
               className="h-11 min-w-0 flex-1 bg-transparent px-3 text-base text-[var(--ui-ink)] outline-none placeholder:text-[var(--ui-ink-2)]"
             />
-            {busy ? (
+            {/* The send button stays for the 340ms of its fire (sendPop) so
+                the press is seen; the stop button takes over after. */}
+            {busy && !sendPop ? (
               <button
                 type="button"
                 onClick={stopTurn}
