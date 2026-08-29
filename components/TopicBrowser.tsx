@@ -198,7 +198,7 @@ export default function TopicBrowser({
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   return (
-    <div className="flex h-dvh justify-center bg-[var(--ui-page-dim)]">
+    <div className="ui-ground-dim flex h-dvh justify-center bg-[var(--ui-page-dim)]">
       <div className="ui-ground flex h-full w-full max-w-md flex-col min-[28rem]:border-x min-[28rem]:border-[var(--ui-line)] min-[28rem]:shadow-sm md:max-w-xl lg:max-w-2xl">
         <header className="relative shrink-0 border-b border-[var(--ui-line)] px-4 py-3 text-center">
           <h1 className="text-lg font-semibold text-[var(--ui-ink)]">

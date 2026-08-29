@@ -93,7 +93,7 @@ export default function PracticeQuiz({
   }
 
   return (
-    <div className="flex h-dvh justify-center bg-[var(--ui-page-dim)]">
+    <div className="ui-ground-dim flex h-dvh justify-center bg-[var(--ui-page-dim)]">
       <div className="ui-ground flex h-full w-full max-w-md flex-col min-[28rem]:border-x min-[28rem]:border-[var(--ui-line)] min-[28rem]:shadow-sm md:max-w-xl lg:max-w-2xl">
         <header className="relative shrink-0 border-b border-[var(--ui-line)] p-4 text-center">
           {/* px keeps the centered title clear of the absolutely-positioned

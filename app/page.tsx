@@ -962,7 +962,7 @@ export default function Home() {
 
   if (showWelcome) {
     return (
-      <div className="flex h-dvh items-center justify-center bg-[var(--ui-page-dim)] p-4">
+      <div className="ui-ground-dim flex h-dvh items-center justify-center bg-[var(--ui-page-dim)] p-4">
         <div
           dir="rtl"
           className="card w-full max-w-md rounded-2xl bg-[var(--ui-paper)] p-6 text-center"
@@ -998,7 +998,7 @@ export default function Home() {
   const textSize = TEXT_SIZES[fontStep];
 
   return (
-    <div className="flex h-dvh justify-center bg-[var(--ui-page-dim)]">
+    <div className="ui-ground-dim flex h-dvh justify-center bg-[var(--ui-page-dim)]">
       {/* Phone-width column on mobile; wider, bordered column on desktop so
           the layout doesn't look stranded — mobile stays the primary target. */}
       <div className="ui-ground relative flex h-full w-full max-w-md flex-col overflow-hidden min-[28rem]:border-x min-[28rem]:border-[var(--ui-line)] min-[28rem]:shadow-sm md:max-w-xl lg:max-w-2xl">

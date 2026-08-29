@@ -124,6 +124,11 @@
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M14 0 L28 14 L14 28 L0 14 Z' fill='none' stroke='%232a2550' stroke-opacity='0.10' stroke-width='1'/%3E%3C/svg%3E"),
     radial-gradient(120% 60% at 50% 0%, var(--ui-glow), var(--ui-page) 58%);
 }
+/* The ground outside the column (tablet and desktop): the same lattice on
+ * the dimmer page colour, so the world does not stop at the column's edge. */
+.ui-ground-dim {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M14 0 L28 14 L14 28 L0 14 Z' fill='none' stroke='%232a2550' stroke-opacity='0.08' stroke-width='1'/%3E%3C/svg%3E");
+}
 /* Ornament band (TruckBands): pink ground, marigold and cobalt roundels,
  * an emerald diamond, ivory rails, ink rules. One 72px tile. */
 .band {
@@ -244,6 +249,9 @@ body {
   line-height: 2;
   white-space: pre-line; /* single \n inside a stage still breaks */
 }
+/* A pasted link or a run of letters with no space wraps inside the panel
+ * instead of spilling out of it (verified: 60-char token at 360px). */
+.para, .cq, .bub-student p { overflow-wrap: anywhere; }
 .para + .para {
   margin-top: 14px;
 }
@@ -279,6 +287,11 @@ body {
  * jump button and the check question fade up; the full-screen diagram
  * viewer grows from the card.
  */
+/* Entrances fill BACKWARDS only: their end state is the element's natural
+ * state, and a finished animation holding `opacity: 1` or `transform: none`
+ * would outrank the element's own styles — disabled chips would look live,
+ * presses would not compress. One-shot pseudo-element effects (rings, the
+ * glint) keep `both`: their end state is the one that must persist. */
 @keyframes msg-tutor {
   from { opacity: 0; transform: translate(-10px, 6px) scale(0.98); filter: blur(2px); }
   to { opacity: 1; transform: none; filter: blur(0); }
@@ -295,9 +308,9 @@ body {
   from { clip-path: inset(0 0 0 100%); }
   to { clip-path: inset(0); }
 }
-.msg-tutor { animation: msg-tutor 320ms var(--ease-out) both; }
-.msg-student { animation: msg-student 260ms var(--ease-out) both; }
-.msg-tutor .para { animation: para-in 360ms var(--ease-out) both; }
+.msg-tutor { animation: msg-tutor 320ms var(--ease-out) backwards; }
+.msg-student { animation: msg-student 260ms var(--ease-out) backwards; }
+.msg-tutor .para { animation: para-in 360ms var(--ease-out) backwards; }
 .msg-tutor .para:nth-child(2) { animation-delay: 70ms; }
 .msg-tutor .para:nth-child(3) { animation-delay: 140ms; }
 .msg-tutor .para:nth-child(4) { animation-delay: 210ms; }
@@ -305,7 +318,7 @@ body {
 /* Streamed live: the panel is already on screen (it was the thinking
  * panel) — no re-entry; each new stage still steps in. */
 .msg-live { animation: none; }
-.msg-live .para { animation: para-in 260ms var(--ease-out) both; }
+.msg-live .para { animation: para-in 260ms var(--ease-out) backwards; }
 /* The trim paints itself along the top edge as the panel speaks. */
 .bub-tutor::before { animation: trim-in 520ms var(--ease-out) 60ms both; }
 /* A restored conversation animates only its last few panels: the rest are
@@ -337,7 +350,7 @@ body {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: none; }
 }
-.cq { animation: cq-in 420ms var(--ease-out) 180ms both; }
+.cq { animation: cq-in 420ms var(--ease-out) 180ms backwards; }
 
 /* Presses: a real compress, then release. */
 .tap { transition: transform 140ms var(--ease-out), background-color 140ms, border-color 140ms; }
@@ -381,21 +394,21 @@ body {
   from { opacity: 0; transform: translateY(6px) scale(0.97); }
   to { opacity: 1; transform: none; }
 }
-.chip-in { animation: chip-in 280ms var(--ease-out) both; }
+.chip-in { animation: chip-in 280ms var(--ease-out) backwards; }
 
 /* The menu opens from the button that opened it (top right). */
 @keyframes menu-in {
   from { opacity: 0; transform: scale(0.94) translateY(-4px); }
   to { opacity: 1; transform: none; }
 }
-.menu-in { transform-origin: top right; animation: menu-in 180ms var(--ease-out) both; }
+.menu-in { transform-origin: top right; animation: menu-in 180ms var(--ease-out) backwards; }
 
 /* Jump-to-latest fades up when the reader has scrolled away. */
 @keyframes jump-in {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
-.jump-in { animation: jump-in 200ms var(--ease-out) both; }
+.jump-in { animation: jump-in 200ms var(--ease-out) backwards; }
 
 /* Inline diagram arrives a beat after the text it illustrates; the
  * full-screen viewer grows from the card over a fading ground. */
@@ -403,7 +416,7 @@ body {
   from { opacity: 0; transform: translateY(6px) scale(0.97); }
   to { opacity: 1; transform: none; }
 }
-.dg-inline { animation: dg-in 420ms var(--ease-out) 120ms both; }
+.dg-inline { animation: dg-in 420ms var(--ease-out) 120ms backwards; }
 @keyframes viewer-in {
   from { opacity: 0; transform: scale(0.94); }
   to { opacity: 1; transform: none; }
@@ -412,8 +425,8 @@ body {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-.dg-full { animation: viewer-in 280ms var(--ease-out) both; }
-.viewer-bg { animation: fade-in 200ms var(--ease-out) both; }
+.dg-full { animation: viewer-in 280ms var(--ease-out) backwards; }
+.viewer-bg { animation: fade-in 200ms var(--ease-out) backwards; }
 
 /*
  * Delight — the truck's own material, only where a moment earns it.
@@ -502,7 +515,7 @@ html { accent-color: var(--ui-accent); caret-color: var(--ui-accent); }
   .medallion::after, .score-full::after { display: none; }
   .bars i { transform: scaleY(0.6); }
   /* The one transition kept: something opened over the page. Opacity only. */
-  .dg-full, .viewer-bg { animation: fade-in 150ms both !important; }
+  .dg-full, .viewer-bg { animation: fade-in 150ms backwards !important; }
   .tap { transition: none; }
   .tap:active { transform: none; }
 }

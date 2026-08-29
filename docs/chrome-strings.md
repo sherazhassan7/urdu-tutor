@@ -49,7 +49,7 @@ Languages: **N** = Nastaliq · **R** = Roman Urdu · **E** = English.
 | اپنا سوال یہاں لکھیں... | N | input placeholder |
 | مشق | N | earned practice chip |
 | follow-up chips | R | student-voice suggestions (lib/followups.ts) |
-| خاکہ: | N | pinned diagram strip (components/DiagramPanel.tsx) |
+| خاکہ | N | aria: inline diagram card + full-screen viewer (components/InlineDiagram.tsx) |
 
 ## Welcome screen (app/page.tsx)
 
